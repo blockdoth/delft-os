@@ -1,6 +1,6 @@
 .global reset_handler
 
-.section .vector
+.section .vector, "ax" # Marked as ALLOC(a), so objcopy can extract it
 init_sp: .word 0x4000
 init_pc: .word reset_handler
 

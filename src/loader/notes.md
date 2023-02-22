@@ -12,12 +12,15 @@
         * meaning we should be able to load our code if we override the reset exception handler
         * *Odd:* even though our layout is this, results in GDB are different :(
             - 7th word (0x18) is the addr of `reset_handler` instead of 2nd (0x04)
+            - **update:** This is due to how `-kernel` make QEMU load the elf file and then jump to the entry point
+                Basically everything works because QEMU already handles the reset exception with `-kernel` and executes our first instruction
 
 So the 2 manuals seem to be in contradition. One says we go to 0x00 the other says we get an addr from 0x04 and we go to it :)
 * Seems line the `-kernel` option uses a QEMU bootloader to find and load the kernel
     - while this works, it doesn't really simulate the target device
     - we should find a way to load our image at address 0x00 (i.e no QEMU bootloader) `-device loader` might be the way
     - more promising candidates: `-bios`, `-pflash`
+    - finally: `-device loader,file=<kernel.bin>` is the solution
 
 Links:
 * Manuals/specs
@@ -32,3 +35,5 @@ Links:
     * [QEMU -kernel vs -device loader vs -bios](https://stackoverflow.com/questions/58420670/qemu-bios-vs-kernel-vs-device-loader-file)
 * Toolchain
     * [FPU compile options](https://embeddedartistry.com/blog/2017/10/11/demystifying-arm-floating-point-compiler-options/)
+* Bootloader
+    * [make objcopy extract the .vector section](https://github.com/riscv-collab/riscv-gnu-toolchain/issues/974)

@@ -2,3 +2,4 @@
 *.map
 *.elf
 *.gdb_history
+*.bin
