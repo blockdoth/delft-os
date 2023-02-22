@@ -1,0 +1,23 @@
+* Reset exception on section 2.12.12(ARM1176JZF-S)
+    - PC is set to 0x0
+    - high vector(?)
+* Reset exception is called on power-on B1.5.1(ARMv6-m architecture)
+    - Exception numbers B1.5.2
+    - Exception vector table B1.5.3
+        * offset 0: main stack pointer
+        * offset `<exception_number>`: use the exception number table to figure out which exception
+        * offset is in words (32-bit for us)
+    - Reset pseudocode B1.5.5
+        * makes exception vector table point to 0
+        * meaning we should be able to load our code if we override the reset exception handler
+        * *Odd:* even though our layout is this, results in GDB are different :(
+            - 7th word (0x18) is the addr of `reset_handler` instead of 2nd (0x04)
+
+So the 2 manuals seem to be in contradition. One says we go to 0x00 the other says we get an addr from 0x04 and we go to it :)
+
+Links:
+[ARMv6 architecture reference](https://developer.arm.com/documentation/ddi0419/e/)
+[ARM1176JZF-S TRM](https://documentation-service.arm.com/static/5e8e294efd977155116a6ca3?token=)
+[RPI 1B specs](https://raspberry-projects.com/pi/pi-hardware/raspberry-pi-model-b/hardware-general-specifications)
+[RPI processor list](https://www.raspberrypi.com/documentation/computers/processors.html#bcm2835)
+[QEMU RPI machines](https://www.qemu.org/docs/master/system/arm/raspi.html)
