@@ -14,6 +14,10 @@
             - 7th word (0x18) is the addr of `reset_handler` instead of 2nd (0x04)
 
 So the 2 manuals seem to be in contradition. One says we go to 0x00 the other says we get an addr from 0x04 and we go to it :)
+* Seems line the `-kernel` option uses a QEMU bootloader to find and load the kernel
+    - while this works, it doesn't really simulate the target device
+    - we should find a way to load our image at address 0x00 (i.e no QEMU bootloader) `-device loader` might be the way
+    - more promising candidates: `-bios`, `-pflash`
 
 Links:
 [ARMv6 architecture reference](https://developer.arm.com/documentation/ddi0419/e/)
@@ -21,3 +25,5 @@ Links:
 [RPI 1B specs](https://raspberry-projects.com/pi/pi-hardware/raspberry-pi-model-b/hardware-general-specifications)
 [RPI processor list](https://www.raspberrypi.com/documentation/computers/processors.html#bcm2835)
 [QEMU RPI machines](https://www.qemu.org/docs/master/system/arm/raspi.html)
+[QEMU boot without -kernel](https://stackoverflow.com/questions/43066645/can-arm-qemu-system-emulator-boot-from-card-image-without-kernel-param)
+[QEMU boot process](https://www.qemu.org/2020/07/03/anatomy-of-a-boot/)
