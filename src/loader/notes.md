@@ -1,6 +1,16 @@
-* Reset exception on section 2.12.12(ARM1176JZF-S)
+* Reset exception on section 2.12.16(ARM1176JZF-S)
+    - stack is random value (should take care of this in the bootloader)
+    - Supervisor mode is entered
+    - using ARM state (32-bit arm, not thumb or jazelle) - also unset jazelle state bit later
+    - disable: fast interrupts, interrupts, imprecise aborts
+    - data endianness flag set to *Secure EE-bit*
     - PC is set to 0x0
-    - high vector(?)
+    - high vector - would ignore the vector table base addr register and use `0xFFFF0000` as the offset
+        * is disabled on reset (value of 0)
+        * behavior controlled by V (13th) bit in the c1 control register
+        * ref: 3.2.7(ARM1176JZF-S)
+* Power-on reset on section 9.4.1(ARM1176JZF-S)
+    - here we see that reset is triggered on power-on
 * Reset exception is called on power-on B1.5.1(ARMv6-m architecture)
     - Exception numbers B1.5.2
     - Exception vector table B1.5.3
@@ -21,6 +31,12 @@ So the 2 manuals seem to be in contradition. One says we go to 0x00 the other sa
     - we should find a way to load our image at address 0x00 (i.e no QEMU bootloader) `-device loader` might be the way
     - more promising candidates: `-bios`, `-pflash`
     - finally: `-device loader,file=<kernel.bin>` is the solution
+
+* Exception vector addr register 3.2.43(ARM1176JZF-S)
+    - The c12 register in CP15
+    - contains base addr for the exception vector table
+    - on reset it has a value of 0
+    - if *high vectors* is set then this base addr is ignored
 
 Links:
 * Manuals/specs
