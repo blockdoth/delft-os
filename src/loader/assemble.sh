@@ -1,5 +1,8 @@
 #!/bin/bash
 
-# TODO: make this use clang
+#arm-none-eabi-as -mcpu=arm1176jzf-s -g boot.s -o boot.o # for GCC
+
+# * set target architecture (arm for us)
 # * set CPU to what we are targeting
-arm-none-eabi-as -mcpu=arm1176jzf-s -g boot.s -o boot.o
+# * don't generate FPU instructions (TODO: is this good?)
+clang --target=arm -mcpu=arm1176jzf-s -mfloat-abi=soft -g -c boot.s -o boot.o

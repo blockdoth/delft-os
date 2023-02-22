@@ -20,10 +20,15 @@ So the 2 manuals seem to be in contradition. One says we go to 0x00 the other sa
     - more promising candidates: `-bios`, `-pflash`
 
 Links:
-[ARMv6 architecture reference](https://developer.arm.com/documentation/ddi0419/e/)
-[ARM1176JZF-S TRM](https://documentation-service.arm.com/static/5e8e294efd977155116a6ca3?token=)
-[RPI 1B specs](https://raspberry-projects.com/pi/pi-hardware/raspberry-pi-model-b/hardware-general-specifications)
-[RPI processor list](https://www.raspberrypi.com/documentation/computers/processors.html#bcm2835)
-[QEMU RPI machines](https://www.qemu.org/docs/master/system/arm/raspi.html)
-[QEMU boot without -kernel](https://stackoverflow.com/questions/43066645/can-arm-qemu-system-emulator-boot-from-card-image-without-kernel-param)
-[QEMU boot process](https://www.qemu.org/2020/07/03/anatomy-of-a-boot/)
+* Manuals/specs
+    * [ARMv6 architecture reference](https://developer.arm.com/documentation/ddi0419/e/)
+    * [ARM1176JZF-S TRM](https://documentation-service.arm.com/static/5e8e294efd977155116a6ca3?token=)
+    * [RPI 1B specs](https://raspberry-projects.com/pi/pi-hardware/raspberry-pi-model-b/hardware-general-specifications)
+    * [RPI processor list](https://www.raspberrypi.com/documentation/computers/processors.html#bcm2835)
+* Qemu
+    * [QEMU RPI machines](https://www.qemu.org/docs/master/system/arm/raspi.html)
+    * [QEMU boot without -kernel](https://stackoverflow.com/questions/43066645/can-arm-qemu-system-emulator-boot-from-card-image-without-kernel-param)
+    * [QEMU boot process](https://www.qemu.org/2020/07/03/anatomy-of-a-boot/)
+    * [QEMU -kernel vs -device loader vs -bios](https://stackoverflow.com/questions/58420670/qemu-bios-vs-kernel-vs-device-loader-file)
+* Toolchain
+    * [FPU compile options](https://embeddedartistry.com/blog/2017/10/11/demystifying-arm-floating-point-compiler-options/)
