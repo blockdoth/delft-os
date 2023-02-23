@@ -1,0 +1,18 @@
+# Build files
+
+/build
+*.o
+*.map
+*.elf
+*.gdb_history
+*.bin
+
+# Environment directories
+
+/.idea
+/.ccls-cache
+
+# Local config files
+
+*.ccls
+*.DS_Store
