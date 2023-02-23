@@ -15,29 +15,25 @@ BUILD_DIR := ./build
 SRC_DIR := ./src
 
 # Object files to build executable from
-LOADER_FILES := $(addprefix $(BUILD_DIR)/src/loader/,main.c.o boot.s.o)
+LOADER_FILES := $(addprefix $(BUILD_DIR)/src/loader/,main.o boot.o)
 
 # Add source directories to clang to find header files
 INC_DIRS := $(shell find $(SRC_DIR) -type d)
 CPPFLAGS := $(addprefix -I,$(INC_DIRS))
+LDFLAGS := -Wl,-T,$(SRC_DIR)/loader/kernel.ld -nostartfiles -nolibc
 
 # Link os.elf from object file loader.a
 .PHONY: all
-all: loader
-	ld -T $(SRC_DIR)/loader/kernel.ld -o $(BUILD_DIR)/os.elf $(BUILD_DIR)/loader.a
-
-# Construct loader from object files
-.PHONY: loader
-loader: $(LOADER_FILES)
-	$(CC) $(CFLAGS) $(CPPFAGS) $(LOADER_FILES) -o $(BUILD_DIR)/loader.a
+all: $(LOADER_FILES)
+	$(CC) $(LDFLAGS) -o $(BUILD_DIR)/os.elf $(LOADER_FILES)
 
 # Build step for .c sources
-$(BUILD_DIR)/%.c.o: %.c
+$(BUILD_DIR)/%.o: %.c
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 # Build step for .s sources
-$(BUILD_DIR)/%.s.o: %.s
+$(BUILD_DIR)/%.o: %.s
 	mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
