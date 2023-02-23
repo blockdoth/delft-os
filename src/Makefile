@@ -10,3 +10,4 @@ loader:
 .PHONY: clean
 clean:
 	cd $(CURDIR)/loader && $(MAKE) clean
+	rm *.elf
