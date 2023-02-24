@@ -12,7 +12,8 @@ CFLAGS := --target=$(TARGET) -mcpu=$(CPU) -mfloat-abi=soft
 LDFLAGS := --target=$(TARGET) -mcpu=$(CPU) -Wl,-T,$(CURDIR)/kernel.ld -nostdlib
 
 # Source files
-BUILD_FILES := $(wildcard *.o)
+SOURCES = $(wildcard *.c) $(wildcard *.s)
+BUILD_FILES = $(patsubst %.c, %.o, $(patsubst %.s, %.o, $(SOURCES)))
 
 # Link os.elf from object file loader.a
 .PHONY: all
