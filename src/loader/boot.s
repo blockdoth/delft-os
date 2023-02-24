@@ -13,14 +13,12 @@ b loop /* fast interrupt request exception - 0x1C */
 
 .section .text
 reset_handler:
-    /*TODO: jump to C code*/
+    ldr r11, =stack_start /* set frame pointer to point to stack space start */
     ldr r13, =stack_start /* set stack pointer to point to stack space */
-    mov r4, #13
-    push {r4}
-    pop {r0}
-    mov r1, #37
-    mov r2, #0
-    add r2, r1, r0
+
+    /* calling C function: `main(42)` */
+    mov r0, #42
+    bl main
 loop:
     b loop
 
