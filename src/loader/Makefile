@@ -14,9 +14,6 @@ OBJCOPY := arm-none-eabi-objcopy
 CFLAGS := --target=$(TARGET) -mcpu=$(CPU) -mfloat-abi=soft
 LDFLAGS := --target=$(TARGET) -mcpu=$(CPU) -Wl,-T,$(CURDIR)/loader.ld -nostdlib
 
-# Setup tools
-QEMU := qemu-system-arm
-
 # Source files
 SOURCE_FILES := $(wildcard *.c) $(wildcard *.s)
 BUILD_FILES := $(patsubst %.c, %.o, $(patsubst %.s, %.o, $(SOURCE_FILES)))
@@ -44,8 +41,3 @@ $(LOADER_BIN): $(BUILD_FILES)
 .PHONY: clean
 clean:
 	rm -f *.o
-
-# Run the generate image with qemu and wait for debugger
-.PHONY: qemu
-qemu: all
-	$(QEMU) -device loader,file=$(LOADER_BIN) -m 512M -serial stdio -monitor none -M raspi0 -cpu arm1176 -nographic -S -s
