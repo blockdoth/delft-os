@@ -12,5 +12,5 @@ SECTIONS
     {
   	*(.ARM.exidx)
     }
-    .stack ALIGN(8) : { boot.o (.stack) }
+    .stack ALIGN(4) : { boot.o (.stack) }
 }
