@@ -5,8 +5,9 @@ SECTIONS
         boot.o (.text)
         main.o (.text)
     }
-    .ARM.exidx : {
-        *(.ARM.exidx)
+    /DISCARD/ :
+    {
+  	*(.ARM.exidx)
     }
     .stack : { boot.o (.stack) }
 }
