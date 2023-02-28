@@ -4,9 +4,16 @@ SECTIONS
     .text : {
         boot.o (.text)
         main.o (.text)
-        main.o (.rodata*)
-        main.o (.data)
-        main.o (.bss)
+        * (.text)
+    }
+    .rodata : {
+        * (.rodata*)
+    }
+    .data : {
+        * (.data)
+    }
+    .bss : {
+        * (.bss)
     }
     /DISCARD/ :
     {
