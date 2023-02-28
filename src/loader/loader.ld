@@ -4,10 +4,13 @@ SECTIONS
     .text : {
         boot.o (.text)
         main.o (.text)
+        main.o (.rodata*)
+        main.o (.data)
+        main.o (.bss)
     }
     /DISCARD/ :
     {
   	*(.ARM.exidx)
     }
-    .stack : { boot.o (.stack) }
+    .stack ALIGN(4) : { boot.o (.stack) }
 }
