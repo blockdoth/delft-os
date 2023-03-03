@@ -1,30 +1,38 @@
 #include <stdarg.h>
 #include "types.h"
 #include "string.h"
+#include "uart.h"
+
+// When adding new types remember to also
+// add the switch case in write()
+#define LIST_OF_SUPPORTED_FORMAT_TYPES(X) \
+X(char) \
+X(uint8_t) \
+X(int8_t) \
+X(uint16_t) \
+X(int16_t) \
+X(uint32_t) \
+X(int32_t) \
+X(string) // Add other types here
+
+// Define some X-macros to reduce code repetition when adding new types
+#define TO_ENUM_VARIANT(type) , F_ ## type
+#define TO_UNION_FIELD(type) type u_ ## type;
+#define TO_GENERIC_CASE(type) , type: f_arg_ ## type 
+#define TO_F_ARGUMENT_BUILDER(typ) F_Argument f_arg_ ## typ(typ value) { \
+    F_Value f_value = (F_Value) { .u_ ## typ = value }; \
+    return (F_Argument) { .type=F_ ## typ, .value=f_value }; \
+}
 
 // Type of format argument
 typedef enum {
-    F_none, // Used as sentinel at the end of the variable argument list
-    F_char,
-    F_uint32_t,
-    F_uint16_t,
-    F_uint8_t,
-    F_int32_t,
-    F_int16_t,
-    F_int8_t,
-    F_string,
+    F_none // Used as sentinel at the end of the variable argument list
+    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_ENUM_VARIANT)
 } F_Type;
 
 // Union to store any type in the same memory location
 typedef union F_Value {
-    char u_char;
-    uint32_t u_uint32_t;
-    uint16_t u_uint16_t;
-    uint8_t u_uint8_t;
-    int32_t u_int32_t;
-    int16_t u_int16_t;
-    int8_t u_int8_t;
-    string u_string;
+    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_UNION_FIELD)
 } F_Value;
 
 // Pair of value and type for format arguments
@@ -36,33 +44,11 @@ typedef struct F_Argument {
 // Sentinel F_Argument at the end of variable argument list
 #define SENTINEL_F_ARGUMENT (F_Argument) { .type = F_none, .value = (F_Value) {} }
 
-// Macro to define an F_Argument builder for a given type.
-#define f_argument_builder(typ) F_Argument f_arg_ ## typ(typ value) { \
-    F_Value f_value = (F_Value) { .u_ ## typ = value }; \
-    return (F_Argument) { .type=F_ ## typ, .value=f_value }; \
-}
-f_argument_builder(char)
-f_argument_builder(uint32_t)
-f_argument_builder(uint16_t)
-f_argument_builder(uint8_t)
-f_argument_builder(int32_t)
-f_argument_builder(int16_t)
-f_argument_builder(int8_t)
-f_argument_builder(string)
-#undef f_argument_builder
+// Define an F_Argument builder for every type
+LIST_OF_SUPPORTED_FORMAT_TYPES(TO_F_ARGUMENT_BUILDER)
 
-// Generic macro which creates the F_Argument with the correct type.
-#define F(value) \
-_Generic((value), \
-    char: f_arg_char, \
-    uint32_t: f_arg_uint32_t, \
-    uint16_t: f_arg_uint16_t, \
-    uint8_t: f_arg_uint8_t, \
-    int32_t: f_arg_int32_t, \
-    int16_t: f_arg_int16_t, \
-    int8_t: f_arg_int8_t, \
-    string: f_arg_string \
-) (value)
+// Generic macro which creates the F_Argument with the correct type
+#define F(value) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_CASE)) (value)
 
 void write_char(char character) {
     uart_send((uint8_t)character);
@@ -131,7 +117,6 @@ void write(F_Argument arg) {
         break;
 
     case F_none:
-    default:
         // Do nothing
         break;
     }
