@@ -1,13 +1,23 @@
 #include "uart.h"
+#include "format.h"
+
 int fib(int n, int mem[]);
 
 int main(int x) {
-    int mem[x + 1];
     uart_init();
-    for (int i = 0; i < 1337; ++i) {
-        uart_send('A');
-    }
-    return fib(x, mem) + 1;
+
+    println(
+        "My name is {} and I am {} years old. {} {} {}",
+        F(literal_to_string("Will")),
+        F(21),
+        F(literal_to_string("hi")),
+        F(-123)
+    );
+
+    int mem[x + 1];
+    println("fib(x) = {}", F(fib(x, mem)));
+
+    return 0;
 }
 
 int fib(int n, int mem[]) {
