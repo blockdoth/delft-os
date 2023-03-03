@@ -5,11 +5,17 @@ SECTIONS
     .vector : { boot.o (.vector) }
     .text : {
         boot.o (.text)
-        boot.o (.data)
         main.o (.text)
-        main.o (.rodata*)
-        main.o (.data)
-        main.o (.bss)
+        * (.text)
+    }
+    .rodata : {
+        * (.rodata*)
+    }
+    .data : {
+        * (.data)
+    }
+    .bss : {
+        * (.bss)
     }
     /DISCARD/ :
     {
@@ -19,19 +25,5 @@ SECTIONS
 
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;
-
-    .vector : { boot.o (.vector) }
-    .text : {
-        boot.o (.text)
-        boot.o (.data)
-        main.o (.text)
-        main.o (.rodata*)
-        main.o (.data)
-        main.o (.bss)
-    }
-    /DISCARD/ :
-    {
-  	*(.ARM.exidx)
-    }
-    .stack ALIGN(4) : { boot.o (.stack) }
 }
+
