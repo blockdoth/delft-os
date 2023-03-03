@@ -6,6 +6,7 @@
 #define UART_FBRD 0x201028
 #define UART_CR 0x201030
 #define UART_IMSC 0x201038
+#define UART_LCRH 0x20102c
 
 void uart_init();
 uint8_t uart_recv();

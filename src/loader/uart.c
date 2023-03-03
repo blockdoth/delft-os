@@ -20,16 +20,20 @@ void uart_init() {
     mmio_write(UART_IBRD, 1);
     mmio_write(UART_FBRD, 40);
 
-    // Enable UART, transmit and receive
+    // Setup word length to 8 bits (0b11) - bits 5,6
+    // Enable FIFO (hardware buffer) mode - bit 4
+    mmio_write(UART_LCRH, (1 << 4) | (0b11 << 5));
+
+    // Enable UART - bit 0, transmit - bit 8 and receive - bit 9
     mmio_write(UART_CR, 1 | (1 << 8) | (1 << 9));
 }
 
 uint8_t uart_recv() {
-    while ((mmio_read(UART_FR) & (1 << 6)) == 0) ;
+    while ((mmio_read(UART_FR) & (1 << 4)) != 0) ; // wait while the receive buffer is empty
     return (uint8_t)(mmio_read(UART_DR) & 0xff);
 }
 
 void uart_send(uint8_t value) {
-    while ((mmio_read(UART_FR) & (1 << 5)) == 1) ;
+    while ((mmio_read(UART_FR) & (1 << 5)) == 1) ; // wait while the send buffer is full
     mmio_write(UART_DR, value);
 }
