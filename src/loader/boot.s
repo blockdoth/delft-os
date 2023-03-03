@@ -6,7 +6,7 @@ b reset_handler /* reset exception - 0x00 */
 b loop /* undefined instruction exception (+ SMC in user mode) - 0x04 */
 b loop /* software interrupt exception (+ SMC in non-user mode) - 0x08 */
 b loop /* external prefetch abort and internal prefetch abort - 0x0C */
-b loop /* external data abort and internal data abort - 0x10 */
+b page_fault_handler /* external data abort and internal data abort - 0x10 */
 .skip 4 /* no exception - 0x14 */
 b loop /* interrupt request exception - 0x18 */
 b loop /* fast interrupt request exception - 0x1C */
@@ -21,6 +21,9 @@ reset_handler:
     bl main
 loop:
     b loop
+
+page_fault_handler:
+    b page_fault_handler
 
 /* Allocate temporary stack space */
 .section .stack, "aw" /* Allocate, write flags */
