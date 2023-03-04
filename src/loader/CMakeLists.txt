@@ -10,6 +10,5 @@ set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -mcpu=${CPU} -Wl,-T,${LINKER
 
 file(GLOB LOADER_SRC CONFIGURE_DEPENDS "*.c" "*.s")
 
-add_executable(loader ${LOADER_SRC})
-set_target_properties(loader PROPERTIES OUTPUT_NAME loader.elf)
+add_executable(${TARGET_EXEC}.elf ${LOADER_SRC})
 

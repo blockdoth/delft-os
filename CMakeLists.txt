@@ -13,6 +13,7 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 
 set(TARGET_ARCH arm-none-eabi)
 set(CPU arm1176jzf-s)
+set(TARGET_EXEC os)
 
 # Compiler
 
