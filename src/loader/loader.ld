@@ -2,10 +2,10 @@ __VIRTUAL_OFFSET = 0x8000000;
 
 SECTIONS
 {
-    .vector : { boot.o (.vector) }
+    .vector : { */boot.s.o (.vector) }
     .text : {
-        boot.o (.text)
-        main.o (.text)
+        */boot.s.o (.text)
+        */main.c.o (.text)
         * (.text)
     }
     .rodata : {
@@ -21,7 +21,7 @@ SECTIONS
     {
   	*(.ARM.exidx)
     }
-    .stack ALIGN(4) : { boot.o (.stack) }
+    .stack ALIGN(4) : { */boot.s.o (.stack) }
 
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;
