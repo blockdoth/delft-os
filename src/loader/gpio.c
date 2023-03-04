@@ -1,6 +1,11 @@
 #include "gpio.h"
 #include "mmio.h"
-#include "utils.h"
+
+void sleep_cycles(uint32_t cycle_count) {
+    while (cycle_count--) {
+        asm("nop");
+    }
+}
 
 void gpio_set_function(uint8_t gpio_id, gpio_function_t gpio_function) {
     // No random overwrite with high pin numbers
