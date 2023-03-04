@@ -8,9 +8,8 @@ set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -mcpu=${CPU} -Wl,-T,${LINKER
 
 # Add loader executable
 
-add_executable(loader main.c boot.s)
+file(GLOB LOADER_SRC CONFIGURE_DEPENDS "*.c" "*.s")
+
+add_executable(loader ${LOADER_SRC})
 set_target_properties(loader PROPERTIES OUTPUT_NAME loader.elf)
 
-# Copy linker script to build directory
-
-configure_file(${LINKER_SCRIPT} ${CMAKE_CURRENT_BINARY_DIR}/loader.ld COPYONLY)
