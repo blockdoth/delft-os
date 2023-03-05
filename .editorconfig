@@ -15,6 +15,6 @@ cpp_new_line_before_open_brace_function=ignore
 cpp_new_line_before_open_brace_block=ignore
 cpp_new_line_before_open_brace_lambda=ignore
 cpp_space_pointer_reference_alignment=left
-cpp_new_line_before_else=true
+cpp_new_line_before_else=false
 
 # If you have some strong opinions about formatting, speak up

@@ -19,7 +19,7 @@ int main(int x) {
 
     // Initialize mem with zeros
     int mem[x + 1];
-    for (int i = 0; i < x; i++) {
+    for (int i = 0; i < x + 1; i++) {
         mem[i] = 0;
     }
     // Printing result of expression
@@ -46,6 +46,15 @@ int main(int x) {
         F(num, .base = 16),
         F(num, .base = 36)
     );
+
+    println(
+        "binary: {}, octal: {}, hex: {}",
+        F(123, .base = 2),
+        F(456, .base = 8),
+        F(789, .base = 16)
+    );
+
+    println("boolean? {} {}", F((bool)1), F((bool)0), F(literal_to_string("extra argument is ignored")));
 
     return 0;
 }

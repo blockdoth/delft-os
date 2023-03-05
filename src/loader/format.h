@@ -13,6 +13,7 @@ X(uint16_t, uint8_t base;) \
 X(int16_t, uint8_t base;) \
 X(uint32_t, uint8_t base;) \
 X(int32_t, uint8_t base;) \
+X(bool) \
 X(string) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
@@ -122,6 +123,14 @@ void write_string(string str) {
     }
 }
 
+void write_bool(bool boolean) {
+    if (boolean) {
+        write_string(literal_to_string("true"));
+    } else {
+        write_string(literal_to_string("false"));
+    }
+}
+
 void write(F_Argument arg) {
     switch (arg.type) {
     case F_char:
@@ -148,6 +157,9 @@ void write(F_Argument arg) {
         write_int32_t((int32_t)arg.value.u_int8_t, arg.style.style_int8_t.base);
         break;
 
+    case F_bool:
+        write_bool(arg.value.u_bool);
+        break;
     case F_string:
         write_string(arg.value.u_string);
         break;
