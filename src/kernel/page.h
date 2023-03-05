@@ -4,6 +4,20 @@
 #include "stdint.h"
 
 /**
+ * Use 8KB half-half page table (manual 6.12.1):
+ *
+ * Higher half defines kernel space
+ * Lower half defines user space
+ */
+#define L1_TABLE_SIZE 0x800
+
+/**
+ * Address 1GB memory with second-level
+ * page table
+ */
+#define L2_TABLE_SIZE 0x100
+
+/**
  * First-level descriptors
  *
  * Both entries are defined by an integer entry and
@@ -187,5 +201,13 @@ typedef union {
     } small_entry;
 
 } l2_entry_t;
+
+typedef struct {
+    l1_entry_t entries[L1_TABLE_SIZE];
+} l1_page_table_t;
+
+typedef struct {
+    l2_entry_t entries[L2_TABLE_SIZE];
+} l2_page_table_t;
     
 #endif
