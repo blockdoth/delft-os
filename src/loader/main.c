@@ -56,6 +56,30 @@ int main(int x) {
 
     println("boolean? {} {}", F((bool)1), F((bool)0), F(literal_to_string("extra argument is ignored")));
 
+    println(
+        "character = {}\n"
+        "string = {}\n"
+        "number = {}\n"
+        "boolean = {}",
+        F((char)'W'),
+        F(literal_to_string("hi")),
+        F(-1234),
+        F((bool)1)
+    );
+
+    println("not enough args {} {} {}", F(1));
+    println("too many args {}", F(2));
+    println("I want to print brackets {{}", F((char)'}'));
+    println(
+        "weird bases {} {} {} default to 10",
+        F(42, .base = 0),
+        F(42, .base = -1),
+        F(42, .base = 40)
+    );
+
+    // I want this to fail because it forgets the F() macro.
+    print("{} {}", 1, 2);
+
     return 0;
 }
 

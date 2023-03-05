@@ -17,7 +17,7 @@ X(bool) \
 X(string) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
-#define TO_ENUM_VARIANT(type, ...) , F_ ## type
+#define TO_ENUM_VARIANT(type, ...) F_ ## type,
 #define TO_UNION_FIELD(type, ...) type u_ ## type;
 #define TO_STYLE_UNION_FIELD(type, ...) F_Style_ ## type style_ ## type;
 #define TO_STYLE_DEFINTION(type, ...) typedef struct F_Style_ ## type { __VA_ARGS__ } F_Style_ ## type;
@@ -31,7 +31,6 @@ X(string) // Add other types here
 
 // Type of format argument
 typedef enum {
-    F_none // Used as sentinel at the end of the variable argument list
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_ENUM_VARIANT)
 } F_Type;
 
@@ -52,9 +51,6 @@ typedef struct F_Argument {
     F_Value value; // data of value
     F_Style style; // format style
 } F_Argument;
-
-// Sentinel F_Argument at the end of variable argument list
-#define SENTINEL_F_ARGUMENT (F_Argument) { .type = F_none, .value = (F_Value) {}, .style= (F_Style) {} }
 
 // Define an F_Argument builder for every type
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_F_ARGUMENT_BUILDER)
@@ -138,7 +134,7 @@ void write(F_Argument arg) {
         break;
 
     case F_uint32_t:
-        write_uint32_t((uint32_t)arg.value.u_uint32_t, arg.style.style_uint32_t.base);
+        write_uint32_t(arg.value.u_uint32_t, arg.style.style_uint32_t.base);
         break;
     case F_uint16_t:
         write_uint32_t((uint32_t)arg.value.u_uint16_t, arg.style.style_uint16_t.base);
@@ -148,7 +144,7 @@ void write(F_Argument arg) {
         break;
 
     case F_int32_t:
-        write_int32_t((int32_t)arg.value.u_int32_t, arg.style.style_int32_t.base);
+        write_int32_t(arg.value.u_int32_t, arg.style.style_int32_t.base);
         break;
     case F_int16_t:
         write_int32_t((int32_t)arg.value.u_int16_t, arg.style.style_int16_t.base);
@@ -162,10 +158,6 @@ void write(F_Argument arg) {
         break;
     case F_string:
         write_string(arg.value.u_string);
-        break;
-
-    case F_none:
-        // Do nothing
         break;
     }
 }
@@ -184,24 +176,39 @@ void write(F_Argument arg) {
 // ```text
 // format some arguments, this one uses 2
 // ```
-#define print(format_literal, args...) _print_internal(literal_to_string(format_literal), ## args , SENTINEL_F_ARGUMENT)
+//
+// You can also use style modifiers like so:
+// ```c
+// print(
+//     "binary: {}, octal: {}, hex: {}",
+//     F(123, .base = 2),
+//     F(456, .base = 8),
+//     F(789, .base = 16)
+// );
+// ```
+// would print this
+// ```text
+// binary: 1111011, octal: 710, hex: 315
+// ```
+#define print(format_literal, ...) _print_internal( \
+    literal_to_string(format_literal), \
+    sizeof((F_Argument[]){__VA_ARGS__}) / sizeof(F_Argument), \
+    (F_Argument[]){__VA_ARGS__} \
+)
 
 // Same as `print` except appends a newline.
+// See the documentation for `print` for more information.
 #define println(format_literal, ...) print(format_literal "\n", __VA_ARGS__)
 
-void _print_internal(string format, ...) {
-    // Intialize variable argument list.
-    va_list args;
-    va_start(args, format);
-
-    // Get first format argument (could be sentinel value if there are no format arguments).
-    F_Argument arg = va_arg(args, F_Argument);
+// Receives a format string, the number of variable arguments, and an array of arguments.
+void _print_internal(string format, uint32_t arg_num, F_Argument args[static arg_num]) {
     // If there are no format arguments, just print the string.
-    if (arg.type == F_none) {
+    if (arg_num == 0) {
         write_string(format);
-        va_end(args);
         return;
     }
+    // Keep track of how many arguments we've used.
+    uint32_t arg_index = 0;
 
     // Scan the format string while there are still format arguments.
     for (uint32_t index = 0; index < format.length; index++) {
@@ -211,24 +218,18 @@ void _print_internal(string format, ...) {
             // Skip the opening bracket.
             index++;
 
+            F_Argument arg = args[arg_index++];
             write(arg);
 
-            // Get the next format argument.
-            arg = va_arg(args, F_Argument);
-            // Check for sentinel value.
             // If there are no more format arguments then just print the rest of the string.
-            if (arg.type == F_none) {
+            if (arg_index >= arg_num) {
                 // Skip the closing bracket.
                 index++;
                 write_string((string) { .start = &format.start[index], .length = format.length - index });
-                break;
+                return;
             }
-        }
-        else {
+        } else {
             write_char(current_character);
         }
     }
-
-    // Perform cleanup for variable argument list.
-    va_end(args);
 }
