@@ -17,29 +17,29 @@ X(bool) \
 X(string) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
-#define TO_ENUM_VARIANT(type, ...) F_ ## type,
-#define TO_UNION_FIELD(type, ...) type u_ ## type;
-#define TO_STYLE_UNION_FIELD(type, ...) F_Style_ ## type style_ ## type;
-#define TO_STYLE_DEFINTION(type, ...) typedef struct F_Style_ ## type { __VA_ARGS__ } F_Style_ ## type;
-#define TO_GENERIC_CASE(type, ...) , type: f_arg_ ## type 
-#define TO_GENETIC_STYLE_CASE(type, ...) , type: (F_Style_ ## type) {}
-#define TO_F_ARGUMENT_BUILDER(typ, ...) F_Argument f_arg_ ## typ(typ value, F_Style_ ## typ style) { \
-    F_Value f_value = (F_Value) { .u_ ## typ = value }; \
-    F_Style f_style = (F_Style) { .style_ ## typ = style }; \
-    return (F_Argument) { .type = F_ ## typ, .value = f_value, .style = f_style }; \
+#define TO_TYPE_ENUM_VARIANT(type, ...) F_type_ ## type,
+#define TO_VALUE_UNION_FIELD(type, ...) type F_value_ ## type;
+#define TO_STYLE_UNION_FIELD(type, ...) F_Style_ ## type F_style_ ## type;
+#define TO_STYLE_STRUCT_DEFINTION(type, ...) typedef struct F_Style_ ## type { __VA_ARGS__ } F_Style_ ## type;
+#define TO_GENERIC_BUILDER_CASE(type, ...) , type: F_Argument_from_ ## type 
+#define TO_GENERIC_STYLE_CASE(type, ...) , type: (F_Style_ ## type) {}
+#define TO_F_ARGUMENT_BUILDER(typ, ...) F_Argument F_Argument_from_ ## typ(typ value, F_Style_ ## typ style) { \
+    F_Value f_value = (F_Value) { .F_value_ ## typ = value }; \
+    F_Style f_style = (F_Style) { .F_style_ ## typ = style }; \
+    return (F_Argument) { .type = F_type_ ## typ, .value = f_value, .style = f_style }; \
 }
 
 // Type of format argument
 typedef enum {
-    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_ENUM_VARIANT)
+    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_TYPE_ENUM_VARIANT)
 } F_Type;
 
 // Union to store any type in the same memory location
 typedef union F_Value {
-    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_UNION_FIELD)
+    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_VALUE_UNION_FIELD)
 } F_Value;
 
-LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_DEFINTION)
+LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_STRUCT_DEFINTION)
 
 typedef union F_Style {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_UNION_FIELD)
@@ -56,8 +56,8 @@ typedef struct F_Argument {
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_F_ARGUMENT_BUILDER)
 
 // Generic macro which creates the F_Argument with the correct type
-#define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_CASE)) \
-    (value, ((typeof(_Generic((value)LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENETIC_STYLE_CASE)))) { __VA_ARGS__ }))
+#define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
+    (value, ((typeof(_Generic((value)LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
 
 void write_char(char character) {
     uart_send((uint8_t)character);
@@ -129,35 +129,32 @@ void write_bool(bool boolean) {
 
 void write(F_Argument arg) {
     switch (arg.type) {
-    case F_char:
-        write_char(arg.value.u_char);
+    case F_type_char:
+        write_char(arg.value.F_value_char);
         break;
-
-    case F_uint32_t:
-        write_uint32_t(arg.value.u_uint32_t, arg.style.style_uint32_t.base);
+    case F_type_uint8_t:
+        write_uint32_t((uint32_t)arg.value.F_value_uint8_t, arg.style.F_style_uint8_t.base);
         break;
-    case F_uint16_t:
-        write_uint32_t((uint32_t)arg.value.u_uint16_t, arg.style.style_uint16_t.base);
+    case F_type_int8_t:
+        write_int32_t((int32_t)arg.value.F_value_int8_t, arg.style.F_style_int8_t.base);
         break;
-    case F_uint8_t:
-        write_uint32_t((uint32_t)arg.value.u_uint8_t, arg.style.style_uint8_t.base);
+    case F_type_uint16_t:
+        write_uint32_t((uint32_t)arg.value.F_value_uint16_t, arg.style.F_style_uint16_t.base);
         break;
-
-    case F_int32_t:
-        write_int32_t(arg.value.u_int32_t, arg.style.style_int32_t.base);
+    case F_type_int16_t:
+        write_int32_t((int32_t)arg.value.F_value_int16_t, arg.style.F_style_int16_t.base);
         break;
-    case F_int16_t:
-        write_int32_t((int32_t)arg.value.u_int16_t, arg.style.style_int16_t.base);
+    case F_type_uint32_t:
+        write_uint32_t(arg.value.F_value_uint32_t, arg.style.F_style_uint32_t.base);
         break;
-    case F_int8_t:
-        write_int32_t((int32_t)arg.value.u_int8_t, arg.style.style_int8_t.base);
+    case F_type_int32_t:
+        write_int32_t(arg.value.F_value_int32_t, arg.style.F_style_int32_t.base);
         break;
-
-    case F_bool:
-        write_bool(arg.value.u_bool);
+    case F_type_bool:
+        write_bool(arg.value.F_value_bool);
         break;
-    case F_string:
-        write_string(arg.value.u_string);
+    case F_type_string:
+        write_string(arg.value.F_value_string);
         break;
     }
 }
