@@ -6,6 +6,9 @@ int fib(int n, int mem[]);
 int main(int x) {
     uart_init();
 
+    println("x = {}", F(x));
+
+    // If there are more holes "{}" than format arguments, they will be printed
     println(
         "My name is {} and I am {} years old. {} {} {}",
         F(literal_to_string("Will")),
@@ -14,8 +17,35 @@ int main(int x) {
         F(-123)
     );
 
+    // Initialize mem with zeros
     int mem[x + 1];
+    for (int i = 0; i < x; i++) {
+        mem[i] = 0;
+    }
+    // Printing result of expression
     println("fib(x) = {}", F(fib(x, mem)));
+
+    // Print mem array
+    print("{"); // Incomplete bracket is fine
+    for (int i = 0; i < x; i++) {
+        print("{}, ", F(mem[i]));
+    }
+    println("{}}", F(mem[x]));
+
+    // Showcase different bases
+    int num = fib(x, mem);
+    println(
+        "binary      = {}\n"
+        "octal       = {}\n"
+        "decimal     = {}\n"
+        "hexadecimal = {}\n"
+        "base-36     = {}",
+        F(num, .base = 2),
+        F(num, .base = 8),
+        F(num, .base = 10),
+        F(num, .base = 16),
+        F(num, .base = 36)
+    );
 
     return 0;
 }
