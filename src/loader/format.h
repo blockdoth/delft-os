@@ -39,25 +39,33 @@ typedef union F_Value {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_VALUE_UNION_FIELD)
 } F_Value;
 
+// Define F_Style_{type} struct for each supported type
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_STRUCT_DEFINTION)
 
+// Union over all F_Style_{type} structs
 typedef union F_Style {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_UNION_FIELD)
 } F_Style;
 
-// Pair of value and type for format arguments
+// Stores value, type, and style of format arguments
 typedef struct F_Argument {
     F_Type type; // type of value
     F_Value value; // data of value
     F_Style style; // format style
 } F_Argument;
 
-// Define an F_Argument builder for every type
+// Define an F_Argument_from_{type} for every type
+// These functions construct an F_Argument from the given type (and style)
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_F_ARGUMENT_BUILDER)
 
 // Generic macro which creates the F_Argument with the correct type
 #define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
     (value, ((typeof(_Generic((value)LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
+
+// ===
+// write_{type} functions
+// These should really be in a C file, but I had linker issues
+// ===
 
 void write_char(char character) {
     uart_send((uint8_t)character);
@@ -127,6 +135,8 @@ void write_bool(bool boolean) {
     }
 }
 
+// Big write function which has a case for every supported format argument type.
+// Based on the type of the argument, a different write_{type} function is used.
 void write(F_Argument arg) {
     switch (arg.type) {
     case F_type_char:
@@ -193,7 +203,7 @@ void write(F_Argument arg) {
     (F_Argument[]){__VA_ARGS__} \
 )
 
-// Same as `print` except appends a newline.
+// Same as `print` except it appends a newline.
 // See the documentation for `print` for more information.
 #define println(format_literal, ...) print(format_literal "\n", __VA_ARGS__)
 
