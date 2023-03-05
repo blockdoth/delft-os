@@ -77,8 +77,9 @@ int main(int x) {
         F(42, .base = 40)
     );
 
-    // I want this to fail because it forgets the F() macro.
-    print("{} {}", 1, 2);
+    // Fails because it forgets the F() macro.
+    // -Werror=missing-braces is required
+    // print("{} {}", 1, 2);
 
     return 0;
 }
