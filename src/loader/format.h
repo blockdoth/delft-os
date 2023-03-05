@@ -66,9 +66,8 @@ void write_uint32_t(uint32_t number) {
         top++;
         number /= 10;
     }
-    while (top >= stack) {
+    while (top-- > stack) {
         write_char(*top);
-        top--;
     }
 }
 
