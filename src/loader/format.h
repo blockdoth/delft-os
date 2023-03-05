@@ -6,24 +6,24 @@
 // When adding new types remember to also
 // add the switch case in write()
 #define LIST_OF_SUPPORTED_FORMAT_TYPES(X) \
-X(char) \
+X(char,) \
 X(uint8_t, uint8_t base;) \
 X(int8_t, uint8_t base;) \
 X(uint16_t, uint8_t base;) \
 X(int16_t, uint8_t base;) \
 X(uint32_t, uint8_t base;) \
-X(int32_t, uint8_t base;) \
-X(bool) \
-X(string) // Add other types here
+X(int32_t, uint8_t base; uint8_t cool;) \
+X(bool,) \
+X(string,) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
-#define TO_TYPE_ENUM_VARIANT(type, ...) F_type_ ## type,
-#define TO_VALUE_UNION_FIELD(type, ...) type F_value_ ## type;
-#define TO_STYLE_UNION_FIELD(type, ...) F_Style_ ## type F_style_ ## type;
-#define TO_STYLE_STRUCT_DEFINTION(type, ...) typedef struct F_Style_ ## type { __VA_ARGS__ } F_Style_ ## type;
-#define TO_GENERIC_BUILDER_CASE(type, ...) , type: F_Argument_from_ ## type 
-#define TO_GENERIC_STYLE_CASE(type, ...) , type: (F_Style_ ## type) {}
-#define TO_F_ARGUMENT_BUILDER(typ, ...) F_Argument F_Argument_from_ ## typ(typ value, F_Style_ ## typ style) { \
+#define TO_TYPE_ENUM_VARIANT(type, _) F_type_ ## type,
+#define TO_VALUE_UNION_FIELD(type, _) type F_value_ ## type;
+#define TO_STYLE_UNION_FIELD(type, _) F_Style_ ## type F_style_ ## type;
+#define TO_STYLE_STRUCT_DEFINTION(type, style_fields) typedef struct F_Style_ ## type { style_fields } F_Style_ ## type;
+#define TO_GENERIC_BUILDER_CASE(type, _) , type: F_Argument_from_ ## type 
+#define TO_GENERIC_STYLE_CASE(type, _) , type: (F_Style_ ## type) {}
+#define TO_F_ARGUMENT_BUILDER(typ, _) F_Argument F_Argument_from_ ## typ(typ value, F_Style_ ## typ style) { \
     F_Value f_value = (F_Value) { .F_value_ ## typ = value }; \
     F_Style f_style = (F_Style) { .F_style_ ## typ = style }; \
     return (F_Argument) { .type = F_type_ ## typ, .value = f_value, .style = f_style }; \
