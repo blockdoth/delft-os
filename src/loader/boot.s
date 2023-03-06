@@ -11,7 +11,7 @@ b page_fault_handler /* external data abort and internal data abort - 0x10 */
 b loop /* interrupt request exception - 0x18 */
 b loop /* fast interrupt request exception - 0x1C */
 
-.section .text
+.section .text.boot
 reset_handler:
     /* Load first page table entry according to ARM1176JZF-S manual 6.11.2 */
     ldr r0, =first_entry /* Load first entry location in r0 */
@@ -60,9 +60,9 @@ reset_handler:
     ldr r11, =stack_start /* set frame pointer to point to stack space start */
     ldr r13, =stack_start /* set stack pointer to point to stack space */
 
-    /* calling C function: `main(42)` */
+    /* calling C function: `start(42)` */
     mov r0, #42
-    bl main
+    bl start
 loop:
     b loop
 
@@ -70,11 +70,11 @@ page_fault_handler:
     b page_fault_handler
 
 /* Allocate temporary stack space */
-.section .stack, "aw" /* Allocate, write flags */
+.section .stack.boot, "aw" /* Allocate, write flags */
 .skip 4096 /* 4KB */
 stack_start:
 
 /* Constants */
-.section .data
+.section .data.boot
 first_entry:
     .word 0x4000
