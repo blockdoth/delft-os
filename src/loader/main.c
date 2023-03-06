@@ -38,23 +38,12 @@ int main(int x) {
     int num = fib(x, mem);
     println(
         "binary      = {}\n"
-        "octal       = {}\n"
         "decimal     = {}\n"
         "hexadecimal = {}\n"
-        "base-36     = {}",
         F(num, .base = 2),
-        F(num, .base = 8),
         F(num, .base = 10),
         F(num, .base = 16),
-        F(num, .base = 36)
-    );
-
-    println(
-        "binary: {}, octal: {}, hex: {}",
-        F(123, .base = 2),
-        F(456, .base = 8),
-        F(789, .base = 16)
-    );
+        );
 
     println("boolean? {} {}", F((bool)1), F((bool)0), F(to_string("extra argument is ignored")));
 

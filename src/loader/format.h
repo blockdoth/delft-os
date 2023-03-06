@@ -77,7 +77,7 @@ void write_uint32_t(uint32_t number, uint8_t base) {
         write_char('0');
         return;
     }
-    char stack[64]; // worst case we display binary which has at most 64 digits
+    char stack[32]; // worst case we display binary which has at most 32 digits
     char* top = stack;
     while (number > 0) {
         // Ugly switch case because otherwise clang generates calls to `__aeabi_uidivmod`
@@ -88,19 +88,11 @@ void write_uint32_t(uint32_t number, uint8_t base) {
             div = number / 2;
             rem = number % 2;
             break;
-        case 8:
-            div = number / 8;
-            rem = number % 8;
-            break;
         case 16:
             div = number / 16;
             rem = number % 16;
             break;
-        case 36:
-            div = number / 36;
-            rem = number % 36;
-            break;
-        default:
+        default: // base 10
             div = number / 10;
             rem = number % 10;
         }
@@ -115,13 +107,12 @@ void write_uint32_t(uint32_t number, uint8_t base) {
 }
 
 void write_int32_t(int32_t number, uint8_t base) {
+    uint32_t unsigned_number = (uint32_t)number;
     if (number < 0) {
         write_char('-');
-        // Does not do anything for INT_MIN,
-        // but conversion to uint32_t handles that case correctly
-        number = -number;
+        unsigned_number = UINT32_MAX - unsigned_number + 1;
     }
-    write_uint32_t((uint32_t)number, base);
+    write_uint32_t(unsigned_number, base);
 }
 
 void write_string_t(string_t string) {
@@ -190,15 +181,14 @@ void write(__format_argument_t arg) {
 // You can also use style modifiers like so:
 // ```c
 // print(
-//     "binary: {}, octal: {}, hex: {}",
+//     "binary: {}, hex: {}",
 //     F(123, .base = 2),
-//     F(456, .base = 8),
 //     F(789, .base = 16)
 // );
 // ```
 // would print this
 // ```text
-// binary: 1111011, octal: 710, hex: 315
+// binary: 1111011, hex: 315
 // ```
 #define print(format_literal, ...) __print_internal( \
     to_string(format_literal), \
