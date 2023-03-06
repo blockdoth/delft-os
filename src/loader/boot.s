@@ -64,7 +64,9 @@ reset_handler:
 
     /* calling C function: `start(42)` */
     mov r0, #42
+    push {r0}
     bl start
+
 loop:
     b loop
 

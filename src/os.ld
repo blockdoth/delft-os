@@ -1,4 +1,8 @@
+/* Offset between virtual and physical addresses */
 __VIRTUAL_OFFSET = 0x8000000;
+
+/* Page table starts at 0x4000 and takes up 0x4000 space */
+__PT_OFFSET = 0x8000;
 
 SECTIONS {
     .vector : { 
@@ -16,13 +20,15 @@ SECTIONS {
     .bss.boot : {
         */boot.s.o (.bss)
     }
-    /DISCARD/ :
-    {
+    /DISCARD/ : {
   	*(.ARM.exidx)
     }
 
+    . = ALIGN(4);
+    . += __PT_OFFSET;
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;
+
    .text : AT(ADDR(.text) - __VIRTUAL_OFFSET) {
         *(EXCLUDE_FILE (*/boot.s.o) .text)
         *(.rodata*)
