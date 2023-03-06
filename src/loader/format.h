@@ -116,6 +116,8 @@ void write_uint32_t(uint32_t number, uint8_t base) {
 void write_int32_t(int32_t number, uint8_t base) {
     if (number < 0) {
         write_char('-');
+        // Does not do anything for INT_MIN,
+        // but conversion to uint32_t handles that case correctly
         number = -number;
     }
     write_uint32_t((uint32_t)number, base);

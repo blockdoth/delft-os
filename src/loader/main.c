@@ -6,6 +6,8 @@ int fib(int n, int mem[]);
 int main(int x) {
     uart_init();
 
+    // Below are a bunch of print examples, feel free to remove.
+
     println("x = {}", F(x));
 
     // If there are more holes "{}" than format arguments, they will be printed
@@ -76,6 +78,9 @@ int main(int x) {
         F(42, .base = -1),
         F(42, .base = 40)
     );
+
+    println("INT_MIN = {}", F(INT32_MIN));
+    println("UINT_MAX = {}", F(UINT32_MAX));
 
     // Fails because it forgets the F() macro.
     // -Werror=missing-braces is required
