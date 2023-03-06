@@ -132,9 +132,9 @@ void write_string_t(string_t string) {
 
 void write_bool(bool boolean) {
     if (boolean) {
-        write_string_t(literal_to_string("true"));
+        write_string_t(to_string("true"));
     } else {
-        write_string_t(literal_to_string("false"));
+        write_string_t(to_string("false"));
     }
 }
 
@@ -178,7 +178,7 @@ void write(__format_argument_t arg) {
 // ```c
 // print(
 //     "format {} arguments, this one uses {}",
-//     F(literal_to_string("some")),
+//     F(to_string("some")),
 //     F(2)
 // );
 // ```
@@ -201,7 +201,7 @@ void write(__format_argument_t arg) {
 // binary: 1111011, octal: 710, hex: 315
 // ```
 #define print(format_literal, ...) __print_internal( \
-    literal_to_string(format_literal), \
+    to_string(format_literal), \
     sizeof((__format_argument_t[]){__VA_ARGS__}) / sizeof(__format_argument_t), \
     (__format_argument_t[]){__VA_ARGS__} \
 )

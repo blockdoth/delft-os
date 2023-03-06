@@ -13,9 +13,9 @@ int main(int x) {
     // If there are more holes "{}" than format arguments, they will be printed
     println(
         "My name is {} and I am {} years old. {} {} {}",
-        F(literal_to_string("Will")),
+        F(to_string("Will")),
         F(21),
-        F(literal_to_string("hi")),
+        F(to_string("hi")),
         F(-123)
     );
 
@@ -56,7 +56,7 @@ int main(int x) {
         F(789, .base = 16)
     );
 
-    println("boolean? {} {}", F((bool)1), F((bool)0), F(literal_to_string("extra argument is ignored")));
+    println("boolean? {} {}", F((bool)1), F((bool)0), F(to_string("extra argument is ignored")));
 
     println(
         "character = {}\n"
@@ -64,7 +64,7 @@ int main(int x) {
         "number = {}\n"
         "boolean = {}",
         F((char)'W'),
-        F(literal_to_string("hi")),
+        F(to_string("hi")),
         F(-1234),
         F((bool)1)
     );
