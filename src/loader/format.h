@@ -14,51 +14,52 @@ X(int16_t, uint8_t base;) \
 X(uint32_t, uint8_t base;) \
 X(int32_t, uint8_t base;) \
 X(bool,) \
-X(string,) // Add other types here
+X(string_t,) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
-#define TO_TYPE_ENUM_VARIANT(type, _) F_type_ ## type,
-#define TO_VALUE_UNION_FIELD(type, _) type F_value_ ## type;
-#define TO_STYLE_UNION_FIELD(type, _) F_Style_ ## type F_style_ ## type;
-#define TO_STYLE_STRUCT_DEFINTION(type, style_fields) typedef struct F_Style_ ## type { style_fields } F_Style_ ## type;
-#define TO_GENERIC_BUILDER_CASE(type, _) , type: F_Argument_from_ ## type 
-#define TO_GENERIC_STYLE_CASE(type, _) , type: (F_Style_ ## type) {}
-#define TO_F_ARGUMENT_BUILDER(typ, _) F_Argument F_Argument_from_ ## typ(typ value, F_Style_ ## typ style) { \
-    F_Value f_value = (F_Value) { .F_value_ ## typ = value }; \
-    F_Style f_style = (F_Style) { .F_style_ ## typ = style }; \
-    return (F_Argument) { .type = F_type_ ## typ, .value = f_value, .style = f_style }; \
+#define TO_TYPE_ENUM_VARIANT(type, _) __FORMAT_TYPE_ ## type,
+#define TO_VALUE_UNION_FIELD(type, _) type v_ ## type;
+#define TO_STYLE_UNION_FIELD(type, _) struct __format_style_ ## type s_ ## type;
+#define TO_STYLE_STRUCT_DEFINTION(type, style_fields) struct __format_style_ ## type { style_fields };
+#define TO_GENERIC_BUILDER_CASE(type, _) , type: __format_argument_from_ ## type 
+#define TO_GENERIC_STYLE_CASE(type, _) , type: (struct __format_style_ ## type) {}
+#define TO_FORMAT_ARGUMENT_BUILDER(typ, _) \
+__format_argument_t __format_argument_from_ ## typ(typ value, struct __format_style_ ## typ style) { \
+    __format_value_t f_value = (__format_value_t) { .v_ ## typ = value }; \
+    __format_style_t f_style = (__format_style_t) { .s_ ## typ = style }; \
+    return (__format_argument_t) { .type = __FORMAT_TYPE_ ## typ, .value = f_value, .style = f_style }; \
 }
 
 // Type of format argument
 typedef enum {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_TYPE_ENUM_VARIANT)
-} F_Type;
+} __format_type_t;
 
 // Union to store any type in the same memory location
-typedef union F_Value {
+typedef union {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_VALUE_UNION_FIELD)
-} F_Value;
+} __format_value_t;
 
-// Define F_Style_{type} struct for each supported type
+// Define __format_style_{type} struct for each supported type
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_STRUCT_DEFINTION)
 
-// Union over all F_Style_{type} structs
-typedef union F_Style {
+// Union over all __foramt_style_{type} structs
+typedef union {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_UNION_FIELD)
-} F_Style;
+} __format_style_t;
 
 // Stores value, type, and style of format arguments
-typedef struct F_Argument {
-    F_Type type; // type of value
-    F_Value value; // data of value
-    F_Style style; // format style
-} F_Argument;
+typedef struct {
+    __format_type_t type; // type of value
+    __format_value_t value; // data of value
+    __format_style_t style; // format style
+} __format_argument_t;
 
-// Define an F_Argument_from_{type} for every type
-// These functions construct an F_Argument from the given type (and style)
-LIST_OF_SUPPORTED_FORMAT_TYPES(TO_F_ARGUMENT_BUILDER)
+// Define an __format_argument_from_{type} for every type
+// These functions construct an __format_argument_t from the given type (and style)
+LIST_OF_SUPPORTED_FORMAT_TYPES(TO_FORMAT_ARGUMENT_BUILDER)
 
-// Generic macro which creates the F_Argument with the correct type
+// Generic macro which creates the __format_argument_t with the correct type
 #define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
     (value, ((typeof(_Generic((value)LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
 
@@ -123,50 +124,50 @@ void write_int32_t(int32_t number, uint8_t base) {
     write_uint32_t((uint32_t)number, base);
 }
 
-void write_string(string str) {
-    for (int i = 0; i < str.length; i++) {
-        write_char(str.start[i]);
+void write_string_t(string_t string) {
+    for (int i = 0; i < string.length; i++) {
+        write_char(string.start[i]);
     }
 }
 
 void write_bool(bool boolean) {
     if (boolean) {
-        write_string(literal_to_string("true"));
+        write_string_t(literal_to_string("true"));
     } else {
-        write_string(literal_to_string("false"));
+        write_string_t(literal_to_string("false"));
     }
 }
 
 // Big write function which has a case for every supported format argument type.
 // Based on the type of the argument, a different write_{type} function is used.
-void write(F_Argument arg) {
+void write(__format_argument_t arg) {
     switch (arg.type) {
-    case F_type_char:
-        write_char(arg.value.F_value_char);
+    case __FORMAT_TYPE_char:
+        write_char(arg.value.v_char);
         break;
-    case F_type_uint8_t:
-        write_uint32_t((uint32_t)arg.value.F_value_uint8_t, arg.style.F_style_uint8_t.base);
+    case __FORMAT_TYPE_uint8_t:
+        write_uint32_t((uint32_t)arg.value.v_uint8_t, arg.style.s_uint8_t.base);
         break;
-    case F_type_int8_t:
-        write_int32_t((int32_t)arg.value.F_value_int8_t, arg.style.F_style_int8_t.base);
+    case __FORMAT_TYPE_int8_t:
+        write_int32_t((int32_t)arg.value.v_int8_t, arg.style.s_int8_t.base);
         break;
-    case F_type_uint16_t:
-        write_uint32_t((uint32_t)arg.value.F_value_uint16_t, arg.style.F_style_uint16_t.base);
+    case __FORMAT_TYPE_uint16_t:
+        write_uint32_t((uint32_t)arg.value.v_uint16_t, arg.style.s_uint16_t.base);
         break;
-    case F_type_int16_t:
-        write_int32_t((int32_t)arg.value.F_value_int16_t, arg.style.F_style_int16_t.base);
+    case __FORMAT_TYPE_int16_t:
+        write_int32_t((int32_t)arg.value.v_int16_t, arg.style.s_int16_t.base);
         break;
-    case F_type_uint32_t:
-        write_uint32_t(arg.value.F_value_uint32_t, arg.style.F_style_uint32_t.base);
+    case __FORMAT_TYPE_uint32_t:
+        write_uint32_t(arg.value.v_uint32_t, arg.style.s_uint32_t.base);
         break;
-    case F_type_int32_t:
-        write_int32_t(arg.value.F_value_int32_t, arg.style.F_style_int32_t.base);
+    case __FORMAT_TYPE_int32_t:
+        write_int32_t(arg.value.v_int32_t, arg.style.s_int32_t.base);
         break;
-    case F_type_bool:
-        write_bool(arg.value.F_value_bool);
+    case __FORMAT_TYPE_bool:
+        write_bool(arg.value.v_bool);
         break;
-    case F_type_string:
-        write_string(arg.value.F_value_string);
+    case __FORMAT_TYPE_string_t:
+        write_string_t(arg.value.v_string_t);
         break;
     }
 }
@@ -199,10 +200,10 @@ void write(F_Argument arg) {
 // ```text
 // binary: 1111011, octal: 710, hex: 315
 // ```
-#define print(format_literal, ...) _print_internal( \
+#define print(format_literal, ...) __print_internal( \
     literal_to_string(format_literal), \
-    sizeof((F_Argument[]){__VA_ARGS__}) / sizeof(F_Argument), \
-    (F_Argument[]){__VA_ARGS__} \
+    sizeof((__format_argument_t[]){__VA_ARGS__}) / sizeof(__format_argument_t), \
+    (__format_argument_t[]){__VA_ARGS__} \
 )
 
 // Same as `print` except it appends a newline.
@@ -210,10 +211,10 @@ void write(F_Argument arg) {
 #define println(format_literal, ...) print(format_literal "\n", __VA_ARGS__)
 
 // Receives a format string, the number of variable arguments, and an array of arguments.
-void _print_internal(string format, uint32_t arg_num, F_Argument args[static arg_num]) {
+void __print_internal(string_t format, uint32_t arg_num, __format_argument_t args[static arg_num]) {
     // If there are no format arguments, just print the string.
     if (arg_num == 0) {
-        write_string(format);
+        write_string_t(format);
         return;
     }
     // Keep track of how many arguments we've used.
@@ -227,14 +228,14 @@ void _print_internal(string format, uint32_t arg_num, F_Argument args[static arg
             // Skip the opening bracket.
             index++;
 
-            F_Argument arg = args[arg_index++];
+            __format_argument_t arg = args[arg_index++];
             write(arg);
 
             // If there are no more format arguments then just print the rest of the string.
             if (arg_index >= arg_num) {
                 // Skip the closing bracket.
                 index++;
-                write_string((string) { .start = &format.start[index], .length = format.length - index });
+                write_string_t((string_t) { .start = &format.start[index], .length = format.length - index });
                 return;
             }
         } else {

@@ -1,11 +1,11 @@
 #include "types.h"
 
-typedef struct string {
+typedef struct {
     char* start;
     uint32_t length;
-} string;
+} string_t;
 
-// Macro to convert a string literal to a string.
+// Macro to convert a string literal to a string_t.
 // ===
 // ONLY USE WITH STRING LITERALS!
 // ===
@@ -13,4 +13,4 @@ typedef struct string {
 // It would look like your string has length 3.
 // In the worst case (when your string is shorter than 3 characters)
 // you can accidentally read uninitialized memory.
-#define literal_to_string(string_literal) ((string) { .start=string_literal, .length=sizeof(string_literal) - 1 })
+#define literal_to_string(string_literal) ((string_t) { .start=string_literal, .length=sizeof(string_literal) - 1 })

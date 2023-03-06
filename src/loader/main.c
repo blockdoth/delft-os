@@ -70,7 +70,7 @@ int main(int x) {
     );
 
     println("not enough args {} {} {}", F(1));
-    println("too many args {}", F(2));
+    println("too many args {}", F(2), F(3));
     println("I want to print brackets {{}", F((char)'}'));
     println(
         "weird bases {} {} {} default to 10",
