@@ -61,7 +61,14 @@ LIST_OF_SUPPORTED_FORMAT_TYPES(TO_FORMAT_ARGUMENT_BUILDER)
 
 // Generic macro which creates the __format_argument_t with the correct type
 #define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
-    (value, ((typeof(_Generic((value)LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
+    (value, ((typeof(_Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
+
+// Undefine macros to avoid polluting the global namespace
+#undef TO_TYPE_ENUM_VARIANT
+#undef TO_VALUE_UNION_FIELD
+#undef TO_STYLE_UNION_FIELD
+#undef TO_STYLE_STRUCT_DEFINTION
+#undef TO_FORMAT_ARGUMENT_BUILDER
 
 // ===
 // write_{type} functions
