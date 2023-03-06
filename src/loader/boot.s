@@ -1,3 +1,5 @@
+.equ FIRST_ENTRY, 0x4000 /* First page table entry address */
+
 .global reset_handler
 
 /* More exception handlers to be filled in later when required */
@@ -11,10 +13,10 @@ b page_fault_handler /* external data abort and internal data abort - 0x10 */
 b loop /* interrupt request exception - 0x18 */
 b loop /* fast interrupt request exception - 0x1C */
 
-.section .text.boot
+.section .text
 reset_handler:
     /* Load first page table entry according to ARM1176JZF-S manual 6.11.2 */
-    ldr r0, =first_entry /* Load first entry location in r0 */
+    ldr r0, =FIRST_ENTRY /* Load first entry location in r0 */
     mov r1, #0x0 /* Clear r1 to write page entry to */
     orr r1, #0x2 /* Set ARMv6 page entry type to section - bit 18 is 0 (section 1MB) */
     orr r1, #0x400 /* Set AP to kernel read/write, user read-only, bit 15 (APX) is 0 (kernel read-write) */
@@ -24,7 +26,7 @@ reset_handler:
     ldr r0, =__KERNEL_BASE /* Load current kernel base location to r0 */
     lsr r0, #20 /* Calculate index of 1MB section PTE corresponding to kernel base */
     lsl r0, #4 /* PTEs are 32b = 4 * 8b = 4B so we multiply index by 4 to get PTE address */
-    ldr r1, =first_entry /* Load first entry offset to r1 */
+    ldr r1, =FIRST_ENTRY /* Load first entry offset to r1 */
     add r0, r1, r0 /* Add first entry offset to calculated PTE address */
     mov r1, #0x0 /* Clear r1 to write page entry to */
     orr r1, #0x2 /* Set ARMv6 page entry type to section - bit 18 is 0 (section 1MB) */
@@ -33,7 +35,7 @@ reset_handler:
 
     /* mcr: move contents of ARM register to coprocessor register */
     /* Instruction: mcr copr_num, copr_opc, arm_reg, copr_reg, tlb, offset */
-    ldr r0, =first_entry /* Load first PTE address into r0 */
+    ldr r0, =FIRST_ENTRY /* Load first PTE address into r0 */
     mcr p15, 0, r0, c2, c0, 0 /* Load page table 0 (TTBR0) */
     mcr p15, 0, r0, c2, c0, 1 /* Load page table 1 (TTBR1) */
 
@@ -70,11 +72,7 @@ page_fault_handler:
     b page_fault_handler
 
 /* Allocate temporary stack space */
-.section .stack.boot, "aw" /* Allocate, write flags */
+.section .stack, "aw" /* Allocate, write flags */
 .skip 4096 /* 4KB */
 stack_start:
 
-/* Constants */
-.section .data.boot
-first_entry:
-    .word 0x4000

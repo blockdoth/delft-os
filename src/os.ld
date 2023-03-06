@@ -5,22 +5,22 @@ SECTIONS {
         */boot.s.o (.vector) 
     }
     .text.boot : {
-        */boot.s.o (.text.boot)
+        */boot.s.o (.text)
     }
     .rodata.boot : {
         */boot.s.o (.rodata*)
     }
     .data.boot : {
-        */boot.s.o (.data.boot)
+        */boot.s.o (.data)
     }
     .bss.boot : {
-        */boot.s.o (.bss.boot)
+        */boot.s.o (.bss)
     }
     /DISCARD/ :
     {
   	*(.ARM.exidx)
     }
-    .stack.boot ALIGN(4) : { */boot.s.o (.stack.boot) }
+    .stack.boot ALIGN(4) : { */boot.s.o (.stack) }
 
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;
