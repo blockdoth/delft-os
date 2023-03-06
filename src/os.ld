@@ -20,7 +20,6 @@ SECTIONS {
     {
   	*(.ARM.exidx)
     }
-    .stack.boot ALIGN(4) : { */boot.s.o (.stack) }
 
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;

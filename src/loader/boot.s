@@ -25,7 +25,7 @@ reset_handler:
     /* Store 1MB section PTE for first 1MB */
     ldr r0, =__KERNEL_BASE /* Load current kernel base location to r0 */
     lsr r0, #20 /* Calculate index of 1MB section PTE corresponding to kernel base */
-    lsl r0, #4 /* PTEs are 32b = 4 * 8b = 4B so we multiply index by 4 to get PTE address */
+    lsl r0, #2 /* PTEs are 32b = 4 * 8b = 4B so we multiply index by 4 to get PTE address */
     ldr r1, =FIRST_ENTRY /* Load first entry offset to r1 */
     add r0, r1, r0 /* Add first entry offset to calculated PTE address */
     mov r1, #0x0 /* Clear r1 to write page entry to */
@@ -59,8 +59,8 @@ reset_handler:
     orr r3, r3, #0x1 /* Set MMU bit to enable */
     mcr p15, 0, r3, c1, c0, 0 /* Write updated coprocessor control register */
 
-    ldr r11, =stack_start /* set frame pointer to point to stack space start */
-    ldr r13, =stack_start /* set stack pointer to point to stack space */
+    ldr r11, =KERNEL_STACK_TOP /* set frame pointer to point to stack space start */
+    ldr r13, =KERNEL_STACK_TOP /* set stack pointer to point to stack space */
 
     /* calling C function: `start(42)` */
     mov r0, #42
@@ -70,9 +70,3 @@ loop:
 
 page_fault_handler:
     b page_fault_handler
-
-/* Allocate temporary stack space */
-.section .stack, "aw" /* Allocate, write flags */
-.skip 4096 /* 4KB */
-stack_start:
-
