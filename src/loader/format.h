@@ -12,7 +12,7 @@ X(int8_t, uint8_t base;) \
 X(uint16_t, uint8_t base;) \
 X(int16_t, uint8_t base;) \
 X(uint32_t, uint8_t base;) \
-X(int32_t, uint8_t base; uint8_t cool;) \
+X(int32_t, uint8_t base;) \
 X(bool,) \
 X(string,) // Add other types here
 
