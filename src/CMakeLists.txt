@@ -2,27 +2,25 @@
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
-set(LOADER_TARGET loader)
-set(KERNEL_TARGET kernel)
+# Set linker flags
 
-# Add subdirectories
+set(LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/os.ld)
+set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -mcpu=${CPU} -Wl,-T,${LINKER_SCRIPT} -nostdlib")
 
-add_subdirectory(loader)
-add_subdirectory(kernel)
+# Add kernel and loader sources
 
-# Create .elf file from .a files
+file(GLOB LOADER_SRC CONFIGURE_DEPENDS "loader/*.c" "loader/*.s")
+file(GLOB KERNEL_SRC CONFIGURE_DEPENDS "kernel/*.c" "kernel/*.s")
 
-add_custom_command(OUTPUT target_elf
- COMMAND arm-none-eabi-ld --whole-archive -T ${CMAKE_CURRENT_SOURCE_DIR}/os.ld -o ${TARGET_EXEC}.elf ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/src/loader/libloader.a ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/src/kernel/libkernel.a
- DEPENDS ${LOADER_TARGET}.a ${KERNEL_TARGET}.a
- WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-)
+# Build .elf executable from sources
+
+add_executable(${TARGET_EXEC}.elf ${LOADER_SRC} ${KERNEL_SRC})
 
 # Objcopy
 
 add_custom_command(OUTPUT target_bin
     COMMAND arm-none-eabi-objcopy ${TARGET_EXEC}.elf -O binary ${TARGET_EXEC}.bin
-    DEPENDS target_elf
+    DEPENDS ${TARGET_EXEC}.elf
     WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
 )
 
