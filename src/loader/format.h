@@ -71,7 +71,7 @@ void write_char(char character) {
     uart_send((uint8_t)character);
 }
 
-void write_uint32_t(uint32_t number, uint8_t base) {
+void write_uint32(uint32_t number, uint8_t base) {
     if (number == 0) {
         write_char('0');
         return;
@@ -105,16 +105,16 @@ void write_uint32_t(uint32_t number, uint8_t base) {
     }
 }
 
-void write_int32_t(int32_t number, uint8_t base) {
+void write_int32(int32_t number, uint8_t base) {
     uint32_t unsigned_number = (uint32_t)number;
     if (number < 0) {
         write_char('-');
         unsigned_number = UINT32_MAX - unsigned_number + 1;
     }
-    write_uint32_t(unsigned_number, base);
+    write_uint32(unsigned_number, base);
 }
 
-void write_string_t(string_t string) {
+void write_string(string_t string) {
     for (int i = 0; i < string.length; i++) {
         write_char(string.start[i]);
     }
@@ -122,9 +122,9 @@ void write_string_t(string_t string) {
 
 void write_bool(bool boolean) {
     if (boolean) {
-        write_string_t(to_string("true"));
+        write_string(to_string("true"));
     } else {
-        write_string_t(to_string("false"));
+        write_string(to_string("false"));
     }
 }
 
@@ -137,28 +137,28 @@ void write(__format_argument_t arg) {
         write_char(data.d_char.value);
         break;
     case __FORMAT_TYPE_uint8_t:
-        write_uint32_t((uint32_t)data.d_uint8_t.value, arg.data.d_uint8_t.base);
+        write_uint32((uint32_t)data.d_uint8_t.value, arg.data.d_uint8_t.base);
         break;
     case __FORMAT_TYPE_int8_t:
-        write_int32_t((int32_t)data.d_int8_t.value, arg.data.d_int8_t.base);
+        write_int32((int32_t)data.d_int8_t.value, arg.data.d_int8_t.base);
         break;
     case __FORMAT_TYPE_uint16_t:
-        write_uint32_t((uint32_t)data.d_uint16_t.value, arg.data.d_uint16_t.base);
+        write_uint32((uint32_t)data.d_uint16_t.value, arg.data.d_uint16_t.base);
         break;
     case __FORMAT_TYPE_int16_t:
-        write_int32_t((int32_t)data.d_int16_t.value, arg.data.d_int16_t.base);
+        write_int32((int32_t)data.d_int16_t.value, arg.data.d_int16_t.base);
         break;
     case __FORMAT_TYPE_uint32_t:
-        write_uint32_t(data.d_uint32_t.value, arg.data.d_uint32_t.base);
+        write_uint32(data.d_uint32_t.value, arg.data.d_uint32_t.base);
         break;
     case __FORMAT_TYPE_int32_t:
-        write_int32_t(data.d_int32_t.value, arg.data.d_int32_t.base);
+        write_int32(data.d_int32_t.value, arg.data.d_int32_t.base);
         break;
     case __FORMAT_TYPE_bool:
         write_bool(data.d_bool.value);
         break;
     case __FORMAT_TYPE_string_t:
-        write_string_t(data.d_string_t.value);
+        write_string(data.d_string_t.value);
         break;
     }
 }
@@ -200,6 +200,18 @@ void write(__format_argument_t arg) {
 // See the documentation for `print` for more information.
 #define println(format_literal, ...) print(format_literal "\n", __VA_ARGS__)
 
+// User-facing macro that is useful for debugging expressions.
+// Wrap an expression with this macro to see it printed
+// along with the file name and line number.
+//
+// Example:
+// ```c
+// int num = debug(fib(x, mem));
+// ```
+// would print this
+// ```text
+// main.c:41 fib(x, mem) = 267914296
+// ```
 #define debug(expr) ({ \
     typeof(expr) _evaluated = expr; \
     println(__FILE__ ":{} " #expr " = {}", F(__LINE__), F(_evaluated)); \
@@ -210,7 +222,7 @@ void write(__format_argument_t arg) {
 void __print_internal(string_t format, uint32_t arg_num, __format_argument_t args[static arg_num]) {
     // If there are no format arguments, just print the string.
     if (arg_num == 0) {
-        write_string_t(format);
+        write_string(format);
         return;
     }
     // Keep track of how many arguments we've used.
@@ -231,7 +243,7 @@ void __print_internal(string_t format, uint32_t arg_num, __format_argument_t arg
             if (arg_index >= arg_num) {
                 // Skip the closing bracket.
                 index++;
-                write_string_t((string_t) { .start = &format.start[index], .length = format.length - index });
+                write_string((string_t) { .start = &format.start[index], .length = format.length - index });
                 return;
             }
         } else {
