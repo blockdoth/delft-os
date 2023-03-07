@@ -18,16 +18,14 @@ X(string_t,) // Add other types here
 
 // Define some X-macros to reduce code repetition when adding new types
 #define TO_TYPE_ENUM_VARIANT(type, _) __FORMAT_TYPE_ ## type,
-#define TO_VALUE_UNION_FIELD(type, _) type v_ ## type;
-#define TO_STYLE_UNION_FIELD(type, _) struct __format_style_ ## type s_ ## type;
-#define TO_STYLE_STRUCT_DEFINTION(type, style_fields) struct __format_style_ ## type { style_fields };
+#define TO_DATA_STRUCT_DEFINTION(type, style_fields) struct __format_data_ ## type { type value; style_fields };
+#define TO_DATA_UNION_FIELD(type, _) struct __format_data_ ## type d_ ## type;
 #define TO_GENERIC_BUILDER_CASE(type, _) , type: __format_argument_from_ ## type 
-#define TO_GENERIC_STYLE_CASE(type, _) , type: (struct __format_style_ ## type) {}
+#define TO_GENERIC_DATA_CASE(type, _) , type: (struct __format_data_ ## type) {}
 #define TO_FORMAT_ARGUMENT_BUILDER(typ, _) \
-__format_argument_t __format_argument_from_ ## typ(typ value, struct __format_style_ ## typ style) { \
-    __format_value_t f_value = (__format_value_t) { .v_ ## typ = value }; \
-    __format_style_t f_style = (__format_style_t) { .s_ ## typ = style }; \
-    return (__format_argument_t) { .type = __FORMAT_TYPE_ ## typ, .value = f_value, .style = f_style }; \
+__format_argument_t __format_argument_from_ ## typ(struct __format_data_ ## typ data) { \
+    __format_data_t f_data = (__format_data_t) { .d_ ## typ = data }; \
+    return (__format_argument_t) { .type = __FORMAT_TYPE_ ## typ, .data = f_data }; \
 }
 
 // Type of format argument
@@ -35,39 +33,33 @@ typedef enum {
     LIST_OF_SUPPORTED_FORMAT_TYPES(TO_TYPE_ENUM_VARIANT)
 } __format_type_t;
 
-// Union to store any type in the same memory location
-typedef union {
-    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_VALUE_UNION_FIELD)
-} __format_value_t;
+// Define __format_data_{type} struct for each supported type
+// These structs store the data and any style modifiers for each type
+LIST_OF_SUPPORTED_FORMAT_TYPES(TO_DATA_STRUCT_DEFINTION)
 
-// Define __format_style_{type} struct for each supported type
-LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_STRUCT_DEFINTION)
-
-// Union over all __foramt_style_{type} structs
+// Union over all __format_data_{type} structs
 typedef union {
-    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_STYLE_UNION_FIELD)
-} __format_style_t;
+    LIST_OF_SUPPORTED_FORMAT_TYPES(TO_DATA_UNION_FIELD)
+} __format_data_t;
 
 // Stores value, type, and style of format arguments
 typedef struct {
     __format_type_t type; // type of value
-    __format_value_t value; // data of value
-    __format_style_t style; // format style
+    __format_data_t data; // data of value (value itself + style modifiers)
 } __format_argument_t;
 
 // Define an __format_argument_from_{type} for every type
-// These functions construct an __format_argument_t from the given type (and style)
+// These functions construct an __format_argument_t from the given type
 LIST_OF_SUPPORTED_FORMAT_TYPES(TO_FORMAT_ARGUMENT_BUILDER)
 
 // Generic macro which creates the __format_argument_t with the correct type
-#define F(value, ...) _Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
-    (value, ((typeof(_Generic((value) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_STYLE_CASE)))) { __VA_ARGS__ }))
+#define F(val, ...) _Generic((val) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_BUILDER_CASE)) \
+    ((typeof(_Generic((val) LIST_OF_SUPPORTED_FORMAT_TYPES(TO_GENERIC_DATA_CASE)))) { .value = val, __VA_ARGS__ })
 
 // Undefine macros to avoid polluting the global namespace
 #undef TO_TYPE_ENUM_VARIANT
-#undef TO_VALUE_UNION_FIELD
-#undef TO_STYLE_UNION_FIELD
-#undef TO_STYLE_STRUCT_DEFINTION
+#undef TO_DATA_STRUCT_DEFINTION
+#undef TO_DATA_UNION_FIELD
 #undef TO_FORMAT_ARGUMENT_BUILDER
 
 // ===
@@ -139,33 +131,34 @@ void write_bool(bool boolean) {
 // Big write function which has a case for every supported format argument type.
 // Based on the type of the argument, a different write_{type} function is used.
 void write(__format_argument_t arg) {
+    __format_data_t data = arg.data;
     switch (arg.type) {
     case __FORMAT_TYPE_char:
-        write_char(arg.value.v_char);
+        write_char(data.d_char.value);
         break;
     case __FORMAT_TYPE_uint8_t:
-        write_uint32_t((uint32_t)arg.value.v_uint8_t, arg.style.s_uint8_t.base);
+        write_uint32_t((uint32_t)data.d_uint8_t.value, arg.data.d_uint8_t.base);
         break;
     case __FORMAT_TYPE_int8_t:
-        write_int32_t((int32_t)arg.value.v_int8_t, arg.style.s_int8_t.base);
+        write_int32_t((int32_t)data.d_int8_t.value, arg.data.d_int8_t.base);
         break;
     case __FORMAT_TYPE_uint16_t:
-        write_uint32_t((uint32_t)arg.value.v_uint16_t, arg.style.s_uint16_t.base);
+        write_uint32_t((uint32_t)data.d_uint16_t.value, arg.data.d_uint16_t.base);
         break;
     case __FORMAT_TYPE_int16_t:
-        write_int32_t((int32_t)arg.value.v_int16_t, arg.style.s_int16_t.base);
+        write_int32_t((int32_t)data.d_int16_t.value, arg.data.d_int16_t.base);
         break;
     case __FORMAT_TYPE_uint32_t:
-        write_uint32_t(arg.value.v_uint32_t, arg.style.s_uint32_t.base);
+        write_uint32_t(data.d_uint32_t.value, arg.data.d_uint32_t.base);
         break;
     case __FORMAT_TYPE_int32_t:
-        write_int32_t(arg.value.v_int32_t, arg.style.s_int32_t.base);
+        write_int32_t(data.d_int32_t.value, arg.data.d_int32_t.base);
         break;
     case __FORMAT_TYPE_bool:
-        write_bool(arg.value.v_bool);
+        write_bool(data.d_bool.value);
         break;
     case __FORMAT_TYPE_string_t:
-        write_string_t(arg.value.v_string_t);
+        write_string_t(data.d_string_t.value);
         break;
     }
 }

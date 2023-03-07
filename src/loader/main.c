@@ -39,11 +39,11 @@ int main(int x) {
     println(
         "binary      = {}\n"
         "decimal     = {}\n"
-        "hexadecimal = {}\n"
+        "hexadecimal = {}\n",
         F(num, .base = 2),
         F(num, .base = 10),
-        F(num, .base = 16),
-        );
+        F(num, .base = 16)
+    );
 
     println("boolean? {} {}", F((bool)1), F((bool)0), F(to_string("extra argument is ignored")));
 
