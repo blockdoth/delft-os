@@ -1,8 +1,84 @@
+#include "uart.h"
+#include "format.h"
+
 int fib(int n, int mem[]);
 
 int main(int x) {
+    uart_init();
+
+    println("⚠");
+    println("🐢");
+
+    // Below are a bunch of print examples, feel free to remove.
+
+    println("x = {}", F(x));
+
+    // If there are more holes "{}" than format arguments, they will be printed
+    println(
+        "My name is {} and I am {} years old. {} {} {}",
+        F(to_string("Will")),
+        F(21),
+        F(to_string("hi")),
+        F(-123)
+    );
+
+    // Initialize mem with zeros
     int mem[x + 1];
-    return fib(x, mem) + 1;
+    for (int i = 0; i < x + 1; i++) {
+        mem[i] = 0;
+    }
+    // Printing result of expression
+    println("fib(x) = {}", F(fib(x, mem)));
+
+    // Print mem array
+    print("{"); // Incomplete bracket is fine
+    for (int i = 0; i < x; i++) {
+        print("{}, ", F(mem[i]));
+    }
+    println("{}}", F(mem[x]));
+
+    // Showcase different bases
+    int num = debug(fib(x, mem));
+    println(
+        "binary      = {}\n"
+        "decimal     = {}\n"
+        "hexadecimal = {}\n",
+        F(num, .base = 2),
+        F(num, .base = 10),
+        F(num, .base = 16)
+    );
+
+    println("boolean? {} {}", F((bool)1), F((bool)0), F(to_string("extra argument is ignored")));
+
+    println(
+        "character = {}\n"
+        "string = {}\n"
+        "number = {}\n"
+        "boolean = {}",
+        F((char)'W'),
+        F(to_string("hi")),
+        F(-1234),
+        F((bool)1)
+    );
+
+    println("not enough args {} {} {}", F(1));
+    println("too many args {}", F(2), F(3));
+    println("I want to print brackets {{}", F((char)'}'));
+    println(
+        "weird bases {} {} {} default to 10",
+        F(42, .base = 0),
+        F(42, .base = -1),
+        F(42, .base = 40)
+    );
+
+    println("INT_MIN = {}", F(INT32_MIN));
+    println("UINT_MAX = {}", F(UINT32_MAX));
+
+    // Fails because it forgets the F() macro.
+    // -Werror=missing-braces is required
+    // print("{} {}", 1, 2);
+
+    return 0;
 }
 
 int fib(int n, int mem[]) {
