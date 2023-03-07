@@ -11,7 +11,7 @@ LOADER_BIN := ../loader.bin
 CC := clang
 OBJCOPY := arm-none-eabi-objcopy
 
-CFLAGS := --target=$(TARGET) -mcpu=$(CPU) -mfloat-abi=soft -ggdb
+CFLAGS := --target=$(TARGET) -mcpu=$(CPU) -mfloat-abi=soft -ggdb -Werror=switch -Werror=missing-braces
 LDFLAGS := --target=$(TARGET) -mcpu=$(CPU) -Wl,-T,$(CURDIR)/loader.ld -nostdlib
 
 # Source files

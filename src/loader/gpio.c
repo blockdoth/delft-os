@@ -15,7 +15,7 @@ void gpio_set_function(uint8_t gpio_id, gpio_function_t gpio_function) {
     mmio_write(GPIO_START_OFFSET + base_reg * 4, gpio_function << (3 * field_off));
 }
 
-void gpio_set_pupd_signle(uint8_t gpio_id, gpio_pupd_mode_t pupd_mode) {
+void gpio_set_pupd_single(uint8_t gpio_id, gpio_pupd_mode_t pupd_mode) {
     mmio_write(GPIO_GPPUD, pupd_mode);
 
     sleep_cycles(150);
