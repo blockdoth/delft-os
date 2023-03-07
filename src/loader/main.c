@@ -6,6 +6,9 @@ int fib(int n, int mem[]);
 int main(int x) {
     uart_init();
 
+    println("⚠");
+    println("🐢");
+
     // Below are a bunch of print examples, feel free to remove.
 
     println("x = {}", F(x));
@@ -35,7 +38,7 @@ int main(int x) {
     println("{}}", F(mem[x]));
 
     // Showcase different bases
-    int num = fib(x, mem);
+    int num = debug(fib(x, mem));
     println(
         "binary      = {}\n"
         "decimal     = {}\n"
