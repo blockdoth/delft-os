@@ -18,7 +18,7 @@
 #define L2_TABLE_SIZE 0x100
 
 // MiB multiplier
-#define MIB (1024 * 1024)
+#define MIB (1024u * 1024u)
 
 // Virtual memory offset
 // TODO: get from linker
@@ -232,5 +232,7 @@ void enable_vm();
 void invalidate_registers();
 
 uint32_t get_l1_index(uint32_t addr);
+
+void enable_vm_mmio(uint32_t n_mib);
 
 #endif

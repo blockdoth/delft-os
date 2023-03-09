@@ -30,7 +30,7 @@ SECTIONS {
     __KERNEL_BASE = .;
 
     .text : AT(ADDR(.text) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o */stacks.s.o) .text)
+        *(EXCLUDE_FILE (*/boot.s.o) .text)
         *(.rodata*)
     }
 
@@ -39,7 +39,6 @@ SECTIONS {
      }
 
     .bss : AT(ADDR(.bss) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o) COMMON)
         *(EXCLUDE_FILE (*/boot.s.o) .bss)
     }
 

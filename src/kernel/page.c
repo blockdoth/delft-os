@@ -1,4 +1,5 @@
 #include "page.h"
+#include "../hardware/mmio.h"
 
 /**
  * Page table structure that addresses
@@ -17,8 +18,8 @@ void enable_vm() {
 
     for(uint32_t i = 0; i < AVAILABLE_RAM; i += MIB) {
         l1_entry_t entry = (l1_entry_t) {
-            .section_entry.type = 2, 
-            .section_entry.access_perm = 1, 
+            .section_entry.type = 2,
+            .section_entry.access_perm = 0b01,
             .section_entry.base_addr = get_l1_index(i)
         };
 
@@ -26,9 +27,28 @@ void enable_vm() {
         invalidate_registers();
     }
 
-
-
     // TODO: initialise physical frames
+}
+
+/**
+ * Map 1MB of virtual memory
+ * for MMIO
+ */
+void enable_vm_mmio(uint32_t n_mib) {
+    uint32_t mmio_top = MMIO_START;
+
+    for(uint32_t i = 0; i < n_mib; i++) {
+        l1_entry_t entry = (l1_entry_t) {
+            .section_entry.type = 2,
+            .section_entry.access_perm = 0b01,
+            .section_entry.base_addr = get_l1_index(mmio_top)
+        };
+
+        l1_page_table->entries[get_l1_index(mmio_top)] = entry;
+        invalidate_registers();
+
+        mmio_top += MIB;
+    }
 }
 
 /**
@@ -40,9 +60,10 @@ void enable_vm() {
  */
 void invalidate_registers() {
     asm volatile(
-        "mcr p15, 0, %0, c7, c5, 0\n"
-        "mcr p15, 0, %0, c8, c7, 0\n"
-        "mcr p15, 0, %0, c7,c10, 4\n"::"r"(0x0)
+        "mov r0, #0x0\n"
+        "mcr p15, 0, r0, c7, c7, 0\n"
+        "mcr p15, 0, r0, c8, c7, 0\n"
+        "mcr p15, 0, r0, c7,c10, 4\n"
     );
 }
 
