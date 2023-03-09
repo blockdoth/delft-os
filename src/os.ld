@@ -21,7 +21,7 @@ SECTIONS {
         */boot.s.o (.bss)
     }
     /DISCARD/ : {
-  	*(.ARM.exidx)
+  	    *(.ARM.exidx)
     }
 
     . = ALIGN(4);
@@ -29,16 +29,19 @@ SECTIONS {
     . += __VIRTUAL_OFFSET;
     __KERNEL_BASE = .;
 
-   .text : AT(ADDR(.text) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o) .text)
+    .text : AT(ADDR(.text) - __VIRTUAL_OFFSET) {
+        *(EXCLUDE_FILE (*/boot.s.o */stacks.s.o) .text)
         *(.rodata*)
-    } 
-    .data : AT(ADDR(.data) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o) .data)   
-    } 
+    }
+
+    .data : AT(ADDR(.data) - __VIRTUAL_OFFSET){
+        *(EXCLUDE_FILE (*/boot.s.o) .data)
+     }
+
     .bss : AT(ADDR(.bss) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o) .bss)   
-    } 
+        *(EXCLUDE_FILE (*/boot.s.o) COMMON)
+        *(EXCLUDE_FILE (*/boot.s.o) .bss)
+    }
 
     . = ALIGN(1024 * 1024);
 }

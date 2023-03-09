@@ -43,7 +43,7 @@ list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin)
 
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror=switch -Werror=missing-braces --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")
 
 set(CMAKE_ASM_COMPILER clang)
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")

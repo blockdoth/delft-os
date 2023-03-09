@@ -17,6 +17,23 @@
  */
 #define L2_TABLE_SIZE 0x100
 
+// MiB multiplier
+#define MIB (1024 * 1024)
+
+// Virtual memory offset
+// TODO: get from linker
+#define VIRTUAL_OFFSET 0x8000000
+
+// Physical page table location
+// TODO: get from global boot.s
+#define PHYSICAL_PT_LOC 0x4000
+
+// Available memory
+#define AVAILABLE_RAM (512 * MIB)
+
+// Location of virtual table
+#define L1_PT_LOC (VIRTUAL_OFFSET + PHYSICAL_PT_LOC)
+
 /**
  * First-level descriptors
  *
@@ -209,5 +226,11 @@ typedef struct {
 typedef struct {
     l2_entry_t entries[L2_TABLE_SIZE];
 } l2_page_table_t;
-    
+
+void enable_vm();
+
+void invalidate_registers();
+
+uint32_t get_l1_index(uint32_t addr);
+
 #endif
