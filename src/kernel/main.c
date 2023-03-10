@@ -2,7 +2,7 @@
 #include "../stdlib/format.h"
 #include "page.h"
 
-int main(int x) {
+int main(void) {
     enable_vm();
 
     uart_init();
@@ -11,5 +11,7 @@ int main(int x) {
 
     println("another");
 
-    return x + 2;
+    while (1) {
+        asm("nop");
+    }
 }
