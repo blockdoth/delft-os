@@ -1,5 +1,5 @@
 #include "mailbox.h"
-#include "mmio.h"
+#include "../hardware/mmio.h"
 
 // TODO: remove this once stdlib implements
 // for now this mimics https://elixir.bootlin.com/glibc/latest/source/sysdeps/arm/aeabi_memclr.c
@@ -68,7 +68,7 @@ uint8_t get_memory_segments(memory_segment_t* result) {
         9*4, 0, MAILBOX_TAG_ARM_MEMORY, 0, 0, 0, 0, 0, 0
     };
 
-    uint32_t* buffer = mailbox_property_message(&request);
+    uint32_t* buffer = mailbox_property_message((uint32_t*)&request);
 
     // Check if VC replied correctly
     if (buffer[1] == MAILBOX_RESPONSE_ERR) {
@@ -86,7 +86,7 @@ uint32_t get_board_revision() {
         7*4, 0, MAILBOX_TAG_BOARD_REVISION, 0, 0, 0, 0
     };
 
-    uint32_t* buffer = mailbox_property_message(&request);
+    uint32_t* buffer = mailbox_property_message((uint32_t*)&request);
 
     // Check if VC replied correctly
     if (buffer[1] == MAILBOX_RESPONSE_ERR) {
