@@ -5,6 +5,8 @@
 #define MAILBOX_FULL_FLAG 0x80000000
 #define MAILBOX_EMPTY_FLAG 0x40000000
 
+#define MAILBOX_RESPONSE_ERR 0x80000001
+
 #define MAILBOX_WRITE_STATUS 0x38
 #define MAILBOX_WRITE_DATA 0x20
 #define MAILBOX_READ_STATUS 0x18
@@ -60,5 +62,5 @@ typedef struct board_info_t {
     uint32_t max_ram;
 } board_info_t;
 
-void get_memory_segments(memory_segment_t* result);
+uint8_t get_memory_segments(memory_segment_t* result);
 uint8_t get_board_info(board_info_t* info);

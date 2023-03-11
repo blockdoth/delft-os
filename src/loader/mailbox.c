@@ -41,15 +41,12 @@ void mailbox_write(uint8_t channel, uint32_t data) {
 }
 
 /*
- * Can return at most 1GB of memory, see docs for explanation
+ * Write buffer to the property tags channel, and return the reply read from the same channel
+ * returns the data read from the channel
  */
-void get_memory_segments(memory_segment_t* result) {
-    /* [size] [request code] [memory tag] [request length] [request code] [padding for response.addr] [padding response.size] [end tag]*/
-    volatile uint32_t __attribute__((aligned(16))) request[9] = {
-        9*4, 0, MAILBOX_TAG_ARM_MEMORY, 0, 0, 0, 0, 0, 0
-    };
+uint32_t* mailbox_property_message(volatile uint32_t* buffer) {
     // Get address of above buffer
-    uint32_t addr = (uint32_t)&request;
+    uint32_t addr = (uint32_t)buffer;
 
     // Send command to the VC
     mailbox_write(8, addr);
@@ -58,10 +55,29 @@ void get_memory_segments(memory_segment_t* result) {
     uint32_t reply = mailbox_read(8);
 
     // Convert result back to pointer (should be the same pointer as the address of the request above)
-    uint32_t* buffer = (uint32_t*)reply;
+    return (uint32_t*)reply;
+}
+
+/*
+ * Can return at most 1GB of memory, see docs for explanation
+ * return 0 in case the lookup was successful and 1 otherwise
+ */
+uint8_t get_memory_segments(memory_segment_t* result) {
+    /* [size] [request code] [memory tag] [request length] [request code] [padding for response.addr] [padding response.size] [end tag]*/
+    volatile uint32_t __attribute__((aligned(16))) request[9] = {
+        9*4, 0, MAILBOX_TAG_ARM_MEMORY, 0, 0, 0, 0, 0, 0
+    };
+
+    uint32_t* buffer = mailbox_property_message(&request);
+
+    // Check if VC replied correctly
+    if (buffer[1] == MAILBOX_RESPONSE_ERR) {
+        return 1;
+    }
     result->addr = buffer[5];
     result->size = buffer[6];
     result->next = NULL;
+    return 0;
 }
 
 uint32_t get_board_revision() {
@@ -69,17 +85,14 @@ uint32_t get_board_revision() {
     volatile uint32_t __attribute__((aligned(16))) request[8] = {
         7*4, 0, MAILBOX_TAG_BOARD_REVISION, 0, 0, 0, 0
     };
-    // Get address of above buffer
-    uint32_t addr = (uint32_t)&request;
 
-    // Send command to the VC
-    mailbox_write(8, addr);
+    uint32_t* buffer = mailbox_property_message(&request);
 
-    // Get reply from the VC
-    uint32_t reply = mailbox_read(8);
-
-    // Convert result back to pointer (should be the same pointer as the address of the request above)
-    uint32_t* buffer = (uint32_t*)reply;
+    // Check if VC replied correctly
+    if (buffer[1] == MAILBOX_RESPONSE_ERR) {
+        // Invalid old-style code will result in error later
+        return 0;
+    }
     return buffer[5];
 }
 
@@ -89,13 +102,14 @@ uint32_t get_mem_size(uint8_t key) {
         case 0: return 256 * 1024 * 1024; // 256MB
         case 1: return 512 * 1024 * 1024; // 512MB
         case 2: return 1024 * 1024 * 1024; // 1GB
-        case 3: return (uint32_t)2 * 1024 * 1024 * 1024; // 2GB
-        default: return 0xffffffff; // Max size for 32 bit
+        case 3: return 2u * 1024 * 1024 * 1024; // 2GB
+        default: return UINT32_MAX; // Max size for 32 bit
     }
 }
 
 // Fill board info for old type revision codes
 // https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#old-style-revision-codes
+// returns 0 if code is recognized and 1 otherwise
 uint8_t fill_old_info(board_info_t* info, uint32_t code) {
     info->cpu = CPU_BCM2835;
     switch (code) {
@@ -150,6 +164,7 @@ uint8_t fill_old_info(board_info_t* info, uint32_t code) {
     return 0;
 }
 
+// 0 indicates success, 1 indicates failure. See wiki for more info.
 uint8_t get_board_info(board_info_t* info) {
     uint32_t revision_code = get_board_revision();
     if ((revision_code & (1 << 23)) != 0) {
