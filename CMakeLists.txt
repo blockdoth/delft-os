@@ -1,0 +1,73 @@
+# Specify minimum cmake version
+
+cmake_minimum_required(VERSION 3.13)
+
+# Target shell
+
+set(CMAKE_SHELL "/bin/bash")
+
+# Project config
+
+project(dos C ASM)
+set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_VERBOSE_MAKEFILE ON)
+
+# Hardware specs
+
+set(TARGET_ARCH arm-none-eabi)
+set(CPU arm1176jzf-s)
+set(TARGET_EXEC os)
+
+# Tools
+
+set(QEMU qemu-system-arm)
+set(GDB gdb-multiarch)
+
+# QEMU config
+
+set(PORT 1337)
+
+set(QEMU_COMMAND qemu-system-arm)
+list(APPEND QEMU_COMMAND -cpu arm1176)
+list(APPEND QEMU_COMMAND -machine raspi0)
+list(APPEND QEMU_COMMAND -nographic)
+list(APPEND QEMU_COMMAND -gdb tcp::${PORT})
+list(APPEND QEMU_COMMAND -S)
+list(APPEND QEMU_COMMAND -serial stdio)
+list(APPEND QEMU_COMMAND -m 512M)
+list(APPEND QEMU_COMMAND -monitor none)
+list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin)
+
+# Compiler
+
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")
+
+set(CMAKE_ASM_COMPILER clang)
+set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")
+
+# Add subdirectories
+
+add_subdirectory(src)
+
+# Run binary inside QEMU
+
+add_custom_target(qemu 
+    COMMAND ${QEMU_COMMAND}
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    DEPENDS ${TARGET_EXEC}.bin
+)
+
+# Run ELF wth gdb
+
+add_custom_target(debug
+    COMMAND ${QEMU_COMMAND} 
+        & QEMU_PID=$$!
+        && ${GDB} -q ${TARGET_EXEC}.elf -ex "target remote :${PORT}" 
+        && kill -9 $$QEMU_PID
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    DEPENDS ${TARGET_EXEC}.bin
+)
+

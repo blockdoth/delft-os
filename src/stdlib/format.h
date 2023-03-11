@@ -1,7 +1,7 @@
 #include <stdarg.h>
 #include "types.h"
 #include "string.h"
-#include "uart.h"
+#include "../hardware/uart.h"
 
 // When adding new types remember to also
 // add the switch case in write()
@@ -115,7 +115,7 @@ void write_int32(int32_t number, uint8_t base) {
 }
 
 void write_string(string_t string) {
-    for (int i = 0; i < string.length; i++) {
+    for (size_t i = 0; i < string.length; i++) {
         write_char(string.start[i]);
     }
 }
@@ -229,7 +229,7 @@ void __print_internal(string_t format, uint32_t arg_num, __format_argument_t arg
     uint32_t arg_index = 0;
 
     // Scan the format string while there are still format arguments.
-    for (uint32_t index = 0; index < format.length; index++) {
+    for (size_t index = 0; index < format.length; index++) {
         char current_character = format.start[index];
         // Scan for "{}"
         if (current_character == '{' && index + 1 < format.length && format.start[index + 1] == '}') {

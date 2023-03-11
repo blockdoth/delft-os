@@ -1,0 +1,5 @@
+.section .bss
+.global KERNEL_STACK_TOP
+KERNEL_STACK_START:
+    .space 0x10000 // 64 KiB
+KERNEL_STACK_TOP:
