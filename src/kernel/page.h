@@ -12,8 +12,8 @@
 #define L1_TABLE_SIZE 0x800
 
 /**
- * Address 1GB memory with second-level
- * page table
+ * A second-level page table has 256 entries, 
+ * corresponding to 1MiB memory with 4KiB entires  
  */
 #define L2_TABLE_SIZE 0x100
 

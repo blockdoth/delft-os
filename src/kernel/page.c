@@ -16,10 +16,12 @@ l1_page_table_t* l1_page_table = (l1_page_table_t*) L1_PT_LOC;
 void enable_vm() {
     l1_page_table->entries[0] = (l1_entry_t){0};
 
+    // Iterate over the available addresses (i is an address, and not index)
+    // and add the corresponding entries to map them.
     for(uint32_t i = 0; i < AVAILABLE_RAM; i += MIB) {
         l1_entry_t entry = (l1_entry_t) {
             .section_entry.type = 2,
-            .section_entry.access_perm = 0b01,
+            .section_entry.access_perm = 0b01, // access_perm_ext/APX = 0, so | Privileged: Read/write. | User: No Access. (6.5.2)
             .section_entry.base_addr = get_l1_index(i)
         };
 
@@ -31,16 +33,18 @@ void enable_vm() {
 }
 
 /**
- * Map 1MB of virtual memory
- * for MMIO
+ * Map n_mib MB of virtual memory for MMIO
  */
 void enable_vm_mmio(uint32_t n_mib) {
     uint32_t mmio_top = MMIO_START;
 
+    // Iterate over the necessary MiB for MMIO (i is a MMIO MiB index, used only to iterate)
+    // and add the corresponding entries to map them.
+    // The address of the next MiB to map is stored in mmio_top.
     for(uint32_t i = 0; i < n_mib; i++) {
         l1_entry_t entry = (l1_entry_t) {
             .section_entry.type = 2,
-            .section_entry.access_perm = 0b01,
+            .section_entry.access_perm = 0b01, // access_perm_ext/APX = 0, so | Privileged: Read/write. | User: No Access. (6.5.2)
             .section_entry.base_addr = get_l1_index(mmio_top)
         };
 

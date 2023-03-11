@@ -7,7 +7,10 @@
 #define UART_CR 0x201030
 #define UART_IMSC 0x201038
 #define UART_LCRH 0x20102c
-#define UART_MIB 0x4
+
+// 16 MiB for MMIO addresses 
+// Physical addresses range from 0x20000000 to 0x20FFFFFF for peripherals. (BCM 2835 Peripheral manual)
+#define UART_MIB 0x10
 
 void uart_init();
 uint8_t uart_recv();
