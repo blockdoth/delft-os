@@ -1,0 +1,16 @@
+#include "builtins.h"
+#include "types.h"
+
+void __aeabi_memcpy(void* dest, const void* src, size_t n) {
+    uint8_t* src_bytes = (uint8_t*)src;
+    uint8_t* dest_bytes = (uint8_t*)dest;
+
+    for (size_t i = 0; i < n; i++) {
+        dest_bytes[i] = src_bytes[i];
+    }
+}
+
+// TODO maybe use the fact that we can assume pointers are 4-byte aligned?
+void __aeabi_memcpy4(void* dest, const void* src, size_t n) {
+    __aeabi_memcpy(dest, src, n);
+}
