@@ -94,7 +94,6 @@ void write(__format_argument_t arg) {
     }
 }
 
-// Receives a format string, the number of variable arguments, and an array of arguments.
 void __print_internal(string_t format, uint32_t arg_num, __format_argument_t args[static arg_num]) {
     // If there are no format arguments, just print the string.
     if (arg_num == 0) {
