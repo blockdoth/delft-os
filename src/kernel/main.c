@@ -7,9 +7,8 @@ int main(void) {
 
     uart_init();
 
-    println("something");
-
-    println("another");
+    int x = debug(123, .base = 16);
+    println("this is a number: {}", F(x - 23));
 
     while (1) {
         asm("nop");

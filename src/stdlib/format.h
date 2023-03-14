@@ -124,9 +124,18 @@ void write(__format_argument_t arg);
 // ```text
 // main.c:41 fib(x, mem) = 267914296
 // ```
-#define debug(expr) ({ \
+//
+// Format arguments are also allowed:
+// ```c
+// int x = debug(123, .base = 16);
+// ```
+// would print this
+// ```text
+// main.c:42 123 = 7b
+// ```
+#define debug(expr, ...) ({ \
     typeof(expr) _evaluated = expr; \
-    println(__FILE__ ":{} " #expr " = {}", F(__LINE__), F(_evaluated)); \
+    println(__FILE__ ":{} " #expr " = {}", F(__LINE__), F(_evaluated, __VA_ARGS__)); \
     _evaluated; \
 })
 
