@@ -100,31 +100,28 @@ key_value_t peek(priority_queue_t* pq) {
 }
 
 static void memory_move(key_value_t key_value_array[], size_t length, key_value_t* start, size_t capacity) {
-    // in-place 
     if (start == key_value_array) {
-        println("[heapify] in-place");
-    }
-
-    // back overlap which requires copying back to front
-    // src [.....]
-    // dst    [.....]
-    else if (start > key_value_array &&
+        // in-place 
+        // src [.....]
+        // dst [.....]
+    } else if (start > key_value_array &&
         start < key_value_array + length * sizeof(key_value_t)) {
-        println("[heapify] back overlap detected!");
+        // back overlap which requires copying back to front
+        // src [.....]
+        // dst    [.....]
         for (size_t i = 0; i < length; i++) {
             start[length - 1 - i] = key_value_array[length - 1 - i];
         }
-    }
-
-    else {
-        // front overlap
-        // src    [.....]
-        // dst [.....]
+    } else {
         if (start < key_value_array &&
             start + capacity * sizeof(key_value_t) > key_value_array) {
-            println("[heapify] front overlap detected!");
+            // front overlap
+            // src    [.....]
+            // dst [.....]
         } else {
-            println("[heapify] no overlap, but requires copying");
+            // no overlap, but requires copying
+            // src [.....]
+            // dst         [.....]
         }
 
         // Just copy front to back in both cases
