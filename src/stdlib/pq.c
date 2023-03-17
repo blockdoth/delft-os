@@ -63,9 +63,6 @@ priority_queue_t new_priority_queue(key_value_t* start, size_t capacity) {
 }
 
 void clear(priority_queue_t* pq) {
-    for (size_t i = 0; i < pq->length; i++) {
-        pq->start[i] = (key_value_t){};
-    }
     pq->length = 0;
 }
 

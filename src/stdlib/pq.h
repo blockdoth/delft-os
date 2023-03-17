@@ -18,6 +18,7 @@ typedef struct {
 priority_queue_t new_priority_queue(key_value_t* start, size_t capacity);
 
 // Remove all elements from the priority queue.
+// Note that this does not actually delete the data, just sets length.
 void clear(priority_queue_t* pq);
 
 // Add a key-value pair to the priority queue.
