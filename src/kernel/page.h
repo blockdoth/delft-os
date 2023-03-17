@@ -235,4 +235,6 @@ uint32_t get_l1_index(uint32_t addr);
 
 void enable_vm_mmio(uint32_t n_mib);
 
+void allocate_l2_table(uint32_t addr, uint32_t access_perm);
+
 #endif

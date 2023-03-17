@@ -1,5 +1,6 @@
 #include "page.h"
 #include "../hardware/mmio.h"
+#include "allocator.h"
 
 /**
  * Page table structure that addresses
@@ -53,6 +54,21 @@ void enable_vm_mmio(uint32_t n_mib) {
 
         mmio_top += MIB;
     }
+}
+
+void allocate_l2_table(uint32_t addr, uint32_t access_perm) {
+    l1_entry_t* entry = &l1_page_table->entries[get_l1_index(addr)];
+    l2_page_table_t* l2_page_table = allocate();
+
+    *entry = (l1_entry_t) {
+        .coarse_entry = {
+            .type = 1,
+            .base_addr = (((uint32_t) l2_page_table) - VIRTUAL_OFFSET) >> 10u,
+        }
+    };
+
+    // TODO: allocate page
+    access_perm = 0;
 }
 
 /**
