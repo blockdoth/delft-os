@@ -26,11 +26,13 @@ void clear(priority_queue_t* pq);
 bool push(priority_queue_t* pq, int32_t key, void* value);
 
 // Get and remove the top element from the priority queue.
-// If there is no element in the priority queue then the value pointer will be `NULL`.
+// If there is no element in the priority queue then
+// the key will be 0 and the value pointer will be `NULL`.
 key_value_t pop(priority_queue_t* pq);
 
 // Get the top element from the priority queue without modifying it.
-// If there is no element in the priority queue then the value pointer will be `NULL`.
+// If there is no element in the priority queue then
+// the key will be 0 and the value pointer will be `NULL`.
 key_value_t peek(priority_queue_t* pq);
 
 // Create a priority queue from an unsorted array of key_value_t structs in O(n) time.
