@@ -1,6 +1,4 @@
-#include <stdio.h>
 #include <stdint.h>
-#include <stdlib.h>
 
 #define BITS_IN_BYTE 8
 #define BITS_IN_KBYTE 1024 * BITS_IN_BYTE
@@ -73,7 +71,7 @@ int parent(int i) {
 void *allocate() {
     int node = 1;
 
-    if (get(node) == FULL) return NULL;
+    if (get(node) == FULL) return 0x0;
     
     // track down leaf
     while (is_leaf(node) != 1)
@@ -90,8 +88,8 @@ void *allocate() {
 
         // if (l == PARTIAL) printf("KUYRVI I BELO\n");
 
-        if (!r_1 && l_1 && !l_2 ||
-            !r_1 && r_2 && !l_2) {
+        if ((!r_1 && l_1 && !l_2) ||
+            (!r_1 && r_2 && !l_2)) {
             // take right child
             node = r_index;
             // printf("KURVI BELO\n");
@@ -161,45 +159,3 @@ void dealloc(void * ptr) {
     return;
 }
 
-char print_util_state(int s) {
-    if (s == 0) return 'E';
-    else if (s == 1) return 'P';
-    else if (s == 2) return 'F';
-    else return 'I';
-}
-
-void print_first_k(int k) {
-    printf("\n~~~~~~\n");
-    for (int i = 0; i != k; i ++) {
-        printf("Entry at %d: %c\n", i, print_util_state((int) get(NUM_ENTRIES + i)));
-    }
-    return;
-}
-
-int main() {
-
-    begining = malloc(MAPPED_MEMORY / 8);
-    printf("%p\n", begining);
-
-
-    print_first_k(5);
-
-    printf("%p\n", allocate());
-    void *p_2 = allocate();
-    printf("%p\n", p_2);
-    printf("%p\n", allocate());
-    printf("%p\n", allocate());
-    printf("%p\n", allocate());
-
-    print_first_k(5);
-
-    dealloc(p_2);
-
-    print_first_k(5);
-
-    printf("%p\n", allocate());
-
-    print_first_k(5);
-
-    return 0;
-}   
