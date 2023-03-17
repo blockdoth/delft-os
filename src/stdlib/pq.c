@@ -135,6 +135,13 @@ static void memory_move(key_value_t key_value_array[], size_t length, key_value_
 }
 
 priority_queue_t heapify(key_value_t key_value_array[], size_t length, key_value_t* start, size_t capacity) {
+    // Check there is enough capacity in the priority queue
+    if (length > capacity) {
+        return (priority_queue_t) {
+            .start = NULL,
+        };
+    }
+
     memory_move(key_value_array, length, start, capacity);
 
     priority_queue_t pq = (priority_queue_t){

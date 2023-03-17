@@ -36,6 +36,10 @@ key_value_t pop(priority_queue_t* pq);
 key_value_t peek(priority_queue_t* pq);
 
 // Create a priority queue from an unsorted array of key_value_t structs in O(n) time.
+// `length` is the amount of elements to take from the `key_value_array`.
+// `capacity` will be the capacity of the new priority queue.
+// If the length is greater than the capacity then we return 
+// a priority queue with the start pointer equal to `NULL` instead.
 priority_queue_t heapify(key_value_t key_value_array[], size_t length, key_value_t* start, size_t capacity);
 
 // Sort an array of integers using a heap-based priority queue.
