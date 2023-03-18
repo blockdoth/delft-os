@@ -2,6 +2,7 @@
 #include "../loader/mailbox.h"
 #include "../stdlib/format.h"
 #include "page.h"
+#include "devicetree.h"
 
 int main(void) {
 
@@ -19,7 +20,12 @@ int main(void) {
         println("[ERROR]: Failed to get memory");
     } else {
         // FIXME: will return addr 0, size 0 - mailbox doesn't like ARM MMU enabled
-        println("ARM RAM from {}; size= {}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
+        println("VC: ARM RAM from 0x{}; size= 0x{}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
+    }
+
+    device_info_t devinfo = parse_device_tree(dtb);
+    if (devinfo.memory_map_size > 0 && devinfo.parse_error == DT_PARSE_SUCCESS) {
+        println("DTB: ARM RAM from 0x{}; size= 0x{}", F(devinfo.memory_map[0].addr, .base=16), F(devinfo.memory_map[0].size, .base=16));
     }
 
     println("something");

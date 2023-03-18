@@ -1,3 +1,5 @@
+#ifndef H_MAILBOX
+#define H_MAILBOX
 #include "../stdlib/types.h"
 
 #define MAILBOX_BASE 0xB880
@@ -52,7 +54,6 @@ enum BOARD_TYPE {
 typedef struct memory_segment_t {
     uint32_t addr;
     uint32_t size;
-    struct memory_segment_t* next;
 } memory_segment_t;
 
 typedef struct board_info_t {
@@ -64,3 +65,5 @@ typedef struct board_info_t {
 
 uint8_t get_memory_segments(memory_segment_t* result);
 uint8_t get_board_info(board_info_t* info);
+
+#endif

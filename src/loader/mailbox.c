@@ -76,7 +76,6 @@ uint8_t get_memory_segments(memory_segment_t* result) {
     }
     result->addr = buffer[5];
     result->size = buffer[6];
-    result->next = NULL;
     return 0;
 }
 
