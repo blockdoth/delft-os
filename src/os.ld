@@ -1,5 +1,5 @@
 /* Offset between virtual and physical addresses */
-__VIRTUAL_OFFSET = 0x8000000;
+__VIRTUAL_OFFSET = 0x80000000;
 
 /* Page table starts at 0x4000 and takes up 0x4000 space */
 __PT_OFFSET = 0x8000;
@@ -43,4 +43,5 @@ SECTIONS {
     }
 
     . = ALIGN(1024 * 1024);
+    __KERNEL_TOP = .;
 }
