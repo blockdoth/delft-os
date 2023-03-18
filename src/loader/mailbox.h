@@ -1,5 +1,9 @@
 #include "../stdlib/types.h"
 
+// Virtual memory offset
+// TODO: get from linker
+#define VIRTUAL_OFFSET 0x8000000
+
 #define MAILBOX_BASE 0xB880
 
 #define MAILBOX_FULL_FLAG 0x80000000

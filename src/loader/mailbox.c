@@ -46,13 +46,13 @@ void mailbox_write(uint8_t channel, uint32_t data) {
  */
 uint32_t* mailbox_property_message(volatile uint32_t* buffer) {
     // Get address of above buffer
-    uint32_t addr = (uint32_t)buffer;
+    uint32_t addr = (uint32_t)buffer - VIRTUAL_OFFSET;
 
     // Send command to the VC
     mailbox_write(8, addr);
 
     // Get reply from the VC
-    uint32_t reply = mailbox_read(8);
+    uint32_t reply = mailbox_read(8) + VIRTUAL_OFFSET;
 
     // Convert result back to pointer (should be the same pointer as the address of the request above)
     return (uint32_t*)reply;
