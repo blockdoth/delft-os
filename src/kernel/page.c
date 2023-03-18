@@ -14,7 +14,7 @@ l1_page_table_t* l1_page_table = (l1_page_table_t*) L1_PT_LOC;
  * the page table
  */
 void enable_vm() {
-    l1_page_table->entries[0] = (l1_entry_t){0};
+    /*l1_page_table->entries[0] = (l1_entry_t){0};*/
 
     // Iterate over the available addresses (i is an address, and not index)
     // and add the corresponding entries to map them.
