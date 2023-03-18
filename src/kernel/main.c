@@ -24,7 +24,8 @@ int main(void) {
 
     println("something");
 
-    println("another");
+    // Execute undefined instruction to trigger exception handler
+    asm volatile("udf #0");
 
     while (1) {
         asm("nop");

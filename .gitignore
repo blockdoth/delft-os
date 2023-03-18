@@ -11,9 +11,10 @@
 
 /.idea
 /.ccls-cache
+/.vscode
+/.cache
 
 # Local config files
 
 *.ccls
 *.DS_Store
-/.vscode
