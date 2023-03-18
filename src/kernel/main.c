@@ -5,9 +5,14 @@
 
 int main(void) {
 
+    void *dtb;
+    asm("mov %0, r2" : "=r"(dtb));
+
     enable_vm();
 
     uart_init();
+
+    println("DTB pointer @ 0x{}", F((uint32_t)dtb, .base=16));
 
     memory_segment_t mem_info;
     if (get_memory_segments(&mem_info) == 1) {

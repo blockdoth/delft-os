@@ -1,4 +1,5 @@
 .equ FIRST_ENTRY, 0x4000 /* First page table entry address */
+.equ QEMU_DTB, 0x10000 /* Emulator loads the DTB here */
 
 .global reset_handler
 
@@ -15,6 +16,12 @@ b loop /* fast interrupt request exception - 0x1C */
 
 .section .text
 reset_handler:
+    /* QEMU devicetree loading */
+    cmp r2, #0
+    bne skip_qemu_dtb
+    ldr r2, =QEMU_DTB
+skip_qemu_dtb:
+    mov r7, r2 /* Save DTB pointer in call-preserved register */
     /* Load first page table entry according to ARM1176JZF-S manual 6.11.2 */
     ldr r0, =FIRST_ENTRY /* Load first entry location in r0 */
     mov r1, #0x0 /* Clear r1 to write page entry to */
@@ -65,6 +72,7 @@ reset_handler:
     /* calling C function: `start(42)` */
     mov r0, #42
     push {r0}
+    mov r2, r7 /* Restore DTB pointer */
     bl main
 
 loop:

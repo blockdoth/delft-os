@@ -18,11 +18,14 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 set(TARGET_ARCH arm-none-eabi)
 set(CPU arm1176jzf-s)
 set(TARGET_EXEC os)
+# TODO: this loading works for now, but ideally qemu would load this file by itself and pass it to us
+set(DTB_FILE ../dtbs/rpi_model_b.dtb)
+set(DTB_ADDR 0x10000)
 
 # Tools
 
 set(QEMU qemu-system-arm)
-set(GDB gdb-multiarch)
+set(GDB arm-none-eabi-gdb)
 
 # QEMU config
 
@@ -38,6 +41,7 @@ list(APPEND QEMU_COMMAND -serial stdio)
 list(APPEND QEMU_COMMAND -m 512M)
 list(APPEND QEMU_COMMAND -monitor none)
 list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin)
+list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
 
 # Compiler
 
@@ -54,7 +58,7 @@ add_subdirectory(src)
 
 # Run binary inside QEMU
 
-add_custom_target(qemu 
+add_custom_target(qemu
     COMMAND ${QEMU_COMMAND}
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     DEPENDS ${TARGET_EXEC}.bin
@@ -63,9 +67,9 @@ add_custom_target(qemu
 # Run ELF wth gdb
 
 add_custom_target(debug
-    COMMAND ${QEMU_COMMAND} 
+    COMMAND ${QEMU_COMMAND}
         & QEMU_PID=$$!
-        && ${GDB} -q ${TARGET_EXEC}.elf -ex "target remote :${PORT}" 
+        && ${GDB} -q ${TARGET_EXEC}.elf -ex "target remote :${PORT}"
         && kill -9 $$QEMU_PID
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     DEPENDS ${TARGET_EXEC}.bin
