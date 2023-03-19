@@ -10,6 +10,7 @@ SECTIONS {
     }
     .text.boot : {
         */boot.s.o (.text)
+        */stacks.s.o (.text)
     }
     .rodata.boot : {
         */boot.s.o (.rodata*)
@@ -30,7 +31,7 @@ SECTIONS {
     __KERNEL_BASE = .;
 
     .text : AT(ADDR(.text) - __VIRTUAL_OFFSET) {
-        *(EXCLUDE_FILE (*/boot.s.o) .text)
+        *(EXCLUDE_FILE (*/boot.s.o */stacks.s.o) .text)
         *(.rodata*)
     }
 

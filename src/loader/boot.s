@@ -15,6 +15,10 @@ b loop /* fast interrupt request exception - 0x1C */
 
 .section .text
 handle_reset:
+
+    /* setup stacks for other modes */
+    bl setup_stacks
+
     /* Load first page table entry according to ARM1176JZF-S manual 6.11.2 */
     ldr r0, =FIRST_ENTRY /* Load first entry location in r0 */
     mov r1, #0x0 /* Clear r1 to write page entry to */
