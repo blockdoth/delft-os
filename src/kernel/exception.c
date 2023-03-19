@@ -11,11 +11,15 @@ void init_vector_table(void) {
     mmio_write_no_offset(HIGH_VECTOR + 0x00, BRANCH_INSTRUCTION);
     mmio_write_no_offset(HIGH_VECTOR + 0x04, BRANCH_INSTRUCTION);
     mmio_write_no_offset(HIGH_VECTOR + 0x08, BRANCH_INSTRUCTION);
+    mmio_write_no_offset(HIGH_VECTOR + 0x0C, BRANCH_INSTRUCTION);
+    mmio_write_no_offset(HIGH_VECTOR + 0x10, BRANCH_INSTRUCTION);
 
     // actual addresses of exception handlers
     mmio_write_no_offset(HIGH_VECTOR + 0x20, (uint32_t) &handle_reset);
     mmio_write_no_offset(HIGH_VECTOR + 0x24, (uint32_t) &handle_undef_instruction);
     mmio_write_no_offset(HIGH_VECTOR + 0x28, (uint32_t) &handle_software_interrupt);
+    mmio_write_no_offset(HIGH_VECTOR + 0x2C, (uint32_t) &handle_prefetch_abort);
+    mmio_write_no_offset(HIGH_VECTOR + 0x30, (uint32_t) &handle_page_fault);
 
     // enable high exception vectors, in 3.2.7 c1, Control Register
     asm volatile( 
@@ -44,7 +48,7 @@ void handle_undef_instruction(void) {
 }
 
 void handle_software_interrupt(void) {
-    uint32_t syscall_num;
+    uint32_t syscall_num = -1;
 
     // Get system call number from register r7
     // https://man7.org/linux/man-pages/man2/syscall.2.html
@@ -52,5 +56,34 @@ void handle_software_interrupt(void) {
 
     // TODO: implement different syscalls
     println("Software interrupt with syscall number {}", F(syscall_num));
+
+    // Move to address of next instruction stored in r14
+    asm volatile("movs pc, r14");
+}
+
+void handle_prefetch_abort(void) {
+    uint32_t addr = 0;
+
+    // Get address of invalid instruction
+    asm volatile("mov %[result], r14" : [result] "=r" (addr));
+    addr -= 0x4u;
+
+    println("Aborted invalid instruction at address {}", F(addr, .base = 16));
+
+    // Move to address of next instruction stored in r14
+    asm volatile("movs pc, r14");
+}
+
+void handle_page_fault(void) {
+    uint32_t addr = 0;
+
+    // Get address of instruction that raised exception
+    asm volatile("mov %[result], r14" : [result] "=r" (addr));
+    addr -= 0x8u;
+
+    println("Page fault triggered by instruction at address {}", F(addr, .base = 16));
+
+    // Move to address of next instruction stored in r14 - 0x4
+    asm volatile("subs pc, r14, #4");
 }
 

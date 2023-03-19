@@ -28,8 +28,23 @@ void handle_undef_instruction(void);
  */
 void handle_software_interrupt(void);
 
+/**
+ * Called in case an invalid instruction is being executed
+ * Prints debug information and jumps to instruction after
+ * invalid instruction
+ *
+ * More information in ARM Manual A2.6.5
+ */
 void handle_prefetch_abort(void);
 
+/**
+ * Triggered by a data abort exception which is generated
+ * when a memory abort is signaled (invalid data)
+ *
+ * Since MCU does not have a dedicated page fault handler vector
+ * this one is used to handle page fault
+ * More information in ARM Manual A2.6.6
+ */
 void handle_page_fault(void);
 
 void handle_irq(void);

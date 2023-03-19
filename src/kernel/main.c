@@ -29,6 +29,15 @@ int main(void) {
     // Execute software interrupt instruction to trigger SWI handler
     asm volatile("swi #0");
 
+    // Execute breakpoint instruction to trigger prefetch abort handler
+    asm volatile("bkpt #0");
+
+    // Trigger data abort exception handler
+    asm volatile(
+        "mov r1, #0\n"
+        "ldr r0, [r1]\n"
+    );
+
     while (1) {
         asm("nop");
     }
