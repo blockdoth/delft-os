@@ -2,6 +2,7 @@
 #define PAGE_H
 
 #include "stdint.h"
+#include "variables.h"
 
 /**
  * Use 8KB half-half page table (manual 6.12.1):
@@ -19,10 +20,6 @@
 
 // MiB multiplier
 #define MIB (1024u * 1024u)
-
-// Virtual memory offset
-// TODO: get from linker
-#define VIRTUAL_OFFSET 0x80000000
 
 // Physical page table location
 // TODO: get from global boot.s
@@ -231,10 +228,8 @@ void enable_vm();
 
 void invalidate_registers();
 
-uint32_t get_l1_index(uint32_t addr);
-
 void enable_vm_mmio(uint32_t n_mib);
 
-void allocate_l2_table(uint32_t addr, uint32_t access_perm);
+void* allocate_l2_table(uint32_t addr, uint32_t access_perm);
 
 #endif

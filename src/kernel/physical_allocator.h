@@ -4,9 +4,8 @@
 #include <stdint.h>
 
 typedef struct {
-    uint32_t data[4096];
+    uint8_t data[4096];
 } page_t;
-
 
 /**
  * Initializes the physical allocator.

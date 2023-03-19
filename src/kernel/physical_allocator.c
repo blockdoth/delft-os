@@ -1,4 +1,5 @@
 #include "physical_allocator.h"
+#include "variables.h"
 
 #define INFO_PER_SLICE 256 // 4096 / 16 bytes
 
@@ -47,7 +48,7 @@ void init_pa(uint32_t memory_start, uint32_t memory_size) {
     uint32_t info_index = 1;
 
     uint32_t next_addr = memory_start + sizeof(memory_slice_t);
-    uint32_t addr_end = memory_start + memory_size - 0x4000; // can't map the last 16KiB for some reason
+    uint32_t addr_end = VIRTUAL_OFFSET + memory_size;
 
     for (uint32_t addr = next_addr; addr < addr_end; addr += sizeof(memory_slice_t)) {
         memory_slice_t* slice = (memory_slice_t*) addr;
