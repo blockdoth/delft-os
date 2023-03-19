@@ -2,6 +2,14 @@
 #define EXCEPTION_H
 
 /**
+ * Reset handler is called by the MCU on boot
+ * and consists of startup code
+ *
+ * Located in src/loader/boot.s
+ */
+extern void handle_reset(void);
+
+/**
  * When an instruction is encountered by neither the processor
  * nor any coprocessor we execute the undefined instruction trap
  *
@@ -11,17 +19,17 @@
  *
  * See section A2.6.3 of the ARM Architecture Reference Manual
  */
-void handle_undef_instruction();
+void handle_undef_instruction(void);
 
-void handle_software_interrupt();
+void handle_software_interrupt(void);
 
-void handle_prefetch_abort();
+void handle_prefetch_abort(void);
 
-void handle_page_fault();
+void handle_page_fault(void);
 
-void handle_irq();
+void handle_irq(void);
 
-void handle_fiq();
+void handle_fiq(void);
 
 /**
  * Initiliazes the exception vector table
@@ -29,12 +37,24 @@ void handle_fiq();
  * 
  * High vectors: Alternative locations for exception vectors. 
  * The high vector address range is near the top of the address space, rather than at the bottom.
+ * Exists in both secure and non-secure world without base offset.
  */
-void init_vector_table();
+void init_vector_table(void);
 
 /**
+ * High vector table address
+ *
  * For more information look at 2.12.16 Exception vectors
  */
 #define HIGH_VECTOR 0xFFFF0000
+
+/**
+ * Branch instruction that updates
+ * pc = pc + 0x20
+ *
+ * Used to jump to the corresponding exception
+ * handler in the vector table
+ */
+#define BRANCH_INSTRUCTION 0xe59ff018
 
 #endif
