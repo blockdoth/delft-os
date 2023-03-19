@@ -9,6 +9,11 @@ UND_STACK_START:
     .space 0x1000 // 4 KiB
 UND_STACK_TOP:
 
+/* Abort mode is entered when a prefetch/data abort exception is raised. */
+ABT_STACK_START:
+    .space 0x1000 // 4 KiB
+ABT_STACK_TOP:
+
 
 .section .text
 /* For more information 2.10.7 The control bits -> Mode bits */
@@ -26,9 +31,12 @@ setup_stacks:
 
     /* setup Undefined mode stack */
     cps #UndefinedMode /* enter Undefined mode */
-    ldr r13, =UND_STACK_TOP /* set stack pointer to UND_STACK_TOP */
+    ldr r13, =UND_STACK_TOP /* set stack pointer to Undefined mode stack top */
 
-    /* switch back to Kernel/Supervisor mode */
-    cps #SupervisorMode
+    /* Setup Abort mode stack */
+    cps #AbortMode /* Enter Abort mode */
+    ldr r13, =ABT_STACK_TOP /* Set stack pointer to Abort mode stack top */
 
-    bx lr
+    cps #SupervisorMode /* switch back to Kernel/Supervisor mode */
+
+    bx lr /* Return from setup function */

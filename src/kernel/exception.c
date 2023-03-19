@@ -83,7 +83,7 @@ void handle_page_fault(void) {
 
     println("Page fault triggered by instruction at address {}", F(addr, .base = 16));
 
-    // Move to address of next instruction stored in r14 - 0x4
-    asm volatile("subs pc, r14, #4");
+    // Restore PC to aborted instruction (manual 2.12.10)
+    asm volatile("subs pc, r14, #8");
 }
 
