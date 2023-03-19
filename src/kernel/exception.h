@@ -47,8 +47,22 @@ void handle_prefetch_abort(void);
  */
 void handle_page_fault(void);
 
+/**
+ * Triggered when an interrupt is raised by asserting the
+ * processor IRQ input
+ *
+ * More information in ARM Manual A2.6.8
+ */
 void handle_irq(void);
 
+/**
+ * Triggered when a fast interrupt is raised by asserting the
+ * processor FIQ input
+ *
+ * Fast interrupts have their own registers so no need
+ * for register saving (min overhead)
+ * More information in ARM Manual A2.6.9
+ */
 void handle_fiq(void);
 
 /**

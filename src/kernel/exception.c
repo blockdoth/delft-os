@@ -14,12 +14,18 @@ void init_vector_table(void) {
     mmio_write_no_offset(HIGH_VECTOR + 0x0C, BRANCH_INSTRUCTION);
     mmio_write_no_offset(HIGH_VECTOR + 0x10, BRANCH_INSTRUCTION);
 
+    // Reserved handler at 0x14 followed by interrupt handlers
+    mmio_write_no_offset(HIGH_VECTOR + 0x18, BRANCH_INSTRUCTION);
+    mmio_write_no_offset(HIGH_VECTOR + 0x1C, BRANCH_INSTRUCTION);
+
     // actual addresses of exception handlers
     mmio_write_no_offset(HIGH_VECTOR + 0x20, (uint32_t) &handle_reset);
     mmio_write_no_offset(HIGH_VECTOR + 0x24, (uint32_t) &handle_undef_instruction);
     mmio_write_no_offset(HIGH_VECTOR + 0x28, (uint32_t) &handle_software_interrupt);
     mmio_write_no_offset(HIGH_VECTOR + 0x2C, (uint32_t) &handle_prefetch_abort);
     mmio_write_no_offset(HIGH_VECTOR + 0x30, (uint32_t) &handle_page_fault);
+    mmio_write_no_offset(HIGH_VECTOR + 0x38, (uint32_t) &handle_irq);
+    mmio_write_no_offset(HIGH_VECTOR + 0x3C, (uint32_t) &handle_fiq);
 
     // enable high exception vectors, in 3.2.7 c1, Control Register
     asm volatile( 
@@ -85,5 +91,31 @@ void handle_page_fault(void) {
 
     // Restore PC to aborted instruction (manual 2.12.10)
     asm volatile("subs pc, r14, #8");
+}
+
+void handle_irq(void) {
+    uint32_t addr = 0;
+
+    asm volatile("mov %[result], r14" : [result] "=r" (addr));
+    addr -= 0x8u;
+
+    // TODO: service IRQ
+    println("Interrupt triggered by instruction at address {}", F(addr, .base = 16));
+
+    // Restore PC to next instruction (ARM manual A2.6.8)
+    asm volatile("subs pc, r14, #4");
+}
+
+void handle_fiq(void) {
+    uint32_t addr = 0;
+    
+    asm volatile("mov %[result], r14" : [result] "=r" (addr));
+    addr -= 0x8u;
+
+    // TODO: service FIQ
+    println("Fast interrupt triggered by instruction at address {}", F(addr, .base = 16));
+
+    // Restore PC to next instruction (ARM manual A2.6.9)
+    asm volatile("subs pc, r14, #4");
 }
 

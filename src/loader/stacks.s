@@ -14,6 +14,16 @@ ABT_STACK_START:
     .space 0x1000 // 4 KiB
 ABT_STACK_TOP:
 
+/* IRQ mode is entered when an interrupt is being serviced (interrupt exception). */
+IRQ_STACK_START:
+    .space 0x1000 // 4 KiB
+IRQ_STACK_TOP:
+
+/* FIQ mode is entered when a fast interrupt is being serviced */
+FIQ_STACK_START:
+    .space 0x1000
+FIQ_STACK_TOP:
+
 
 .section .text
 /* For more information 2.10.7 The control bits -> Mode bits */
@@ -36,6 +46,14 @@ setup_stacks:
     /* Setup Abort mode stack */
     cps #AbortMode /* Enter Abort mode */
     ldr r13, =ABT_STACK_TOP /* Set stack pointer to Abort mode stack top */
+
+    /* Setup Interrupt mode stack */
+    cps #IRQMode /* Enter Interrupt mode */
+    ldr r13, =IRQ_STACK_TOP /* Set stack pointer to Interrupt mode stack top */
+
+    /* Setup Fast interrupt mode stack */
+    cps #FIQMode /* Enter Fast interrupt mode */
+    ldr r13, =FIQ_STACK_TOP /* Set stack pointer to FIQ mode stack top */
 
     cps #SupervisorMode /* switch back to Kernel/Supervisor mode */
 
