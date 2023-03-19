@@ -23,4 +23,18 @@ void handle_irq();
 
 void handle_fiq();
 
+/**
+ * Initiliazes the exception vector table
+ * Enables high vector exceptions, maps a page and adds the handlers.
+ * 
+ * High vectors: Alternative locations for exception vectors. 
+ * The high vector address range is near the top of the address space, rather than at the bottom.
+ */
+void init_vector_table();
+
+/**
+ * For more information look at 2.12.16 Exception vectors
+ */
+#define HIGH_VECTOR 0xFFFF0000
+
 #endif

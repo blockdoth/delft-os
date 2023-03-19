@@ -4,6 +4,7 @@
 #include "page.h"
 #include "exception.h"
 #include "physical_allocator.h"
+#include "exception.h"
 
 int main(void) {
 
@@ -20,7 +21,7 @@ int main(void) {
 
     init_pa(KERNEL_TOP, mem_info.size);
 
-    println("something");
+    init_vector_table();
 
     // Execute undefined instruction to trigger exception handler
     asm volatile("udf #0");
