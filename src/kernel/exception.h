@@ -21,6 +21,11 @@ extern void handle_reset(void);
  */
 void handle_undef_instruction(void);
 
+/**
+ * Used to make a syscall that allows a task
+ * to gain privileged functions in a controlled
+ * way
+ */
 void handle_software_interrupt(void);
 
 void handle_prefetch_abort(void);
@@ -44,7 +49,8 @@ void init_vector_table(void);
 /**
  * High vector table address
  *
- * For more information look at 2.12.16 Exception vectors
+ * For more information look at 2.12.16 (Exception vectors)
+ * and ARM Reference manual 2.6.11 (High vectors)
  */
 #define HIGH_VECTOR 0xFFFF0000
 

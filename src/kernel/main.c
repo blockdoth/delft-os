@@ -26,6 +26,9 @@ int main(void) {
     // Execute undefined instruction to trigger exception handler
     asm volatile("udf #0");
 
+    // Execute software interrupt instruction to trigger SWI handler
+    asm volatile("swi #0");
+
     while (1) {
         asm("nop");
     }
