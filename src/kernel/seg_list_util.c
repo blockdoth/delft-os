@@ -1,0 +1,209 @@
+#include "seg_list_util.h"
+#include <math.h>
+#include <stdio.h>
+
+int get_header_size() {
+    // Header size in bytes
+    return sizeof(int) + sizeof(seg_block*);
+}
+
+seg_block *get_previous_block(seg_block *block, seg_block **free_list) {
+    seg_block *curr = free_list[block->order];
+    
+    if (curr == block) return NULL;
+    // No previous block in free list
+
+    while (curr != NULL)
+    {
+        if (curr->next == block) return curr;
+        // Found previous block
+        curr = curr->next;
+    }
+    return curr;
+} 
+
+int left_or_right(seg_block *block, seg_block *heap_begining) {
+    int order = block->order;
+    int offset = ((char *) block - (char *) heap_begining);
+    int div = MIN_SIZE << (block->order + 1);
+    int rest = offset % div;
+
+    if (rest == 0) {
+        return LEFT;
+    } else {
+        return RIGHT;
+    }
+}
+
+int log_2(int n) {
+    // Rounds up
+
+    int c = 0;
+    double n_ = (double) n;
+    while (n_ > 1)
+    {
+        c ++;
+        n_ /= 2;
+    }
+    return c;
+    
+}
+
+int next_power_of_two(int n) {
+    // Rounds up
+
+    return 1 << (int) ceil(log_2(n));
+}
+
+void add_block(seg_block *block, seg_block **free_list) {
+    int order = block->order;
+    block->next = NULL;
+    seg_block *curr = free_list[order];
+    if (curr == NULL) {
+        free_list[order] = block;
+        return;
+    }
+    if (curr->next == NULL) {
+        if (curr > block) {
+            block->next = curr;
+            free_list[order] = block;
+            return;
+        } else {
+            curr->next = block;
+            block->next = NULL;
+            return;
+        }
+    }
+    if (curr > block) {
+        if (curr > block) {
+            block->next = curr;
+            free_list[order] = block;
+            return;
+        }
+    }
+    while (curr != NULL)
+    {
+        if (curr->next != NULL) {
+            // Check if position is correct. If not, continue
+            if (curr->next < block) {
+                // Continue
+                curr = curr->next;
+            } else {
+                // Add here
+                seg_block *temp = curr->next;
+                
+                curr->next = block;
+
+                block->next = temp;
+
+                return;
+            }
+        } else {
+            // Add at end of list
+            curr->next = block;
+
+            return;
+        }
+    }
+}
+
+void remove_block(seg_block *block, seg_block **free_list) {
+    seg_block *curr = free_list[block->order];
+
+    if (curr == block) {
+        free_list[block->order] = block->next;
+        return;
+    }
+
+    while (curr != NULL)
+    {
+        
+        if (curr->next == block) {
+            // Delete next block
+            seg_block *temp = curr->next->next;
+            curr->next->next = NULL;
+            curr->next = temp;
+            return;
+        } else {
+            curr = curr->next;
+        }
+    }
+}
+
+seg_block *split_block(seg_block *block) {
+// Returns address of buddy
+    int new_order = block->order - 1;
+
+    seg_block *buddy = (seg_block *) ((char *)block + (MIN_SIZE << new_order)); 
+    // Get the address of the buddy block
+    
+    buddy->order = new_order;
+    buddy->next = NULL;
+
+    block->order = new_order;
+
+    return buddy;
+}
+
+seg_block *merge_blocks(seg_block *block, seg_block *heap_begining, seg_block **free_list) {
+    int order = block->order;
+
+    seg_block *first_block;
+    seg_block *second_block;
+
+    // Without loss of generality, if we have the right block, take the left
+    if (left_or_right(block, heap_begining) == LEFT) {
+        first_block = block;
+        second_block = block->next;
+    } else {
+        // printf("lala\n");
+        first_block = get_previous_block(block, free_list);
+        second_block = block;
+    }
+
+    if (first_block == NULL ||
+        second_block == NULL) {
+            return NULL;
+        }
+    // first_block->next = NULL;
+    // second_block->next = NULL;
+
+    // Check if the two blocks can be merged
+    if ((char *) second_block - (char *) first_block == (MIN_SIZE << (order))) {
+        // Consecutive blocks
+        if (left_or_right(first_block, heap_begining) == LEFT &&
+            left_or_right(second_block, heap_begining) == RIGHT) {
+            // Can be merged
+            // printf("krakka\n");
+    
+            remove_block(first_block, free_list);
+            remove_block(second_block, free_list);
+
+            seg_block *merged_block = first_block;
+            merged_block->order = order + 1;
+            merged_block->next = NULL;
+
+            add_block(merged_block, free_list);
+
+            merge_blocks(merged_block, heap_begining, free_list);
+        }
+    }
+
+    return block;
+}
+
+void print_free_list(seg_block **free_list) {
+    printf("Free list:\n");
+
+    for (int i = 0; i <= MAX_ORDER; i++) {
+        printf("Order %d: ", i);
+        seg_block *block = free_list[i];
+
+        while (block != NULL) {
+            printf("%p ", block);
+            block = block->next;
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
