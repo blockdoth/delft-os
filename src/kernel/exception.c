@@ -60,7 +60,7 @@ void handle_software_interrupt(void) {
     // https://man7.org/linux/man-pages/man2/syscall.2.html
     asm volatile("mov %[result], r7" : [result] "=r" (syscall_num));
 
-    // TODO: implement different syscalls
+    // TODO: save registers r0-r6 and service syscalls
     println("Software interrupt with syscall number {}", F(syscall_num));
 
     // Move to address of next instruction stored in r14

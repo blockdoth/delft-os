@@ -14,7 +14,7 @@ extern void handle_reset(void);
  * nor any coprocessor we execute the undefined instruction trap
  *
  * Prints information about the undefined instruction and resumes
- * the program execution by restorng PC to next instruction after
+ * the program execution by restoring PC to next instruction after
  * the undefined one
  *
  * See section A2.6.3 of the ARM Architecture Reference Manual
@@ -66,7 +66,7 @@ void handle_irq(void);
 void handle_fiq(void);
 
 /**
- * Initiliazes the exception vector table
+ * Initialises the exception vector table
  * Enables high vector exceptions, maps a page and adds the handlers.
  * 
  * High vectors: Alternative locations for exception vectors. 
