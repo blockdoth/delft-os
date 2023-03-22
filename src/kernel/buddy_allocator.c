@@ -1,5 +1,7 @@
+#include <stdio.h>
 #include <stdint.h>
-#include <stddef.h>
+#include <stdlib.h>
+
 #include "buddy_allocator.h"
 
 #define BITS_IN_BYTE 8
@@ -9,133 +11,83 @@
 // #define MAPPED_MEMORY (512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE) // 512 MiB
 // #define PAGE_SIZE (4 * BYTES_IN_KBYTE * BITS_IN_BYTE) // 4 KiB
 
-#define MAPPED_MEMORY 4294967296
-#define PAGE_SIZE 32768
-// PAGE_SIZE AND MAPPED_MEMORY in bits
+#define MAPPED_MEMORY 536870912
+#define PAGE_SIZE 4096
+// Both are in bytes
 
-#define NUM_PAGES (MAPPED_MEMORY / PAGE_SIZE) * 2
+#define NUM_PAGES (MAPPED_MEMORY / PAGE_SIZE)
+#define NUM_NODES (NUM_PAGES * 2)
 
-#define BITS_PER_PAGE 2
+#define BITS_PER_NODE 2
 #define ENTRY_SIZE sizeof(uint32_t) * BITS_IN_BYTE
-#define PAGES_PER_ENTRY (ENTRY_SIZE / BITS_PER_PAGE)
+#define NODES_PER_ENTRY (ENTRY_SIZE / BITS_PER_NODE)
 
-#define NUM_ENTRIES (NUM_PAGES / PAGES_PER_ENTRY)
+#define NUM_ENTRIES (NUM_NODES / NODES_PER_ENTRY)
 
 #define EMPTY 0
 #define PARTIAL 1
 #define FULL 2
 #define INVALID 3
 
-uint32_t *pfa;
+void* begining;
+
+uint32_t *pfa; 
 
 // Get the k-th 2-bit tuple from the array
-static uint32_t get(uint32_t k) {
-    uint32_t index = k / 16;
-    uint32_t offset = k % 16 * 2;
+uint32_t get(uint32_t k) {
+    uint32_t index = k / NODES_PER_ENTRY;
+    uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
     return (pfa[index] >> offset) & 0x3; // 0x3 is the bit mask for 2 bits (0b11)
-}
-
-// Set the k-th 2-bit tuple in the array
-static void set(uint32_t k, uint32_t value) {
-    uint32_t index = k / PAGES_PER_ENTRY;
-    uint32_t offset = k % PAGES_PER_ENTRY * BITS_PER_PAGE;
-    uint32_t mask = ~(0x3 << offset); // Invert the mask to clear the bits at the offset
-    pfa[index] = (pfa[index] & mask) | (value << offset); // Clear the bits at the offset and set the new value
 }
 
 // page has 2^12 bytes
 static int round_up_to_nearest_page_amount(int size) {
     int i = 0;
     int bytes = 4096;
-    while (size > bytes) {
+    while (size >= bytes) {
 	i ++;
 	size -= bytes;
     }
-    return i + 1;
+    return i;
 }
 
-// Pointer to index
-static uintptr_t pointer_to_index(void* ptr) {
-    uintptr_t addr = (uintptr_t) ptr;
-    return addr / PAGE_SIZE;
+// Set the k-th 2-bit tuple in the array
+void set(uint32_t k, uint32_t value) {
+    uint32_t index = k / NODES_PER_ENTRY;
+    uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
+
+    uint32_t mask = ~(0x3 << offset); 
+    // Invert the mask to clear the bits at the offset
+    
+    pfa[index] = (pfa[index] & mask) | (value << offset); 
+    // Clear the bits at the offset and set the new value
 }
 
-// Index to Pointer
-static void* index_to_pointer(int i) {
-    return (void* ) ((uint32_t) i * PAGE_SIZE);
+int pointer_to_index(void* ptr) {
+    char * addr = (char *) ptr;
+    return (int) ((addr - (char *) begining) / PAGE_SIZE);
+    // Pointer arithmetic done in bytes
 }
 
-static int is_leaf(int i) {
-    return (i >= NUM_ENTRIES && i < 2 * NUM_ENTRIES ? 1 : 0);
+void* index_to_pointer(int i) {
+    return (void* ) ((char *) begining + i * PAGE_SIZE);
+    // Pointer arithmetic done in bytes
 }
 
-static int l_ch(int i) {
-    return 2 * i;
+int is_leaf(int i) {
+    return (i >= NUM_PAGES && i < 2 * NUM_PAGES ? 1 : 0);
 }
 
-static int r_ch(int i) {
+int l_ch(int i) {
+    return 2 * i; 
+}
+
+int r_ch(int i) {
     return 2 * i + 1;
 }
 
-static int parent(int i) {
+int parent(int i) {
     return i / 2;
-}
-
-void *allocate_page() {
-    int node = 1;
-
-    if (get(node) == FULL) return NULL;
-
-    // track down leaf
-    while (is_leaf(node) != 1)
-    {
-        int l_index = l_ch(node);
-        int l = get(l_index);
-        uint32_t l_1 = (l & 0b10) >> 1;
-        uint32_t l_2 =  l & 0b01; 
-
-        int r_index = r_ch(node);
-        int r = get(r_index);
-        uint32_t r_1 = (r & 0b10) >> 1;
-        uint32_t r_2 =  r & 0b01;
-
-        if (!r_1 && l_1 && !l_2 ||
-            !r_1 && r_2 && !l_2) {
-            // take right child
-            node = r_index;
-        } else {
-            // take left child
-            node = l_index;
-        }
-    }
-
-    // update leaf
-    set(node, FULL);
-    void *return_ptr = index_to_pointer(node);
-
-    node = parent(node);
-
-    // update states upwards
-    while (node != 0)
-    {
-        int l_index = l_ch(node);
-        int r_index = r_ch(node);
-
-        int l = get(l_index);
-        int r = get(r_index);
-
-        if (l == EMPTY && r == EMPTY) {
-            set(node, EMPTY);
-        }
-        else if (l == FULL && r == FULL) {
-            set(node, FULL);
-        } else {
-            set(node, PARTIAL);
-        }
-        node = parent(node);
-    }
-
-    return return_ptr;
 }
 
 // indexed in the following manner:
@@ -172,12 +124,101 @@ static void allocate_page_empty(int p) {
     return;
 }
 
-void dealloc_page(void *ptr) {
+char print_util_state(int s) {
+    if (s == 0) return 'E';
+    else if (s == 1) return 'P';
+    else if (s == 2) return 'F';
+    else return 'I';
+}
+
+void print_first_k(int k) {
+    printf("\n~~~~~~\n");
+    for (int i = 0; i != k; i ++) {
+        printf("Entry at %d: %c\n", i, print_util_state((int) get(NUM_ENTRIES + i)));
+    }
+    return;
+}
+
+void test() {
+    printf("Before allocation: %c\n", print_util_state(get(1)));
+
+    for (int i = 0; i != NUM_PAGES; i ++) {
+        allocate_page();
+    }
+
+    printf("After allocation: %c\n", print_util_state(get(1)));
+
+    for (int i = 0; i != NUM_PAGES; i ++) {
+        free_page((void *) ((char *) begining + i * PAGE_SIZE));
+    }
+
+    printf("After deallocation: %c\n", print_util_state(get(1)));
+}
+
+void *allocate_page() {
+    int node = 1;
+
+    if (get(node) == FULL) return NULL;
+    
+    // track down leaf
+    while (is_leaf(node) != 1)
+    {
+        int l_index = l_ch(node);
+        int l = get(l_index);
+        uint32_t l_1 = (l & 0b10) >> 1;
+        uint32_t l_2 =  l & 0b01; 
+    
+        int r_index = r_ch(node);
+        int r = get(r_index);
+        uint32_t r_1 = (r & 0b10) >> 1;
+        uint32_t r_2 =  r & 0b01;
+
+        if (!r_1 && l_1 && !l_2 ||
+            !r_1 && r_2 && !l_2) {
+            // take right child
+            node = r_index;
+
+        } else {
+            // take left child
+            node = l_index;
+        }
+    }
+    
+    // update leaf
+    set(node, FULL);
+    void *return_ptr = index_to_pointer(node);
+    
+    node = parent(node);
+   
+    // update states upwards
+    while (node != 0)
+    {
+        int l_index = l_ch(node);
+        int r_index = r_ch(node);
+
+        int l = get(l_index);
+        int r = get(r_index);
+
+        if (l == EMPTY && r == EMPTY) {
+            set(node, EMPTY);
+        }
+        else if (l == FULL && r == FULL) {
+            set(node, FULL);
+        } else {
+            set(node, PARTIAL);
+        }
+        node = parent(node);
+    }
+
+    return return_ptr;
+}
+
+void free_page(void * ptr) {
     int node = pointer_to_index(ptr);
     set(node, EMPTY);
 
     node = parent(node);
-
+   
     // update states upwards
     while (node != 0)
     {
@@ -201,25 +242,35 @@ void dealloc_page(void *ptr) {
     return;
 }
 
-// kernel_size in bytes
-// RAM_size in bytes. Could be smaller than 512MB. If it is smaller, mark latter pages as Full
-void init_page_allocator(uint32_t kernel_size, uint32_t RAM_size) {
-    int kernel_pages = round_up_to_nearest_page_amount(kernel_size);
-    int pdf_pages = 16; // = #entries * 4B / 4KB
+void init_pa(uint32_t memory_start, uint32_t memory_size) {
+    int kernel_pages = round_up_to_nearest_page_amount(memory_start);
+    int pfa_pages = 16; // = #entries * 4B / 4KB
     
-    int missing_pages = round_up_to_nearest_page_amount((MAPPED_MEMORY / 8) - RAM_size);
+    int missing_pages = round_up_to_nearest_page_amount((MAPPED_MEMORY) - memory_size);
     
     // set begining of pfa to be right after end of kernel
-    pfa = (uintptr_t) (kernel_pages * PAGE_SIZE / 8);
+    pfa = (uint32_t *) (kernel_pages * PAGE_SIZE);
     
     // zero out all pfa memmory
     for (uint32_t* iter = pfa; iter < pfa + 16 * 1024; iter ++) *iter = 0;
     
     // mark all kernel and pdf pages as used
-    for (int i = 0; i != kernel_pages + pdf_pages; i ++) allocate_page();      
+    for (int i = 0; i != kernel_pages + pfa_pages; i ++) allocate_page();      
     
     // mark all non-existent pages as used
     for (int i = 0; i != missing_pages; i ++) allocate_page_empty(i);
 
     return;
 }
+
+/*
+int main() {
+
+    begining = malloc(MAPPED_MEMORY);
+    init_pa(begining, MAPPED_MEMORY);
+
+    test();
+
+    return 0;
+}   
+*/
