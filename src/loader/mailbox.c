@@ -1,15 +1,6 @@
 #include "mailbox.h"
 #include "../hardware/mmio.h"
 
-// TODO: remove this once stdlib implements
-// for now this mimics https://elixir.bootlin.com/glibc/latest/source/sysdeps/arm/aeabi_memclr.c
-void __aeabi_memclr8(void* dst, size_t n) {
-    while (n--) {
-        *(char*)dst = 0;
-        ++dst;
-    }
-}
-
 // https://github.com/raspberrypi/firmware/wiki/Accessing-mailboxes#memory-barriers--invalidatingflushing-data-cache
 void invalidate_cache() {
     asm volatile(
@@ -76,7 +67,6 @@ uint8_t get_memory_segments(memory_segment_t* result) {
     }
     result->addr = buffer[5];
     result->size = buffer[6];
-    result->next = NULL;
     return 0;
 }
 

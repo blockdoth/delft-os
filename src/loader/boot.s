@@ -1,4 +1,5 @@
 .equ FIRST_ENTRY, 0x4000 /* First page table entry address */
+.equ QEMU_DTB, 0x10000 /* Emulator loads the DTB here */
 
 .global handle_reset
 
@@ -15,6 +16,12 @@ b loop /* fast interrupt request exception - 0x1C */
 
 .section .text
 handle_reset:
+    /* QEMU devicetree loading */
+    cmp r2, #0
+    bne skip_qemu_dtb
+    ldr r2, =QEMU_DTB
+skip_qemu_dtb:
+    mov r7, r2 /* Save DTB pointer in call-preserved register */
 
     /* setup stacks for other modes */
     bl setup_stacks
@@ -69,6 +76,7 @@ handle_reset:
     /* calling C function: `start(42)` */
     mov r0, #42
     push {r0}
+    mov r2, r7 /* Restore DTB pointer */
     bl main
 
 loop:
