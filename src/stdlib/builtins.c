@@ -16,8 +16,12 @@ void __aeabi_memcpy4(void* dest, const void* src, size_t n) {
 }
 
 // This mimics https://elixir.bootlin.com/glibc/latest/source/sysdeps/arm/aeabi_memclr.c
-void __aeabi_memclr8(void* dst, size_t n) {
+void __aeabi_memclr(void* dst, size_t n) {
     while (n--) {
         *(char*)dst++ = 0;
     }
+}
+
+void __aeabi_memclr8(void* dst, size_t n) {
+    __aeabi_memclr(dst, n);
 }
