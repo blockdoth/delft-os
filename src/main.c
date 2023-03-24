@@ -53,29 +53,24 @@ void kmain(void* dtb) {
     );
 
     unsigned int ra;
+    control_status_t ra;
     unsigned int rb;
-    // unsigned int rc;
-    unsigned int rx;
     unsigned int interval;
 
     int x = debug(123, .base = 16);
 
     interval = 0x00100000;
-    rx = mmio_read(CLO);
-    rx += interval;
-    mmio_write(C1, rx);
-    mmio_write(CS, 2);
+    set_timer_1(interval);
     for (rb = 0;rb < 4;rb++)
     {
         while (1)
         {
-            ra = mmio_read(CS);
-            if (ra & 2) break;
+            ra = read_control_status();
+            if (ra.timer1_match_detected) {
+                break;
+            }
         }
-        rx += interval;
-        mmio_write(C1, rx);
-        mmio_write(CS, 2);
-
+        set_timer_1(interval);
         println("this is a number: {}", F(x - 23));
     }
 
