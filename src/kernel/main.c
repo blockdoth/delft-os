@@ -12,6 +12,8 @@ int main(void) {
     void *dtb;
     asm("mov %0, r2" : "=r"(dtb));
 
+    dtb += VIRTUAL_OFFSET;
+
     enable_vm();
 
     uart_init();
@@ -22,7 +24,6 @@ int main(void) {
     if (get_memory_segments(&mem_info) == 1) {
         println("[ERROR]: Failed to get memory");
     } else {
-        println("VC: ARM RAM from 0x{}; size= 0x{}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
         println("ARM RAM from {}; size= {}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
     }
 

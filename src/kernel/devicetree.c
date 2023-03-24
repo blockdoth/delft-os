@@ -49,7 +49,7 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
             uint32_t name_offset = swap_endianness(*((uint32_t*)start + 2));
             void* prop_value = (void*)(start + 3 * sizeof(uint32_t));
             char* prop_name = resolve_strings(dtb, name_offset);
-            if (last_name != NULL && zt_strnmatch("memory", last_name, 7) == 0 && zt_strnmatch("reg", prop_name, 4) == 0) {
+            if (last_name != NULL && zt_strnmatch("memory@0", last_name, 9) == 0 && zt_strnmatch("reg", prop_name, 4) == 0) {
                 // Look for memory segments with the reg field
                 uint8_t p_result = parse_reg_field(prop_value, &result.memory_map[result.memory_map_size], &result.memory_map_size, DTB_MMAP_CAP, value_length);
                 if (p_result) result.parse_error = DT_PARSE_ERROR_MMAP_SMALL;
