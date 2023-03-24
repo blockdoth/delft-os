@@ -18,6 +18,27 @@ void kmain(void* dtb) {
 
     uart_init();
 
+    control_status_t ra;
+    unsigned int rb;
+    unsigned int interval;
+
+    int x = debug(123, .base = 16);
+
+    interval = 0x00100000;
+    set_timer_1(interval);
+    for (rb = 0;rb < 4;rb++)
+    {
+        while (1)
+        {
+            ra = read_control_status();
+            if (ra.timer1_match_detected) {
+                break;
+            }
+        }
+        set_timer_1(interval);
+        println("this is a number: {}", F(x - 23));
+    }
+
     println("DTB pointer @ 0x{}", F((uint32_t)dtb, .base = 16));
 
     memory_segment_t mem_info;
@@ -49,30 +70,8 @@ void kmain(void* dtb) {
     // Trigger data abort exception handler
     asm volatile(
         "mov r1, #0\n"
-        "ldr r0, [r1]\n"
-    );
+        "ldr r0, [r1]\n");
 
-    unsigned int ra;
-    control_status_t ra;
-    unsigned int rb;
-    unsigned int interval;
-
-    int x = debug(123, .base = 16);
-
-    interval = 0x00100000;
-    set_timer_1(interval);
-    for (rb = 0;rb < 4;rb++)
-    {
-        while (1)
-        {
-            ra = read_control_status();
-            if (ra.timer1_match_detected) {
-                break;
-            }
-        }
-        set_timer_1(interval);
-        println("this is a number: {}", F(x - 23));
-    }
 
     while (1) {
         asm("nop");
