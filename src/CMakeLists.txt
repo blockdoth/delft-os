@@ -12,7 +12,7 @@ set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -mcpu=${CPU} -Wl,-T,${LINKER
 file(GLOB LOADER_SRC CONFIGURE_DEPENDS "loader/*.c" "loader/*.s" "loader/*.h")
 file(GLOB KERNEL_SRC CONFIGURE_DEPENDS "kernel/*.c" "kernel/*.s" "kernel/*.h")
 file(GLOB HARDWARE_SRC CONFIGURE_DEPENDS "hardware/*.c" "hardware/*.h")
-file(GLOB STDLIB_SRC CONFIGURE_DEPENDS "stdlib/*.h")
+file(GLOB STDLIB_SRC CONFIGURE_DEPENDS "stdlib/*.c" "stdlib/*.h")
 
 # Build .elf executable from sources
 

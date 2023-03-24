@@ -1,27 +1,31 @@
 .equ FIRST_ENTRY, 0x4000 /* First page table entry address */
 .equ QEMU_DTB, 0x10000 /* Emulator loads the DTB here */
 
-.global reset_handler
+.global handle_reset
 
 /* More exception handlers to be filled in later when required */
 .section .vector, "ax" /* Marked as ALLOC(a), so objcopy can extract it */
-b reset_handler /* reset exception - 0x00 */
-b loop /* undefined instruction exception (+ SMC in user mode) - 0x04 */
+b handle_reset /* reset exception - 0x00 */
+bl handle_undef_instruction /* undefined instruction exception (+ SMC in user mode) - 0x04 */
 b loop /* software interrupt exception (+ SMC in non-user mode) - 0x08 */
 b loop /* external prefetch abort and internal prefetch abort - 0x0C */
-b page_fault_handler /* external data abort and internal data abort - 0x10 */
+b handle_page_fault /* external data abort and internal data abort - 0x10 */
 .skip 4 /* no exception - 0x14 */
 b loop /* interrupt request exception - 0x18 */
 b loop /* fast interrupt request exception - 0x1C */
 
 .section .text
-reset_handler:
+handle_reset:
     /* QEMU devicetree loading */
     cmp r2, #0
     bne skip_qemu_dtb
     ldr r2, =QEMU_DTB
 skip_qemu_dtb:
     mov r7, r2 /* Save DTB pointer in call-preserved register */
+
+    /* setup stacks for other modes */
+    bl setup_stacks
+
     /* Load first page table entry according to ARM1176JZF-S manual 6.11.2 */
     ldr r0, =FIRST_ENTRY /* Load first entry location in r0 */
     mov r1, #0x0 /* Clear r1 to write page entry to */
@@ -78,5 +82,5 @@ skip_qemu_dtb:
 loop:
     b loop
 
-page_fault_handler:
-    b page_fault_handler
+handle_page_fault:
+    b handle_page_fault

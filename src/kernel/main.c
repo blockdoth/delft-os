@@ -3,6 +3,9 @@
 #include "../stdlib/format.h"
 #include "page.h"
 #include "devicetree.h"
+#include "exception.h"
+#include "physical_allocator.h"
+#include "exception.h"
 
 int main(void) {
 
@@ -19,8 +22,8 @@ int main(void) {
     if (get_memory_segments(&mem_info) == 1) {
         println("[ERROR]: Failed to get memory");
     } else {
-        // FIXME: will return addr 0, size 0 - mailbox doesn't like ARM MMU enabled
         println("VC: ARM RAM from 0x{}; size= 0x{}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
+        println("ARM RAM from {}; size= {}", F(mem_info.addr, .base=16), F(mem_info.size, .base=16));
     }
 
     device_info_t devinfo = parse_device_tree(dtb);
@@ -28,9 +31,24 @@ int main(void) {
         println("DTB: ARM RAM from 0x{}; size= 0x{}", F(devinfo.memory_map[0].addr, .base=16), F(devinfo.memory_map[0].size, .base=16));
     }
 
-    println("something");
+    init_pa(KERNEL_TOP, mem_info.size);
 
-    println("another");
+    init_vector_table();
+
+    // Execute undefined instruction to trigger exception handler
+    asm volatile("udf #0");
+
+    // Execute software interrupt instruction to trigger SWI handler
+    asm volatile("swi #0");
+
+    // Execute breakpoint instruction to trigger prefetch abort handler
+    asm volatile("bkpt #0");
+
+    // Trigger data abort exception handler
+    asm volatile(
+        "mov r1, #0\n"
+        "ldr r0, [r1]\n"
+    );
 
     while (1) {
         asm("nop");
