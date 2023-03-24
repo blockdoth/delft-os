@@ -17,9 +17,8 @@ uint8_t zt_strncmp(char* s1, char* s2, size_t n) {
     return (n == 0) ? 0 : 1;
 }
 
-// TODO: make this one instruction if possible
-// bswap on x86, arm equivalent?
-uint32_t be(uint32_t num) {
+// Compiler will optimize this to the single instruction `rev`
+uint32_t swap_endianness(uint32_t num) {
     uint32_t b0,b1,b2,b3;
     b0 = (num & 0x000000ff) << 24u;
     b1 = (num & 0x0000ff00) << 8u;
@@ -34,7 +33,7 @@ void* al(void* ptr) {
 }
 
 char* resolve_strings(struct fdt_header* dtb, uint32_t offset) {
-    return (char*)((void*)dtb + be(dtb->off_dt_strings) + offset);
+    return (char*)((void*)dtb + swap_endianness(dtb->off_dt_strings) + offset);
 }
 
 uint8_t parse_reg_field(void* field, memory_segment_t* arr, size_t* arr_length, size_t arr_capacity, size_t field_size) {
@@ -42,7 +41,7 @@ uint8_t parse_reg_field(void* field, memory_segment_t* arr, size_t* arr_length, 
 
     memory_segment_t* eptr = (memory_segment_t*)(field);
     while (field_size != 0 && *arr_length < arr_capacity) {
-        memory_segment_t block = {.addr = be(eptr->addr), .size = be(eptr->size)};
+        memory_segment_t block = {.addr = swap_endianness(eptr->addr), .size = swap_endianness(eptr->size)};
         arr[*arr_length] = block;
         eptr++;
         (*arr_length)++;
@@ -62,10 +61,10 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
     result.parse_error = DT_PARSE_SUCCESS;
 
     // Put the DTB range in the result in order, might be useful later to copy it somewhere else
-    memory_segment_t dtb_range = {.addr = (uint32_t)dtb, .size = be(dtb->totalsize)};
+    memory_segment_t dtb_range = {.addr = (uint32_t)dtb, .size = swap_endianness(dtb->totalsize)};
     result.dtb_range = dtb_range;
 
-    uint32_t tag = be(*((uint32_t*) start));
+    uint32_t tag = swap_endianness(*((uint32_t*) start));
     char* last_name = NULL;
     while (tag != FDT_END) {
         if (tag == FDT_BEGIN_NODE) {
@@ -76,8 +75,8 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
             // we just skip over these nodes
             start += sizeof(uint32_t);
         } else if (tag == FDT_PROP) {
-            uint32_t value_length = be(*((uint32_t*)start + 1));
-            uint32_t name_offset = be(*((uint32_t*)start + 2));
+            uint32_t value_length = swap_endianness(*((uint32_t*)start + 1));
+            uint32_t name_offset = swap_endianness(*((uint32_t*)start + 2));
             void* prop_value = (void*)(start + 3 * sizeof(uint32_t));
             char* prop_name = resolve_strings(dtb, name_offset);
             if (last_name != NULL && zt_strncmp("memory", last_name, 6) == 0 && zt_strncmp("reg", prop_name, 3) == 0) {
@@ -90,7 +89,7 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
             // should not happen
             break;
         }
-        tag = be(*((uint32_t*) start));
+        tag = swap_endianness(*((uint32_t*) start));
     }
 
     return result;
@@ -100,5 +99,5 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
 // Return device information from a flat DTB blob
 device_info_t parse_device_tree(void* dtb) {
     struct fdt_header* fdt = (struct fdt_header*) dtb;
-    return parse_dev_tree(fdt, dtb + be(fdt->off_dt_struct));
+    return parse_dev_tree(fdt, dtb + swap_endianness(fdt->off_dt_struct));
 }

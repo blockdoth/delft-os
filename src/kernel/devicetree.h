@@ -26,16 +26,16 @@ struct fdt_header {
     uint32_t size_dt_struct;
 };
 
-enum DT_PARSE_RESULT {
+enum dt_parse_result {
     DT_PARSE_SUCCESS,
     DT_PARSE_ERROR_MMAP_SMALL
 };
 
-typedef struct device_info_t {
+typedef struct {
     memory_segment_t dtb_range;
     memory_segment_t memory_map[DTB_MMAP_CAP];
     size_t memory_map_size;
-    uint8_t parse_error;
+    enum dt_parse_result parse_error;
 } device_info_t;
 
 device_info_t parse_device_tree(void* dtb);
