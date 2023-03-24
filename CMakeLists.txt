@@ -25,7 +25,7 @@ set(DTB_ADDR 0x10000)
 # Tools
 
 set(QEMU qemu-system-arm)
-set(GDB arm-none-eabi-gdb)
+set(GDB gdb-multiarch)
 
 # QEMU config
 
