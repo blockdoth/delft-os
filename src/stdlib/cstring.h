@@ -1,0 +1,15 @@
+#ifndef H_CSTRING
+#define H_CSTRING
+
+#include "types.h"
+
+// strnlen for zero terminated strings
+// will return string size of at most `n` bytes without zero terminator
+size_t zt_strnlen(char* str, size_t n);
+
+// Check if 2 zero terminated strings match up to length `n`
+// will return 0 if strings up to length `n` are matching
+// will return 1 in all other cases
+uint8_t zt_strnmatch(char* s1, char* s2, size_t n);
+
+#endif

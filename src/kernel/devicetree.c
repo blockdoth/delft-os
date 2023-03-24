@@ -1,36 +1,6 @@
 #include "devicetree.h"
-
-// strlen for zero terminated strings
-// will return str size without zero terminator
-size_t zt_strlen(char* str) {
-    size_t count = 0;
-    while (*str++ != '\0') ++count;
-    return count;
-}
-
-// strncmp for zero terminated strings
-// will return 0 if strings up to length `n` are matching
-// will return 1 in all other cases
-uint8_t zt_strncmp(char* s1, char* s2, size_t n) {
-    ++n;
-    while (--n > 0 && *s1++ == *s2++) ;
-    return (n == 0) ? 0 : 1;
-}
-
-// Compiler will optimize this to the single instruction `rev`
-uint32_t swap_endianness(uint32_t num) {
-    uint32_t b0,b1,b2,b3;
-    b0 = (num & 0x000000ff) << 24u;
-    b1 = (num & 0x0000ff00) << 8u;
-    b2 = (num & 0x00ff0000) >> 8u;
-    b3 = (num & 0xff000000) >> 24u;
-    return b0 | b1 | b2 | b3;
-}
-
-// align to 32bit boundary
-void* al(void* ptr) {
-    return (void*)(-4 & ((uint64_t)ptr + 4) - 1);
-}
+#include "../stdlib/cstring.h"
+#include "../stdlib/mem_utils.h"
 
 char* resolve_strings(struct fdt_header* dtb, uint32_t offset) {
     return (char*)((void*)dtb + swap_endianness(dtb->off_dt_strings) + offset);
@@ -68,9 +38,9 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
     char* last_name = NULL;
     while (tag != FDT_END) {
         if (tag == FDT_BEGIN_NODE) {
-            size_t name_size = zt_strlen((char*)(start + sizeof(uint32_t)));
+            size_t name_size = zt_strnlen((char*)(start + sizeof(uint32_t)), dtb_range.size);
             last_name = (char*)(start + sizeof(uint32_t));
-            start = al(start + sizeof(uint32_t) + name_size + 1); // +1 for null byte
+            start = align_address_pow2(start + sizeof(uint32_t) + name_size + 1, 4); // +1 for null byte
         } else if (tag == FDT_END_NODE || tag == FDT_NOP) {
             // we just skip over these nodes
             start += sizeof(uint32_t);
@@ -79,12 +49,12 @@ device_info_t parse_dev_tree(struct fdt_header* dtb, void* start) {
             uint32_t name_offset = swap_endianness(*((uint32_t*)start + 2));
             void* prop_value = (void*)(start + 3 * sizeof(uint32_t));
             char* prop_name = resolve_strings(dtb, name_offset);
-            if (last_name != NULL && zt_strncmp("memory", last_name, 6) == 0 && zt_strncmp("reg", prop_name, 3) == 0) {
+            if (last_name != NULL && zt_strnmatch("memory", last_name, 7) == 0 && zt_strnmatch("reg", prop_name, 4) == 0) {
                 // Look for memory segments with the reg field
                 uint8_t p_result = parse_reg_field(prop_value, &result.memory_map[result.memory_map_size], &result.memory_map_size, DTB_MMAP_CAP, value_length);
                 if (p_result) result.parse_error = DT_PARSE_ERROR_MMAP_SMALL;
             }
-            start = al((void*)prop_value + value_length);
+            start = align_address_pow2((void*)prop_value + value_length, 4);
         } else {
             // should not happen
             break;
