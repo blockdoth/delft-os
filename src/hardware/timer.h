@@ -1,3 +1,6 @@
+#ifndef TIMER_H
+#define TIMER_H
+
 #include "../stdlib/types.h"
 #include "mmio.h"
 
@@ -54,3 +57,5 @@ void set_timer_0(uint32_t interval);
 void set_timer_1(uint32_t interval);
 void set_timer_2(uint32_t interval);
 void set_timer_3(uint32_t interval);
+
+#endif

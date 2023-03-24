@@ -1,5 +1,5 @@
-#ifndef H_MAILBOX
-#define H_MAILBOX
+#ifndef MAILBOX_H
+#define MAILBOX_H
 #include "stdlib/types.h"
 
 // Virtual memory offset

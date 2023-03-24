@@ -1,5 +1,5 @@
-#ifndef H_MEM_UTILS
-#define H_MEM_UTILS
+#ifndef MEM_UTILS_H
+#define MEM_UTILS_H
 
 #include "types.h"
 

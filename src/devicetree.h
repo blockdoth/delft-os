@@ -1,5 +1,5 @@
-#ifndef H_DEVICETREE
-#define H_DEVICETREE
+#ifndef DEVICETREE_H
+#define DEVICETREE_H
 
 #include "stdlib/types.h"
 #include "mailbox.h"
