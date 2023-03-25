@@ -47,7 +47,7 @@ list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
 
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -O3 -ggdb")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -O3 -ggdb")
 
 set(CMAKE_ASM_COMPILER clang)
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")

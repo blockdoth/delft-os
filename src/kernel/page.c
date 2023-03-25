@@ -137,9 +137,7 @@ void* allocate_l2_table(uint32_t addr, uint32_t access_perm) {
  */
 void invalidate_registers() {
     asm volatile(
-        "mov r0, #0x0\n"
-        "mcr p15, 0, r0, c7, c7, 0\n"
-        "mcr p15, 0, r0, c8, c7, 0\n"
-        "mcr p15, 0, r0, c7,c10, 4\n"
-    );
+        "mcr p15, 0, %0, c7, c7, 0\n\t"
+        "mcr p15, 0, %0, c8, c7, 0\n\t"
+        "mcr p15, 0, %0, c7,c10, 4" :: "r" (0));
 }

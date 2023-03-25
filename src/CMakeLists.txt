@@ -4,12 +4,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 # Set linker flags
 
-set(LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/os.ld)
+set(LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld)
 set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -mcpu=${CPU} -Wl,-T,${LINKER_SCRIPT} -nostdlib")
 
 # Add kernel and loader sources
 
-file(GLOB LOADER_SRC CONFIGURE_DEPENDS "loader/*.c" "loader/*.s" "loader/*.h")
+file(GLOB LOADER_SRC CONFIGURE_DEPENDS "*.c" "*.s" "*.h" "loader/*.c" "loader/*.s" "loader/*.h")
 file(GLOB KERNEL_SRC CONFIGURE_DEPENDS "kernel/*.c" "kernel/*.s" "kernel/*.h")
 file(GLOB HARDWARE_SRC CONFIGURE_DEPENDS "hardware/*.c" "hardware/*.h")
 file(GLOB STDLIB_SRC CONFIGURE_DEPENDS "stdlib/*.c" "stdlib/*.h")
