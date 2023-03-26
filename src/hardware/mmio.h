@@ -2,6 +2,10 @@
 
 #define MMIO_START 0x20000000
 
+inline void mmio_write_no_offset(uint32_t addr, uint32_t value) {
+    *(volatile uint32_t*)(addr) = value;
+}
+
 inline void mmio_write(uint32_t offset, uint32_t value) {
     *(volatile uint32_t*)(MMIO_START + offset) = value;
 }
