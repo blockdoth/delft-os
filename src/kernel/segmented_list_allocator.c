@@ -1,8 +1,3 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <math.h>
-#include <time.h>
-
 #include "seg_list_util.h"
 
 void init_heap(void *heap);
@@ -25,8 +20,8 @@ void init_heap(void *heap) {
 
     // Create block spanning all memory
     // TODO change this to begining of actual heap
-    seg_block *block = (seg_block *) malloc(MAX_SIZE);
-    // heap_begining = heap;
+    // seg_block *block = (seg_block *) malloc(MAX_SIZE);    
+    seg_block *block = heap;
     heap_begining = block;
     
     block->order = MAX_ORDER;
@@ -122,7 +117,7 @@ void buddy_free(void *ptr) {
     // Merge with buddies recursively until no more merges are possible
     block = merge_blocks(block, heap_begining, free_list);
 }    
-
+/*
 void test_alloc_free_big() {
     init_heap(NULL);
     
@@ -161,9 +156,11 @@ void test_alloc_free_big() {
 
     print_free_list(free_list);
 }
-
+*/
+/*
 int main() {
     test_alloc_free_big();
 
     return 0;
 }
+*/

@@ -1,6 +1,4 @@
 #include "seg_list_util.h"
-#include <math.h>
-#include <stdio.h>
 
 int get_header_size() {
     // Header size in bytes
@@ -22,11 +20,18 @@ seg_block *get_previous_block(seg_block *block, seg_block **free_list) {
     return curr;
 } 
 
+static int i_mod(int divident, int devisor) {
+    while (divident >= 0) {
+        divident -= devisor;
+    }
+    return divident + devisor;
+}
+
 int left_or_right(seg_block *block, seg_block *heap_begining) {
     int order = block->order;
     int offset = ((char *) block - (char *) heap_begining);
-    int div = MIN_SIZE << (block->order + 1);
-    int rest = offset % div;
+    int div = MIN_SIZE << (order + 1);
+    int rest = i_mod(offset, div);
 
     if (rest == 0) {
         return LEFT;
@@ -36,23 +41,19 @@ int left_or_right(seg_block *block, seg_block *heap_begining) {
 }
 
 int log_2(int n) {
-    // Rounds up
-
-    int c = 0;
-    double n_ = (double) n;
-    while (n_ > 1)
-    {
-        c ++;
-        n_ /= 2;
+    int z = n;
+    int result = 0;
+    while (z >= 1) {
+        z >>= 1;
+        result++;
     }
-    return c;
-    
+    return (1 << (result - 1)) == n ? result - 1 : result;
 }
 
 int next_power_of_two(int n) {
     // Rounds up
 
-    return 1 << (int) ceil(log_2(n));
+    return 1 << log_2(n);
 }
 
 void add_block(seg_block *block, seg_block **free_list) {
@@ -192,6 +193,7 @@ seg_block *merge_blocks(seg_block *block, seg_block *heap_begining, seg_block **
     return block;
 }
 
+/*
 void print_free_list(seg_block **free_list) {
     printf("Free list:\n");
 
@@ -207,3 +209,4 @@ void print_free_list(seg_block **free_list) {
     }
     printf("\n");
 }
+*/

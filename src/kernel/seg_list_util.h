@@ -8,7 +8,7 @@
 #define LEFT 1
 #define RIGHT 2
 
-#define NULL (void *) 0
+#define NULL ((void *) 0)
 
 typedef struct seg_block {
     int order; 
