@@ -44,8 +44,15 @@ SECTIONS {
     /**
      * The interrupt vector table is placed at the beginning of the binary, as
      * that is where the firmware expects it to be upon loading.
+     *
+     * Later, it will be copied to the higher vector table location 0xFFFF0000.
+     * As such, it must be kept position-independent.
      */
-    .itbl : { *( .itbl ) } >atboot AT>binary
+    .itbl : {
+        kernel_itbl_beg = . ;
+        *( .itbl )
+        kernel_itbl_end = . ;
+    } >atboot AT>binary
 
     /**
      * The bootloader code runs at this initial memory location, but it will

@@ -27,29 +27,19 @@ void vector_table(void) {
     // Reset Exception
     asm("b handle_reset");
     // Undefined Instruction Exception
-    asm("b handle_undef_instruction");
+    asm("ldr pc, =handle_undef_instruction");
     // Software Interrupt Exception
-    asm("b handle_software_interrupt");
+    asm("ldr pc, =handle_software_interrupt");
     // External/Internal Prefetch Abort
-    asm("b handle_prefetch_abort");
+    asm("ldr pc, =handle_prefetch_abort");
     // External/Internal Data Abort
-    asm("b handle_page_fault");
+    asm("ldr pc, =handle_page_fault");
     // No exception
     asm("nop");
     // Interrupt Request Exception
-    asm("b handle_irq");
+    asm("ldr pc, =handle_irq");
     // Fast Interrupt Request Exception
-    asm("b handle_fiq");
-}
-
-/**
- * A handler for unknown or unhandled exceptions.
- *
- * This simply loops forever.
- */
-[[noreturn]]
-void handle_unknown(void) {
-    while (true) asm("nop");
+    asm("ldr pc, =handle_fiq");
 }
 
 /**

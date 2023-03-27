@@ -3,41 +3,21 @@
 #include "stdlib/format.h"
 #include "hardware/mmio.h"
 #include "page.h"
+#include "linker.h"
 
 void init_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
-    // branch instructions
-    mmio_write_no_offset(HIGH_VECTOR + 0x00, BRANCH_INSTRUCTION);
-    mmio_write_no_offset(HIGH_VECTOR + 0x04, BRANCH_INSTRUCTION);
-    mmio_write_no_offset(HIGH_VECTOR + 0x08, BRANCH_INSTRUCTION);
-    mmio_write_no_offset(HIGH_VECTOR + 0x0C, BRANCH_INSTRUCTION);
-    mmio_write_no_offset(HIGH_VECTOR + 0x10, BRANCH_INSTRUCTION);
+    // Copy the interrupt vector table to the high position.
+    uint32_t *dst = (uint32_t *) 0xFFFF0000;
+    for (uint32_t const *src = kernel_itbl_beg; src < kernel_itbl_end;)
+    *dst++ = *src++;
 
-    // Reserved handler at 0x14 followed by interrupt handlers
-    mmio_write_no_offset(HIGH_VECTOR + 0x18, BRANCH_INSTRUCTION);
-    mmio_write_no_offset(HIGH_VECTOR + 0x1C, BRANCH_INSTRUCTION);
-
-    // actual addresses of exception handlers
-    mmio_write_no_offset(HIGH_VECTOR + 0x20, (uint32_t) &handle_reset);
-    mmio_write_no_offset(HIGH_VECTOR + 0x24, (uint32_t) &handle_undef_instruction);
-    mmio_write_no_offset(HIGH_VECTOR + 0x28, (uint32_t) &handle_software_interrupt);
-    mmio_write_no_offset(HIGH_VECTOR + 0x2C, (uint32_t) &handle_prefetch_abort);
-    mmio_write_no_offset(HIGH_VECTOR + 0x30, (uint32_t) &handle_page_fault);
-    mmio_write_no_offset(HIGH_VECTOR + 0x38, (uint32_t) &handle_irq);
-    mmio_write_no_offset(HIGH_VECTOR + 0x3C, (uint32_t) &handle_fiq);
-
-    // enable high exception vectors, in 3.2.7 c1, Control Register
-    asm volatile( 
-        // Read Control Register configuration data into r0
-        "mrc p15, 0, r0, c1, c0, 0\n"
-
-        // enable bit 13 (V bit) 1 = High exception vectors selected, address range = 0xFFFF0000-0xFFFF001C
-        "orr r0, #0x2000\n"
-
-        // Write r0 to Control Register configuration data
-        "mcr p15, 0, r0, c1, c0, 0\n"
-    );
+    // Enable high exception vectors, in 3.2.7 c1, Control Register
+    uint32_t cr;
+    asm volatile ("mrc p15, 0, %0, c1, c0, 0" : "=r" (cr));
+    cr |= 1UL << 13; // Enable high exception vectors
+    asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr));
 }
 
 void handle_undef_instruction(void) {
