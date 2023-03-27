@@ -42,6 +42,7 @@ list(APPEND QEMU_COMMAND -m 512M)
 list(APPEND QEMU_COMMAND -monitor none)
 list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin,addr=0x00000000)
 list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
+# list(APPEND QEMU_COMMAND -d trace:bcm2835_systmr*)
 
 # Compiler
 

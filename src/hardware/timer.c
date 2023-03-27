@@ -92,3 +92,9 @@ void set_timer_3(uint32_t interval) {
     clear_match_3();
 }
 
+//
+
+void enable_timer_interrupt() {
+    // Timers 0 and 2 are apparently used by GPU?
+    mmio_write(INTERRUPT_ENABLE_1_START, mmio_read(INTERRUPT_ENABLE_1_START) | 0b1010);
+}

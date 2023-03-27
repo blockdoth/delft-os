@@ -58,4 +58,13 @@ void set_timer_1(uint32_t interval);
 void set_timer_2(uint32_t interval);
 void set_timer_3(uint32_t interval);
 
+//
+
+#define INTERRUPT_START 0xB000
+#define INTERRUPT_ENABLE_1_START (INTERRUPT_START + 0x210)
+#define INTERRUPT_ENABLE_2_START (INTERRUPT_START + 0x214)
+#define INTERRUPT_ENABLE_BASIC_START (INTERRUPT_START + 0x218)
+
+void enable_timer_interrupt();
+
 #endif
