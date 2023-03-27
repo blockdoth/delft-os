@@ -1,5 +1,5 @@
 #include "mailbox.h"
-#include "../hardware/mmio.h"
+#include "hardware/mmio.h"
 
 // https://github.com/raspberrypi/firmware/wiki/Accessing-mailboxes#memory-barriers--invalidatingflushing-data-cache
 void invalidate_cache() {

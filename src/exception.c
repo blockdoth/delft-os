@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include "exception.h"
-#include "../stdlib/format.h"
-#include "../hardware/mmio.h"
+#include "stdlib/format.h"
+#include "hardware/mmio.h"
 #include "page.h"
 
 void init_vector_table(void) {

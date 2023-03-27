@@ -1,7 +1,7 @@
 #include "uart.h"
 #include "gpio.h"
 #include "mmio.h"
-#include "../kernel/page.h"
+#include "../page.h"
 
 void uart_init() {
     // Map UART memory region

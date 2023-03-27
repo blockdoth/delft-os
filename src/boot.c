@@ -11,7 +11,7 @@
 #include <stddef.h>
 
 #include "linker.h"
-#include "kernel/page.h"
+#include "page.h"
 
 /**
  * The interrupt vector table.
@@ -29,17 +29,17 @@ void vector_table(void) {
     // Undefined Instruction Exception
     asm("b handle_undef_instruction");
     // Software Interrupt Exception
-    asm("b handle_unknown");
+    asm("b handle_software_interrupt");
     // External/Internal Prefetch Abort
-    asm("b handle_unknown");
+    asm("b handle_prefetch_abort");
     // External/Internal Data Abort
     asm("b handle_page_fault");
     // No exception
     asm("nop");
     // Interrupt Request Exception
-    asm("b handle_unknown");
+    asm("b handle_irq");
     // Fast Interrupt Request Exception
-    asm("b handle_unknown");
+    asm("b handle_fiq");
 }
 
 /**

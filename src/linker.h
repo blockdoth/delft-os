@@ -9,7 +9,7 @@
 #ifndef LINKER_H
 #define LINKER_H
 
-#include "kernel/page.h"
+#include "page.h"
 
 /**
  * The kernel's first-level page table.

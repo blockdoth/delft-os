@@ -1,6 +1,6 @@
 #include "page.h"
-#include "../hardware/mmio.h"
-#include "../stdlib/format.h"
+#include "hardware/mmio.h"
+#include "stdlib/format.h"
 #include "physical_allocator.h"
 
 /**
