@@ -62,6 +62,18 @@ SECTIONS {
     .boot : { *( .boot ) } >atboot AT>binary
 
     /**
+     * The end of the bootloader code.
+     */
+    .boot.end : {} >atboot AT>binary
+
+    kernel_main_off = 0x80000000 + LOADADDR( .boot.end );
+
+    /**
+     * The beginning of the primary kernel code.
+     */
+    .main.beg kernel_main_off (NOLOAD) : {} >higher
+
+    /**
      * Regular ELF sections doing regular things.
      */
     .text   : { *( .text    .text.*  ) } >higher AT>binary 
@@ -72,7 +84,7 @@ SECTIONS {
     /**
      * A dummy section used for calculating the size of the kernel binary.
      */
-    .kend : {} >atboot AT>binary
+    .main.end : {} >higher AT>binary
 
     /**
      * The kernel's stacks.
@@ -115,7 +127,7 @@ SECTIONS {
      * We need to know the size of the kernel because we need to allocate space
      * around it when it is loaded into RAM, so we remember it here.
      */
-    kernel_binary_size = ALIGN(LOADADDR( .kend ), 1024 * 1024);
+    kernel_binary_size = ALIGN(LOADADDR( .main.end ), 1024 * 1024);
 
     /**
      * C compilers for ARM generate a special section containing exception
