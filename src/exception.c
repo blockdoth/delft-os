@@ -20,6 +20,7 @@ void init_vector_table(void) {
     asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr));
 }
 
+__attribute__((used))
 void handle_undef_instruction(void) {
     uint32_t addr = 0;
 
@@ -33,6 +34,7 @@ void handle_undef_instruction(void) {
     asm volatile("movs pc, r14");
 }
 
+__attribute__((used))
 void handle_software_interrupt(void) {
     uint32_t syscall_num = -1;
 
@@ -47,6 +49,7 @@ void handle_software_interrupt(void) {
     asm volatile("movs pc, r14");
 }
 
+__attribute__((used))
 void handle_prefetch_abort(void) {
     uint32_t addr = 0;
 
@@ -60,6 +63,7 @@ void handle_prefetch_abort(void) {
     asm volatile("movs pc, r14");
 }
 
+__attribute__((used))
 void handle_page_fault(void) {
     uint32_t addr = 0;
 
@@ -73,6 +77,7 @@ void handle_page_fault(void) {
     asm volatile("subs pc, r14, #8");
 }
 
+__attribute__((used))
 void handle_irq(void) {
     uint32_t addr = 0;
 
@@ -86,6 +91,7 @@ void handle_irq(void) {
     asm volatile("subs pc, r14, #4");
 }
 
+__attribute__((used))
 void handle_fiq(void) {
     uint32_t addr = 0;
     

@@ -25,7 +25,7 @@ set(DTB_ADDR 0x10000)
 # Tools
 
 set(QEMU qemu-system-arm)
-set(GDB gdb-multiarch)
+set(GDB arm-none-eabi-gdb)
 
 # QEMU config
 
@@ -40,14 +40,14 @@ list(APPEND QEMU_COMMAND -S)
 list(APPEND QEMU_COMMAND -serial stdio)
 list(APPEND QEMU_COMMAND -m 512M)
 list(APPEND QEMU_COMMAND -monitor none)
-list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin)
+list(APPEND QEMU_COMMAND -device loader,file=${TARGET_EXEC}.bin,addr=0x00000000)
 list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
 
 # Compiler
 
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -O3 -ggdb")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -flto -O3 -ggdb")
 
 set(CMAKE_ASM_COMPILER clang)
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")

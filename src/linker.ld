@@ -28,7 +28,7 @@ MEMORY {
      * The 'atboot' memory region describes where the kernel binary is initially
      * loaded by the hardware.
      */
-    atboot : o = 0x00008000, l = 0x00040000
+    atboot : o = 0x00000000, l = 0x00040000
 
     /**
      * The 'higher' memory region describes the higher 2 GiB of virtual memory,
@@ -37,7 +37,7 @@ MEMORY {
      * lower 2 GiB during bootup, allowing the bootloader to use the same page
      * table for both halves.
      */
-    higher : o = 0x80008000, l = 0x7FFF8000
+    higher : o = 0x80000000, l = 0x7FFF8000
 }
 
 SECTIONS {

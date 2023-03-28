@@ -21,6 +21,7 @@
  * instruction-level control is necessary, this is defined as a "naked" function
  * and implemented using basic assembly.
  */
+__attribute__((used))
 __attribute__((naked))
 __attribute__((section(".itbl")))
 void vector_table(void) {
@@ -51,11 +52,11 @@ void vector_table(void) {
  * to kmain() which is the start of the primary kernel code.
  */
 [[noreturn]]
+__attribute__((used))
 __attribute__((naked))
 __attribute__((section(".boot")))
 void handle_reset(void) {
     // Setup stacks for the various processor modes.
-    asm("ldr sp, =kernel_boot_stack_top");
     asm("cps #27"); // Undefined Mode
     asm("ldr sp, =kernel_udef_stack_top");
     asm("cps #23"); // Abort Mode
@@ -65,6 +66,7 @@ void handle_reset(void) {
     asm("cps #18"); // Interrupt Mode
     asm("ldr sp, =kernel_fint_stack_top");
     asm("cps #19"); // Kernel/Supervisor Mode
+    asm("ldr sp, =kernel_boot_stack_top");
 
     // Initialize the frame pointer.
     //
@@ -122,14 +124,14 @@ void kboot(void) {
         };
     }
 
-    // Configure the MMU to split the virtual address space into two halves: one
-    // for userspace programs, and the other for the kernel.
-    asm volatile ("mcr p15, 0, %0, c2, c0, 2" :: "r" (0x01));
-
     // Configure the MMU to use the newly-initialized page table for both the
     // higher and lower halves of memory.
     asm volatile ("mcr p15, 0, %0, c2, c0, 0" :: "r" (&kernel_ospt0[0]));
     asm volatile ("mcr p15, 0, %0, c2, c0, 1" :: "r" (&kernel_ospt0[0]));
+
+    // Configure the MMU to split the virtual address space into two halves: one
+    // for userspace programs, and the other for the kernel.
+    asm volatile ("mcr p15, 0, %0, c2, c0, 2" :: "r" (0x01));
 
     // Flush data before the MMU is enabled.
     asm volatile (
@@ -144,7 +146,7 @@ void kboot(void) {
     // Enable the MMU.
     uint32_t cr;
     asm volatile ("mrc p15, 0, %0, c1, c0, 0" : "=r" (cr));
-    cr &= ~(1UL << 29); // Force the use of configured access permissions.
-    cr |=   1UL <<  1;  // Enable the MMU.
+    cr |= 1UL << 23; // Force the use of configured access permissions.
+    cr |= 1UL <<  0; // Enable the MMU.
     asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr));
 }
