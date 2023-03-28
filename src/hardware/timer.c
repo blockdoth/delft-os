@@ -1,100 +1,119 @@
 #include "timer.h"
 
+// Low-level API
+
+struct system_timer_registers {
+    control_status_t control_status;
+    uint32_t counter_low;
+    uint32_t counter_high;
+    uint32_t compare_0;
+    uint32_t compare_1;
+    uint32_t compare_2;
+    uint32_t compare_3;
+};
+
+static volatile struct system_timer_registers* const timer =
+(volatile struct system_timer_registers*)(MMIO_START + SYSTEM_TIMER_START);
+
+struct interrupt_enable_registers {
+    uint32_t irq_basic_pending;
+    uint32_t irq_pending_1;
+    uint32_t irq_pending_2;
+    uint32_t fiq_control;
+    uint32_t enable_irq_1;
+    uint32_t enable_irq_2;
+    uint32_t enable_basic_irq;
+    uint32_t disable_irq_1;
+    uint32_t disable_irq_2;
+    uint32_t disable_basic_irq;
+};
+
+static volatile struct interrupt_enable_registers* const interrupt =
+(volatile struct interrupt_enable_registers*)(MMIO_START + INTERRUPT_START + INTERRUPT_OFFSET);
+
 control_status_t read_control_status() {
-    uint32_t x = mmio_read(CS);
-    return *(control_status_t*)&x;
+    return timer->control_status;
 }
 
 uint32_t read_counter_lower_bits() {
-    return mmio_read(CLO);
+    return timer->counter_low;
 }
 
 uint32_t read_counter_higher_bits() {
-    return mmio_read(CHI);
+    return timer->counter_high;
 }
 
 uint32_t read_compare_0() {
-    return mmio_read(C0);
+    return timer->compare_0;
 }
 uint32_t read_compare_1() {
-    return mmio_read(C1);
+    return timer->compare_1;
 }
 uint32_t read_compare_2() {
-    return mmio_read(C2);
+    return timer->compare_2;
 }
 uint32_t read_compare_3() {
-    return mmio_read(C3);
+    return timer->compare_3;
 }
 
 void write_compare_0(uint32_t value) {
-    mmio_write(C0, value);
+    timer->compare_0 = value;
 }
 void write_compare_1(uint32_t value) {
-    mmio_write(C1, value);
+    timer->compare_1 = value;
 }
 void write_compare_2(uint32_t value) {
-    mmio_write(C2, value);
+    timer->compare_2 = value;
 }
 void write_compare_3(uint32_t value) {
-    mmio_write(C3, value);
+    timer->compare_3 = value;
 }
 
 void clear_match_0() {
-    mmio_write(CS, 1);
+    timer->control_status.match_detected_timer_0 = true;
 }
 void clear_match_1() {
-    mmio_write(CS, 2);
+    timer->control_status.match_detected_timer_1 = true;
 }
 void clear_match_2() {
-    mmio_write(CS, 4);
+    timer->control_status.match_detected_timer_2 = true;
 }
 void clear_match_3() {
-    mmio_write(CS, 8);
+    timer->control_status.match_detected_timer_3 = true;
 }
 
-bool check_timer_0() {
-    return read_control_status().timer0_match_detected;
+void enable_timer_interrupt_0() {
+    interrupt->enable_irq_1 = (1 << 0);
 }
-bool check_timer_1() {
-    return read_control_status().timer1_match_detected;
+void enable_timer_interrupt_1() {
+    interrupt->enable_irq_1 = (1 << 1);
 }
-bool check_timer_2() {
-    return read_control_status().timer2_match_detected;
+void enable_timer_interrupt_2() {
+    interrupt->enable_irq_1 = (1 << 2);
 }
-bool check_timer_3() {
-    return read_control_status().timer3_match_detected;
-}
-
-uint64_t read_counter() {
-    uint64_t high = read_counter_higher_bits();
-    uint64_t low = read_counter_lower_bits();
-    return (high << 32) + low;
+void enable_timer_interrupt_3() {
+    interrupt->enable_irq_1 = (1 << 3);
 }
 
-void set_timer_0(uint32_t interval) {
-    uint32_t value = read_counter_lower_bits() + interval;
-    write_compare_0(value);
-    clear_match_0();
+void disable_timer_interrupt_0() {
+    interrupt->disable_irq_1 = (1 << 0);
 }
-void set_timer_1(uint32_t interval) {
-    uint32_t value = read_counter_lower_bits() + interval;
-    write_compare_1(value);
+void disable_timer_interrupt_1() {
+    interrupt->disable_irq_1 = (1 << 1);
+}
+void disable_timer_interrupt_2() {
+    interrupt->disable_irq_1 = (1 << 2);
+}
+void disable_timer_interrupt_3() {
+    interrupt->disable_irq_1 = (1 << 3);
+}
+
+// High-level API
+
+void sleep(uint32_t microseconds) {
     clear_match_1();
-}
-void set_timer_2(uint32_t interval) {
-    uint32_t value = read_counter_lower_bits() + interval;
-    write_compare_2(value);
-    clear_match_2();
-}
-void set_timer_3(uint32_t interval) {
-    uint32_t value = read_counter_lower_bits() + interval;
-    write_compare_3(value);
-    clear_match_3();
-}
-
-//
-
-void enable_timer_interrupt() {
-    // Timers 0 and 2 are apparently used by GPU?
-    mmio_write(INTERRUPT_ENABLE_1_START, mmio_read(INTERRUPT_ENABLE_1_START) | 0b1010);
+    write_compare_1(read_counter_lower_bits() + microseconds);
+    enable_timer_interrupt_1();
+    asm("wfi"); // wait for interrupt
+    disable_timer_interrupt_1();
 }
