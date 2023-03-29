@@ -118,7 +118,7 @@ SECTIONS {
      * This is determined here as we want to allocate it next to the kernel
      * binary; it's easiest to figure it out right here.
      */
-    .ospt0 (NOLOAD) : ALIGN(8192) {
+    .ospt0 (NOLOAD) : ALIGN(16384) {
         kernel_ospt0 = . ;
         . += 8192 ;
     } >atboot AT>binary

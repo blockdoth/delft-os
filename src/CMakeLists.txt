@@ -14,6 +14,7 @@ file(GLOB OS_SOURCES CONFIGURE_DEPENDS "*.c" "*.h" "stdlib/*.c" "stdlib/*.h" "ha
 # Build .elf executable from sources
 
 add_executable(${TARGET_EXEC}.elf ${OS_SOURCES})
+set_target_properties(${TARGET_EXEC}.elf PROPERTIES LINK_DEPENDS ${LINKER_SCRIPT})
 
 # Objcopy
 
