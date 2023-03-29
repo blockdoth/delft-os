@@ -4,13 +4,12 @@
 // https://github.com/raspberrypi/firmware/wiki/Accessing-mailboxes#memory-barriers--invalidatingflushing-data-cache
 void invalidate_cache() {
     asm volatile(
-        "mov r3, #0\n"
-        "mcr p15, 0, r3, c7, c6, 0\n"
-        "mcr p15, 0, r3, c7, c10, 0\n"
-        "mcr p15, 0, r3, c7, c14, 0\n"
-        "mcr p15, 0, r3, c7, c10, 4\n"
-        "mcr p15, 0, r3, c7, c10, 5\n"
-    );
+        "mcr p15, 0, %0, c7,  c6, 0\n\t"
+        "mcr p15, 0, %0, c7, c10, 0\n\t"
+        "mcr p15, 0, %0, c7, c14, 0\n\t"
+        "mcr p15, 0, %0, c7, c10, 4\n\t"
+        "mcr p15, 0, %0, c7, c10, 5"
+        :: "r" (0));
 }
 
 uint32_t mailbox_read(uint8_t channel) {
