@@ -17,8 +17,6 @@ void kmain(void *dtb) {
     if (!dtb) dtb = (void *) 0x10000;
     dtb += VIRTUAL_OFFSET;
 
-    enable_vm();
-
     uart_init();
 
     println("DTB pointer @ 0x{}", F((uint32_t)dtb, .base=16));
