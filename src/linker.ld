@@ -120,7 +120,7 @@ SECTIONS {
      */
     .ospt0 (NOLOAD) : ALIGN(16384) {
         kernel_ospt0 = . ;
-        . += 8192 ;
+        . += 16384 ;
     } >atboot AT>binary
 
     /**

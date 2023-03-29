@@ -15,7 +15,7 @@
 /**
  * The kernel's first-level page table.
  */
-extern l1_entry_t kernel_ospt0[2048];
+extern l1_entry_t kernel_ospt0[4096];
 
 /**
  * The size of the kernel binary, as a linker symbol.

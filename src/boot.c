@@ -108,14 +108,14 @@ void handle_reset(void) {
 __attribute__((used))
 __attribute__((section(".boot")))
 void kboot(void) {
-    // Setup the kernel's first-level page table as an identity map.  It will
-    // get used as the table for both the higher and lower 2 GiB, so that the
-    // kernel will be exposed in the lower and higher halves simultaneously.
-    for (size_t i = 0; i < 2048; i++) {
+    // Setup the kernel's first-level page table as a half-and-half identity map
+    // (so that both the low and high 2 GiB of memory point to the low 2 GiB of
+    // physical memory).
+    for (size_t i = 0; i < 4096; i++) {
         // NOTE: Each iteration, and each entry, represents 1 MiB.
         kernel_ospt0[i] = (l1_entry_t) {
             .section_entry = {
-                .base_addr = i,
+                .base_addr = i % 2048,
                 .type = 0b10,
                 // Privileged: Read/Write, Unprivileged: No Access
                 .access_perm = 0b01,
