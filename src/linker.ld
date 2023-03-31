@@ -38,7 +38,7 @@ MEMORY {
      * lower 2 GiB during bootup, allowing the bootloader to use the same page
      * table for both halves.
      */
-    higher : o = 0x80000000, l = 0x7FFF8000
+    higher : o = 0x80000000, l = 0x80000000
 }
 
 SECTIONS {
