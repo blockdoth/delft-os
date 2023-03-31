@@ -13,14 +13,18 @@
 #include "stdlib/types.h"
 
 /**
- * The kernel's first-level page table.
+ * The kernel's first-level page table, to the bootloader.
  */
-extern l1_entry_t kernel_ospt0[4096];
+static inline l1_entry_t *kernel_boot_ospt0(void) {
+    return (l1_entry_t *) 0x00104000;
+}
 
 /**
- * The size of the kernel binary, as a linker symbol.
+ * The kernel's first-level page table, to the primary kernel.
  */
-extern char kernel_binary_size[];
+static inline l1_entry_t *kernel_main_ospt0(void) {
+    return (l1_entry_t *) 0x80104000;
+}
 
 /**
  * The beginning of the interrupt vector table.

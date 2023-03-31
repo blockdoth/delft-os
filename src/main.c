@@ -33,7 +33,7 @@ void kmain(void *dtb) {
         println("DTB: ARM RAM from 0x{}; size= 0x{}", F(devinfo.memory_map[0].addr, .base=16), F(devinfo.memory_map[0].size, .base=16));
     }
 
-    init_pa((uint32_t) kernel_binary_size, mem_info.size);
+    init_pa(0x80108000, mem_info.size);
 
     init_vector_table();
 

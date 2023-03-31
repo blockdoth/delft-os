@@ -20,9 +20,10 @@
 MEMORY {
     /**
      * The 'binary' memory region describes how the kernel binary is organized
-     * as converted from the linked ELF file.
+     * as converted from the linked ELF file.  We require that the binary takes
+     * up 1 MiB or less of storage space.
      */
-    binary : o = 0x00000000, l = 0x00040000
+    binary : o = 0x00000000, l = 0x00010000
 
     /**
      * The 'atboot' memory region describes where the kernel binary is initially
@@ -80,54 +81,6 @@ SECTIONS {
     .rodata : { *( .rodata .rodata.* ) } >higher AT>binary
     .data   : { *( .data   .data.*   ) } >higher AT>binary
     .bss    : { *( .bss    .bss.*    ) } >higher AT>binary
-
-    /**
-     * A dummy section used for calculating the size of the kernel binary.
-     */
-    .main.end : {} >higher AT>binary
-
-    /**
-     * The kernel's stacks.
-     *
-     * This needs to be pre-allocated because it is used by the bootloader, and
-     * at that time no page frame allocator is available.
-     *
-     * This is determined here as we want to allocate it next to the kernel
-     * binary; it's easiest to figure it out right here.
-     */
-    .stack (NOLOAD) : ALIGN(4096) {
-        . += 8192 ;
-        kernel_boot_stack_top = . - 0x80000000 ;
-        kernel_main_stack_top = . ;
-        . += 2048 ;
-        kernel_udef_stack_top = . ;
-        . += 2048 ;
-        kernel_intr_stack_top = . ;
-        . += 2048 ;
-        kernel_abrt_stack_top = . ;
-        . += 2048 ;
-        kernel_fint_stack_top = . ;
-    } >higher AT>binary
-
-    /**
-     * The kernel's first-level page table.
-     *
-     * This needs to be pre-allocated because it is used by the bootloader, and
-     * at that time no page frame allocator is available.
-     *
-     * This is determined here as we want to allocate it next to the kernel
-     * binary; it's easiest to figure it out right here.
-     */
-    .ospt0 (NOLOAD) : ALIGN(16384) {
-        kernel_ospt0 = . ;
-        . += 16384 ;
-    } >atboot AT>binary
-
-    /**
-     * We need to know the size of the kernel because we need to allocate space
-     * around it when it is loaded into RAM, so we remember it here.
-     */
-    kernel_binary_size = ALIGN(LOADADDR( .main.end ), 1024 * 1024);
 
     /**
      * C compilers for ARM generate a special section containing exception

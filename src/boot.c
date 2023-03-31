@@ -58,15 +58,15 @@ __attribute__((section(".boot")))
 void handle_reset(void) {
     // Setup stacks for the various processor modes.
     asm("cps #27"); // Undefined Mode
-    asm("ldr sp, =kernel_udef_stack_top");
+    asm("ldr sp, =0x80102000");
     asm("cps #23"); // Abort Mode
-    asm("ldr sp, =kernel_intr_stack_top");
+    asm("ldr sp, =0x80102800");
     asm("cps #17"); // Fast Interrupt Mode
-    asm("ldr sp, =kernel_abrt_stack_top");
+    asm("ldr sp, =0x80103000");
     asm("cps #18"); // Interrupt Mode
-    asm("ldr sp, =kernel_fint_stack_top");
+    asm("ldr sp, =0x80103800");
     asm("cps #19"); // Kernel/Supervisor Mode
-    asm("ldr sp, =kernel_boot_stack_top");
+    asm("ldr sp, =0x00100000");
 
     // Initialize the frame pointer.
     //
@@ -82,7 +82,8 @@ void handle_reset(void) {
     asm("bl kboot");
 
     // Adjust the stack pointer to switch to the higher half of memory.
-    asm("ldr sp, =kernel_main_stack_top");
+    asm("ldr sp, =0x80100000");
+    asm("mov fp, sp");
 
     // Jump to the primary kernel code.
     //
@@ -113,7 +114,7 @@ void kboot(void) {
     // physical memory).
     for (size_t i = 0; i < 4096; i++) {
         // NOTE: Each iteration, and each entry, represents 1 MiB.
-        kernel_ospt0[i] = (l1_entry_t) {
+        kernel_boot_ospt0()[i] = (l1_entry_t) {
             .section_entry = {
                 .base_addr = i % 2048,
                 .type = 0b10,
@@ -126,8 +127,8 @@ void kboot(void) {
 
     // Configure the MMU to use the newly-initialized page table for both the
     // higher and lower halves of memory.
-    asm volatile ("mcr p15, 0, %0, c2, c0, 0" :: "r" (&kernel_ospt0[0]));
-    asm volatile ("mcr p15, 0, %0, c2, c0, 1" :: "r" (&kernel_ospt0[0]));
+    asm volatile ("mcr p15, 0, %0, c2, c0, 0" :: "r" (kernel_boot_ospt0()));
+    asm volatile ("mcr p15, 0, %0, c2, c0, 1" :: "r" (kernel_boot_ospt0()));
 
     // Configure the MMU to split the virtual address space into two halves: one
     // for userspace programs, and the other for the kernel.
@@ -148,5 +149,5 @@ void kboot(void) {
     asm volatile ("mrc p15, 0, %0, c1, c0, 0" : "=r" (cr));
     cr |= 1UL << 23; // Force the use of configured access permissions.
     cr |= 1UL <<  0; // Enable the MMU.
-    asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr));
+    asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr) : "memory");
 }
