@@ -12,9 +12,7 @@ void __aeabi_memcpy(void *dst, void const *src, size_t n) {
 __attribute__((used))
 __attribute__((no_builtin))
 void __aeabi_memcpy4(void* dst, const void* src, size_t n) {
-    uint32_t *dp = dst;
-    uint32_t const *sp = src;
-    for (size_t i = 0; i < n; i += 4) dp[i] = sp[i];
+    __aeabi_memcpy(dst, src, n);
 }
 
 __attribute__((used))
@@ -27,6 +25,5 @@ void __aeabi_memclr(void *dst, size_t n) {
 __attribute__((used))
 __attribute__((no_builtin))
 void __aeabi_memclr8(void *dst, size_t n) {
-    uint32_t *dp = dst;
-    for (size_t i = 0; i < n; i += 4) dp[i] = 0;
+    __aeabi_memclr(dst, n);
 }
