@@ -46,28 +46,28 @@ void* allocate_l2_table(uint32_t addr, uint32_t access_perm) {
         };
     }
 
-	 l2_page_table_t* l2_page_table = find_l2_table(entry);
-	 l2_entry_t* l2entry = &l2_page_table->entries[get_l2_index(addr)];
+    l2_page_table_t* l2_page_table = find_l2_table(entry);
+    l2_entry_t* l2entry = &l2_page_table->entries[get_l2_index(addr)];
 
-	 if (l2entry->entry != 0) return 0;
+    if (l2entry->entry != 0) return 0;
 
-	 page_t* page = (page_t *) allocate_page();
-	 *l2entry = (l2_entry_t) {
-		.small_entry = {
-			.execute_never = 0,
-			.type = 1,
-			.access_perm_ext = 0,
-			.not_global = 0,
-			.bufferable = 0,
-			.cacheable = 0,
-			.access_perm = access_perm,
-			.base_addr = ((uint32_t)page - VIRTUAL_OFFSET) >> 12
-		}
-	};
+    page_t* page = (page_t *) allocate_page();
+    *l2entry = (l2_entry_t) {
+        .small_entry = {
+            .execute_never = 0,
+            .type = 1,
+            .access_perm_ext = 0,
+            .not_global = 0,
+            .bufferable = 0,
+            .cacheable = 0,
+            .access_perm = access_perm,
+            .base_addr = ((uint32_t)page - VIRTUAL_OFFSET) >> 12
+        }
+    };
 
-	invalidate_registers();
+    invalidate_registers();
 
-	return page;
+    return page;
 }
 
 /**
