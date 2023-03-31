@@ -21,9 +21,8 @@
  * instruction-level control is necessary, this is defined as a "naked" function
  * and implemented using basic assembly.
  */
-__attribute__((used))
-__attribute__((naked))
-__attribute__((section(".itbl")))
+[[gnu::used, gnu::naked]]
+[[gnu::section(".itbl")]]
 void vector_table(void) {
     // Reset Exception
     asm("b handle_reset");
@@ -52,9 +51,8 @@ void vector_table(void) {
  * to kmain() which is the start of the primary kernel code.
  */
 [[noreturn]]
-__attribute__((used))
-__attribute__((naked))
-__attribute__((section(".boot")))
+[[gnu::used, gnu::naked]]
+[[gnu::section(".boot")]]
 void handle_reset(void) {
     // Setup stacks for the various processor modes.
     asm("cps #27"); // Undefined Mode
@@ -106,8 +104,7 @@ void handle_reset(void) {
  * kernel code can run.  Once the main kernel is launched, the lower mapping is
  * removed.
  */
-__attribute__((used))
-__attribute__((section(".boot")))
+[[gnu::used, gnu::section(".boot")]]
 void kboot(void) {
     // Setup the kernel's first-level page table as a half-and-half identity map
     // (so that both the low and high 2 GiB of memory point to the low 2 GiB of

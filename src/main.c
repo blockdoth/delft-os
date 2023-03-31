@@ -8,8 +8,7 @@
 #include "physical_allocator.h"
 #include "exception.h"
 
-[[noreturn]]
-__attribute__((used))
+[[noreturn, gnu::used]]
 void kmain(void *dtb) {
     // QEMU does not pass the DTB address in registers, but instead always
     // places it at a fixed location.  So if the DTB from the registers was 0,
