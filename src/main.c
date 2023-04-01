@@ -1,4 +1,5 @@
 #include "hardware/uart.h"
+#include "hardware/timer.h"
 #include "mailbox.h"
 #include "stdlib/format.h"
 #include "linker.h"
@@ -35,19 +36,9 @@ void kmain(void* dtb) {
 
     init_vector_table();
 
-    enable_timer_interrupt();
-
-    uint32_t interval = 0x00080000;
-    set_timer_1(interval);
-
     println("entering loop");
     while (true) {
-        asm("wfi"); // wait for interrupt
-        println("reset timer");
-        set_timer_1(interval);
+        println("loop 🔄");
+        sleep(1000000);
     }
-
-    // while (1) {
-    //     asm("nop");
-    // }
 }
