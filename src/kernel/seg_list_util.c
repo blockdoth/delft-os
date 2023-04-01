@@ -76,11 +76,9 @@ void add_block(seg_block *block, seg_block **free_list) {
         }
     }
     if (curr > block) {
-        if (curr > block) {
-            block->next = curr;
-            free_list[order] = block;
-            return;
-        }
+        block->next = curr;
+        free_list[order] = block;
+        return;
     }
     while (curr != NULL)
     {
