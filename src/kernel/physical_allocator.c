@@ -2,6 +2,8 @@
 
 #include "physical_allocator.h"
 
+#define NULL ((void *) 0)
+
 void* begining;
 
 uint32_t *pfa; 
@@ -90,12 +92,10 @@ static void update_state_upwards(uint32_t node) {
 }
 
 // indexed in the following manner:
-// 0th means right-most page
-// 1st means second to last 
+// 0th means left-most page
+// 1st means second page 
 // ...
-static void allocate_page_empty(uint32_t p) {
-    uint32_t node = 2 * NUM_ENTRIES - (p + 1);
-
+static void set_page_used(uint32_t node) {
     // update leaf
     set(node, FULL);
     
@@ -165,15 +165,20 @@ void init_pa(uint32_t memory_start, uint32_t memory_size) {
     
     // set begining of pfa to be right after end of kernel
     pfa = (uint32_t *) (kernel_pages * PAGE_SIZE);
+    begining = NULL;
     
     // zero out all pages allocated for pfa data structure
-    for (uint32_t* iter = pfa; iter < pfa + pfa_pages * PAGE_SIZE; iter ++) *iter = 0;
+    for (uint32_t *iter = pfa; iter < pfa + pfa_pages * PAGE_SIZE; iter ++) *iter = 0;
     
     // mark all kernel and pdf pages as used
-    for (uint32_t i = 0; i != kernel_pages + pfa_pages; i ++) allocate_page();      
+    for (uint32_t i = 0; i != kernel_pages + pfa_pages; i ++) allocate_page();    
     
-    // mark all non-existent pages as used
-    for (uint32_t i = 0; i != missing_pages; i ++) allocate_page_empty(i);
+    // mark all MMIO pages as used
+    for (void *iter = (void *) MMIO_BEGINING; iter != (void *) MMIO_END; iter ++) set_page_used(pointer_to_index(iter));      
+    
+    // mark all non-existent pages as used. Those are the last amount(missing_pages) pages
+    // 2 * NUM_ENTRIES - (p + 1) || for p = 0 -> right-most page 
+    for (uint32_t i = 0; i != missing_pages; i ++) set_page_used(2 * NUM_ENTRIES - (i + 1));
 
     return;
 }

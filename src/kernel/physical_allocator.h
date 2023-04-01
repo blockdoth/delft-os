@@ -23,12 +23,13 @@
 
 #define NUM_ENTRIES (NUM_NODES / NODES_PER_ENTRY)
 
+#define MMIO_BEGINING 536870912
+#define MMIO_END 553648127
+
 #define EMPTY 0
 #define PARTIAL 1
 #define FULL 2
 #define INVALID 3
-
-#define NULL ((void *) 0)
 
 typedef struct {
     uint8_t data[PAGE_SIZE];
