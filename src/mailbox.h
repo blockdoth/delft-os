@@ -1,6 +1,6 @@
 #ifndef H_MAILBOX
 #define H_MAILBOX
-#include "../stdlib/types.h"
+#include "stdlib/types.h"
 
 // Virtual memory offset
 // TODO: get from linker

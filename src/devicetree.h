@@ -1,8 +1,8 @@
 #ifndef H_DEVICETREE
 #define H_DEVICETREE
 
-#include "../stdlib/types.h"
-#include "../loader/mailbox.h"
+#include "stdlib/types.h"
+#include "mailbox.h"
 
 #define DTB_MAGIC 0xd00dfeed
 #define FDT_BEGIN_NODE 0x00000001

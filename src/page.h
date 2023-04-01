@@ -21,15 +21,8 @@
 // MiB multiplier
 #define MIB (1024u * 1024u)
 
-// Physical page table location
-// TODO: get from global boot.s
-#define PHYSICAL_PT_LOC 0x4000
-
 // Available memory
 #define AVAILABLE_RAM (512 * MIB)
-
-// Location of virtual table
-#define L1_PT_LOC (VIRTUAL_OFFSET + PHYSICAL_PT_LOC)
 
 /**
  * First-level descriptors
@@ -224,11 +217,7 @@ typedef struct {
     l2_entry_t entries[L2_TABLE_SIZE];
 } l2_page_table_t;
 
-void enable_vm();
-
 void invalidate_registers();
-
-void enable_vm_mmio(uint32_t n_mib);
 
 void* allocate_l2_table(uint32_t addr, uint32_t access_perm);
 

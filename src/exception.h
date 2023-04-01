@@ -83,13 +83,4 @@ void init_vector_table(void);
  */
 #define HIGH_VECTOR 0xFFFF0000
 
-/**
- * Branch instruction that updates
- * pc = pc + 0x20
- *
- * Used to jump to the corresponding exception
- * handler in the vector table
- */
-#define BRANCH_INSTRUCTION 0xe59ff018
-
 #endif

@@ -1,23 +1,29 @@
 #include "builtins.h"
 #include "types.h"
 
-void __aeabi_memcpy(void* dest, const void* src, size_t n) {
-    uint8_t* src_bytes = (uint8_t*)src;
-    uint8_t* dest_bytes = (uint8_t*)dest;
-
-    for (size_t i = 0; i < n; i++) {
-        dest_bytes[i] = src_bytes[i];
-    }
+__attribute__((used))
+__attribute__((no_builtin))
+void __aeabi_memcpy(void *dst, void const *src, size_t n) {
+    uint8_t *dp = dst;
+    uint8_t const *sp = src;
+    for (size_t i = 0; i < n; i += 1) dp[i] = sp[i];
 }
 
-// TODO maybe use the fact that we can assume pointers are 4-byte aligned?
-void __aeabi_memcpy4(void* dest, const void* src, size_t n) {
-    __aeabi_memcpy(dest, src, n);
+__attribute__((used))
+__attribute__((no_builtin))
+void __aeabi_memcpy4(void* dst, const void* src, size_t n) {
+    __aeabi_memcpy(dst, src, n);
 }
 
-// This mimics https://elixir.bootlin.com/glibc/latest/source/sysdeps/arm/aeabi_memclr.c
-void __aeabi_memclr8(void* dst, size_t n) {
-    while (n--) {
-        *(char*)dst++ = 0;
-    }
+__attribute__((used))
+__attribute__((no_builtin))
+void __aeabi_memclr(void *dst, size_t n) {
+    uint8_t *dp = dst;
+    for (size_t i = 0; i < n; i += 1) dp[i] = 0;
+}
+
+__attribute__((used))
+__attribute__((no_builtin))
+void __aeabi_memclr8(void *dst, size_t n) {
+    __aeabi_memclr(dst, n);
 }

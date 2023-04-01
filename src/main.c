@@ -1,20 +1,20 @@
-#include "../hardware/uart.h"
-#include "../loader/mailbox.h"
-#include "../stdlib/format.h"
+#include "hardware/uart.h"
+#include "mailbox.h"
+#include "stdlib/format.h"
+#include "linker.h"
 #include "page.h"
 #include "devicetree.h"
 #include "exception.h"
 #include "physical_allocator.h"
 #include "exception.h"
 
-int main(void) {
-
-    void *dtb;
-    asm("mov %0, r2" : "=r"(dtb));
-
+[[noreturn, gnu::used]]
+void kmain(void *dtb) {
+    // QEMU does not pass the DTB address in registers, but instead always
+    // places it at a fixed location.  So if the DTB from the registers was 0,
+    // it is assumed that QEMU is in use, and its DTB will be loaded instead.
+    if (!dtb) dtb = (void *) 0x10000;
     dtb += VIRTUAL_OFFSET;
-
-    enable_vm();
 
     uart_init();
 
@@ -32,7 +32,8 @@ int main(void) {
         println("DTB: ARM RAM from 0x{}; size= 0x{}", F(devinfo.memory_map[0].addr, .base=16), F(devinfo.memory_map[0].size, .base=16));
     }
 
-    init_pa(KERNEL_TOP, mem_info.size);
+    // TODO: Define this value (the address of the first unused byte of memory) elsewhere.
+    init_pa(0x80108000, mem_info.size);
 
     init_vector_table();
 

@@ -1,6 +1,6 @@
 #include "devicetree.h"
-#include "../stdlib/cstring.h"
-#include "../stdlib/mem_utils.h"
+#include "stdlib/cstring.h"
+#include "stdlib/mem_utils.h"
 
 char* resolve_strings(struct fdt_header* dtb, uint32_t offset) {
     return (char*)((void*)dtb + swap_endianness(dtb->off_dt_strings) + offset);

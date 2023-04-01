@@ -1,0 +1,150 @@
+/**
+ * The bootloader.
+ *
+ * When the CPU starts executing, it begins with the bootloader code defined
+ * here.  The bootloader's job is to setup an environment that the kernel C code
+ * can execute in.  Most importantly, page tables need to be set up so that the
+ * kernel code is relocated to the higher 2 GiB of virtual memory (see 'mmu.h').
+ */
+
+#include <stdbool.h>
+#include <stddef.h>
+
+#include "linker.h"
+#include "page.h"
+
+/**
+ * The interrupt vector table.
+ *
+ * The table is defined as a sequence of individual 32-bit instructions, each of
+ * which corresponds to a certain interrupt and is called at its occurrence.  As
+ * instruction-level control is necessary, this is defined as a "naked" function
+ * and implemented using basic assembly.
+ */
+[[gnu::used, gnu::naked]]
+[[gnu::section(".itbl")]]
+void vector_table(void) {
+    // Reset Exception
+    asm("b handle_reset");
+    // Undefined Instruction Exception
+    asm("ldr pc, =handle_undef_instruction");
+    // Software Interrupt Exception
+    asm("ldr pc, =handle_software_interrupt");
+    // External/Internal Prefetch Abort
+    asm("ldr pc, =handle_prefetch_abort");
+    // External/Internal Data Abort
+    asm("ldr pc, =handle_page_fault");
+    // No exception
+    asm("nop");
+    // Interrupt Request Exception
+    asm("ldr pc, =handle_irq");
+    // Fast Interrupt Request Exception
+    asm("ldr pc, =handle_fiq");
+}
+
+/**
+ * The reset handler.
+ *
+ * This function is the first code to execute after boot.  At this time, because
+ * no stack is available, C code cannot be executed; this function sets up stack
+ * space, calls kboot() for performing the main bootloader work, and then jumps
+ * to kmain() which is the start of the primary kernel code.
+ */
+[[noreturn]]
+[[gnu::used, gnu::naked]]
+[[gnu::section(".boot")]]
+void handle_reset(void) {
+    // Setup stacks for the various processor modes.
+    asm("cps #27"); // Undefined Mode
+    asm("ldr sp, =0x80102000");
+    asm("cps #23"); // Abort Mode
+    asm("ldr sp, =0x80102800");
+    asm("cps #17"); // Fast Interrupt Mode
+    asm("ldr sp, =0x80103000");
+    asm("cps #18"); // Interrupt Mode
+    asm("ldr sp, =0x80103800");
+    asm("cps #19"); // Kernel/Supervisor Mode
+    asm("ldr sp, =0x00100000");
+
+    // Initialize the frame pointer.
+    //
+    // This is helpful for backtraces, should we ever support them.
+    asm("mov fp, sp");
+
+    // On the RPi, the 'r2' register stores the (physical) address of the device
+    // tree binary, used for retrieving information about the hardware.  We pass
+    // it to kmain() so that it can be processed appropriately.
+    asm("mov r7, r2");
+
+    // Call the bootloader's C code.
+    asm("bl kboot");
+
+    // Adjust the stack pointer to switch to the higher half of memory.
+    asm("ldr sp, =0x80100000");
+    asm("mov fp, sp");
+
+    // Jump to the primary kernel code.
+    //
+    // Because the kernel's main address is such a large value, and is so far
+    // away from the current position, the assembler stores the address in a
+    // temporary word associated with a relocation, then loads from there.  If
+    // this assembly were written as a branch instruction, the assembler would
+    // branch to a thunk function which would perform the load instead.  Writing
+    // the load out explicitly eliminates the thunk.
+    asm("mov r0, r7");
+    asm("ldr pc, =kmain");
+}
+
+/**
+ * The bootloader's main routine.
+ *
+ * This will setup paging so that the kernel is available both at its current
+ * location and in the higher 2 GiB of virtual memory.  This ensures that both
+ * the bootloader (which assumes placement at the current location) and the main
+ * kernel code can run.  Once the main kernel is launched, the lower mapping is
+ * removed.
+ */
+[[gnu::used, gnu::section(".boot")]]
+void kboot(void) {
+    // Setup the kernel's first-level page table as a half-and-half identity map
+    // (so that both the low and high 2 GiB of memory point to the low 2 GiB of
+    // physical memory).
+    for (size_t i = 0; i < 4096; i++) {
+        // NOTE: Each iteration, and each entry, represents 1 MiB.
+        kernel_boot_ospt0()[i] = (l1_entry_t) {
+            .section_entry = {
+                .base_addr = i % 2048,
+                .type = 0b10,
+                // Privileged: Read/Write, Unprivileged: No Access
+                .access_perm = 0b01,
+                .access_perm_ext = 0b0,
+            },
+        };
+    }
+
+    // Configure the MMU to use the newly-initialized page table for both the
+    // higher and lower halves of memory.
+    asm volatile ("mcr p15, 0, %0, c2, c0, 0" :: "r" (kernel_boot_ospt0()));
+    asm volatile ("mcr p15, 0, %0, c2, c0, 1" :: "r" (kernel_boot_ospt0()));
+
+    // Configure the MMU to split the virtual address space into two halves: one
+    // for userspace programs, and the other for the kernel.
+    asm volatile ("mcr p15, 0, %0, c2, c0, 2" :: "r" (0x01));
+
+    // Flush data before the MMU is enabled.
+    asm volatile (
+        "mcr p15, 0, %0, c7,  c7, 0\n\t" // Invalidate caches
+        "mcr p15, 0, %0, c8,  c7, 0\n\t" // Invalide the TLB
+        "mcr p15, 0, %0, c7, c10, 4" // Synchronize "data"
+        :: "r" (0));
+
+    // Require domain accesses to satisfy page-configured permissions.
+    asm volatile ("mcr p15, 0, %0, c3, c0, 0" :: "r" (1));
+
+    // Enable the MMU.
+    uint32_t cr;
+    asm volatile ("mrc p15, 0, %0, c1, c0, 0" : "=r" (cr));
+    cr |= 1UL << 23; // Force the use of configured access permissions.
+    cr |= 1UL <<  0; // Enable the MMU.
+    asm volatile ("mcr p15, 0, %0, c1, c0, 0" :: "r" (cr) : "memory");
+}

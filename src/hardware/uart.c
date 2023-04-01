@@ -1,12 +1,9 @@
 #include "uart.h"
 #include "gpio.h"
 #include "mmio.h"
-#include "../kernel/page.h"
+#include "../page.h"
 
 void uart_init() {
-    // Map UART memory region
-    enable_vm_mmio(UART_MIB);
-
     // Setup GPIO
     gpio_set_function(14, MODE_AF0);
     gpio_set_function(15, MODE_AF0);
