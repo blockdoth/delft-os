@@ -68,8 +68,8 @@ void handle_fiq(void);
 /**
  * Initialises the exception vector table
  * Enables high vector exceptions, maps a page and adds the handlers.
- * 
- * High vectors: Alternative locations for exception vectors. 
+ *
+ * High vectors: Alternative locations for exception vectors.
  * The high vector address range is near the top of the address space, rather than at the bottom.
  * Exists in both secure and non-secure world without base offset.
  */

@@ -4,14 +4,15 @@
 #include "hardware/mmio.h"
 #include "page.h"
 #include "linker.h"
+#include "hardware/timer.h"
 
 void init_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
     // Copy the interrupt vector table to the high position.
-    uint32_t *dst = (uint32_t *) 0xFFFF0000;
-    for (uint32_t const *src = kernel_itbl_beg; src < kernel_itbl_end;)
-    *dst++ = *src++;
+    uint32_t* dst = (uint32_t*)0xFFFF0000;
+    for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
+        *dst++ = *src++;
 
     // Enable high exception vectors, in 3.2.7 c1, Control Register
     uint32_t cr;
@@ -21,6 +22,7 @@ void init_vector_table(void) {
 }
 
 [[gnu::used]]
+[[gnu::interrupt("UNDEF")]]
 void handle_undef_instruction(void) {
     uint32_t addr = 0;
 
@@ -31,10 +33,11 @@ void handle_undef_instruction(void) {
     println("Undefined instruction at address {}", F(addr, .base = 16));
 
     // Move to address of next instruction stored in r14
-    asm volatile("movs pc, r14");
+    // asm volatile("movs pc, r14");
 }
 
 [[gnu::used]]
+[[gnu::interrupt("SWI")]]
 void handle_software_interrupt(void) {
     uint32_t syscall_num = -1;
 
@@ -46,10 +49,11 @@ void handle_software_interrupt(void) {
     println("Software interrupt with syscall number {}", F(syscall_num));
 
     // Move to address of next instruction stored in r14
-    asm volatile("movs pc, r14");
+    // asm volatile("movs pc, r14");
 }
 
 [[gnu::used]]
+[[gnu::interrupt("ABORT")]]
 void handle_prefetch_abort(void) {
     uint32_t addr = 0;
 
@@ -60,10 +64,11 @@ void handle_prefetch_abort(void) {
     println("Aborted invalid instruction at address {}", F(addr, .base = 16));
 
     // Move to address of next instruction stored in r14
-    asm volatile("movs pc, r14");
+    // asm volatile("movs pc, r14");
 }
 
 [[gnu::used]]
+[[gnu::interrupt("ABORT")]]
 void handle_page_fault(void) {
     uint32_t addr = 0;
 
@@ -74,34 +79,33 @@ void handle_page_fault(void) {
     println("Page fault triggered by instruction at address {}", F(addr, .base = 16));
 
     // Restore PC to aborted instruction (manual 2.12.10)
-    asm volatile("subs pc, r14, #8");
+    // asm volatile("subs pc, r14, #8");
 }
 
 [[gnu::used]]
+[[gnu::interrupt("IRQ")]]
 void handle_irq(void) {
-    uint32_t addr = 0;
+    // TODO save and restore registers
 
-    asm volatile("mov %[result], r14" : [result] "=r" (addr));
-    addr -= 0x8u;
+    println("IRQ!");
 
-    // TODO: service IRQ
-    println("Interrupt triggered by instruction at address {}", F(addr, .base = 16));
+    uint32_t basic_pending = mmio_read(0xB200);
+    uint32_t pending_1 = mmio_read(0xB204);
+    uint32_t pending_2 = mmio_read(0xB208);
 
-    // Restore PC to next instruction (ARM manual A2.6.8)
-    asm volatile("subs pc, r14, #4");
+    debug(basic_pending);
+    debug(pending_1);
+    debug(pending_2);
+
+    clear_match_3();
+
+    // TODO service interrupt
 }
 
 [[gnu::used]]
+[[gnu::interrupt("FIQ")]]
 void handle_fiq(void) {
-    uint32_t addr = 0;
-    
-    asm volatile("mov %[result], r14" : [result] "=r" (addr));
-    addr -= 0x8u;
-
-    // TODO: service FIQ
-    println("Fast interrupt triggered by instruction at address {}", F(addr, .base = 16));
-
-    // Restore PC to next instruction (ARM manual A2.6.9)
-    asm volatile("subs pc, r14, #4");
+    // TODO setup fast interrupts?
+    println("FIQ!");
 }
 

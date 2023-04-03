@@ -111,9 +111,8 @@ void disable_timer_interrupt_3() {
 // High-level API
 
 void sleep(uint32_t microseconds) {
-    clear_match_1();
-    write_compare_1(read_counter_lower_bits() + microseconds);
-    enable_timer_interrupt_1();
+    write_compare_3(read_counter_lower_bits() + microseconds);
+    enable_timer_interrupt_3();
     asm("wfi"); // wait for interrupt
-    disable_timer_interrupt_1();
+    disable_timer_interrupt_3();
 }

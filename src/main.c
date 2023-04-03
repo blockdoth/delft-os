@@ -36,6 +36,10 @@ void kmain(void* dtb) {
 
     init_vector_table();
 
+    // TODO enable interrupts
+    // CPSR[7] = 0;
+    // (gdb) set $cpsr=0x60000153
+
     println("entering loop");
     while (true) {
         println("loop 🔄");
