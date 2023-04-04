@@ -4,13 +4,6 @@
 #include "../stdlib/types.h"
 #include "mmio.h"
 
-// From BCM2835 ARM Peripherals 12.1 System Timer Registers
-#define SYSTEM_TIMER_START 0x3000
-
-// From BCM2835 ARM Peripherals 7.5 Interrupt Registers
-#define INTERRUPT_START 0xB000
-#define INTERRUPT_OFFSET 0x200
-
 typedef struct {
     bool match_detected_timer_0 : 1;
     bool match_detected_timer_1 : 1;

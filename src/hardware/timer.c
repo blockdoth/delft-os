@@ -1,7 +1,9 @@
 #include "timer.h"
+#include "interrupt.h"
 
 // Low-level API
 
+// From BCM2835 ARM Peripherals 12.1 System Timer Registers
 struct system_timer_registers {
     control_status_t control_status;
     uint32_t counter_low;
@@ -13,23 +15,7 @@ struct system_timer_registers {
 };
 
 static volatile struct system_timer_registers* const timer =
-(volatile struct system_timer_registers*)(MMIO_START + SYSTEM_TIMER_START);
-
-struct interrupt_enable_registers {
-    uint32_t irq_basic_pending;
-    uint32_t irq_pending_1;
-    uint32_t irq_pending_2;
-    uint32_t fiq_control;
-    uint32_t enable_irq_1;
-    uint32_t enable_irq_2;
-    uint32_t enable_basic_irq;
-    uint32_t disable_irq_1;
-    uint32_t disable_irq_2;
-    uint32_t disable_basic_irq;
-};
-
-static volatile struct interrupt_enable_registers* const interrupt =
-(volatile struct interrupt_enable_registers*)(MMIO_START + INTERRUPT_START + INTERRUPT_OFFSET);
+(volatile struct system_timer_registers*)(MMIO_START + 0x3000);
 
 control_status_t read_control_status() {
     return timer->control_status;
@@ -83,29 +69,29 @@ void clear_match_3() {
 }
 
 void enable_timer_interrupt_0() {
-    interrupt->enable_irq_1 = (1 << 0);
+    interrupt_registers->enable_irq_1 = (1 << 0);
 }
 void enable_timer_interrupt_1() {
-    interrupt->enable_irq_1 = (1 << 1);
+    interrupt_registers->enable_irq_1 = (1 << 1);
 }
 void enable_timer_interrupt_2() {
-    interrupt->enable_irq_1 = (1 << 2);
+    interrupt_registers->enable_irq_1 = (1 << 2);
 }
 void enable_timer_interrupt_3() {
-    interrupt->enable_irq_1 = (1 << 3);
+    interrupt_registers->enable_irq_1 = (1 << 3);
 }
 
 void disable_timer_interrupt_0() {
-    interrupt->disable_irq_1 = (1 << 0);
+    interrupt_registers->disable_irq_1 = (1 << 0);
 }
 void disable_timer_interrupt_1() {
-    interrupt->disable_irq_1 = (1 << 1);
+    interrupt_registers->disable_irq_1 = (1 << 1);
 }
 void disable_timer_interrupt_2() {
-    interrupt->disable_irq_1 = (1 << 2);
+    interrupt_registers->disable_irq_1 = (1 << 2);
 }
 void disable_timer_interrupt_3() {
-    interrupt->disable_irq_1 = (1 << 3);
+    interrupt_registers->disable_irq_1 = (1 << 3);
 }
 
 // High-level API

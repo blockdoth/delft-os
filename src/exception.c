@@ -5,6 +5,7 @@
 #include "page.h"
 #include "linker.h"
 #include "hardware/timer.h"
+#include "hardware/interrupt.h"
 
 void init_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
@@ -31,9 +32,6 @@ void handle_undef_instruction(void) {
     addr -= 0x4u;
 
     println("Undefined instruction at address {}", F(addr, .base = 16));
-
-    // Move to address of next instruction stored in r14
-    // asm volatile("movs pc, r14");
 }
 
 [[gnu::used]]
@@ -61,10 +59,12 @@ void handle_prefetch_abort(void) {
     asm volatile("mov %[result], r14" : [result] "=r" (addr));
     addr -= 0x4u;
 
-    println("Aborted invalid instruction at address {}", F(addr, .base = 16));
+    println("Prefetch abort at address {}", F(addr, .base = 16));
 
-    // Move to address of next instruction stored in r14
-    // asm volatile("movs pc, r14");
+    // I don't know how to handle this, so just hang.
+    while (1) {
+        asm("nop");
+    }
 }
 
 [[gnu::used]]
@@ -77,35 +77,43 @@ void handle_page_fault(void) {
     addr -= 0x8u;
 
     println("Page fault triggered by instruction at address {}", F(addr, .base = 16));
-
-    // Restore PC to aborted instruction (manual 2.12.10)
-    // asm volatile("subs pc, r14, #8");
 }
 
 [[gnu::used]]
 [[gnu::interrupt("IRQ")]]
 void handle_irq(void) {
-    // TODO save and restore registers
+    // We don't need to save registers (I think)
+    // https://clang.llvm.org/docs/AttributeReference.html#id510
 
-    println("IRQ!");
-
-    uint32_t basic_pending = mmio_read(0xB200);
-    uint32_t pending_1 = mmio_read(0xB204);
-    uint32_t pending_2 = mmio_read(0xB208);
-
+    uint32_t basic_pending = interrupt_registers->irq_basic_pending;
     debug(basic_pending);
-    debug(pending_1);
-    debug(pending_2);
 
-    clear_match_3();
+    if (basic_pending & (1 << 8)) {
+        uint32_t pending_1 = interrupt_registers->irq_pending_1;
+        debug(pending_1);
 
-    // TODO service interrupt
+        if (pending_1 & (1 << 3)) {
+            // TODO call timer handler (it should clear match 3)
+            clear_match_3();
+        } else {
+            println("TODO");
+        }
+
+        // TODO handle all interrupts
+    } else if (basic_pending & (1 << 9)) {
+        uint32_t pending_2 = interrupt_registers->irq_pending_2;
+        debug(pending_2);
+        println("TODO");
+
+        // TODO handle all interrupts
+    }
 }
 
 [[gnu::used]]
 [[gnu::interrupt("FIQ")]]
 void handle_fiq(void) {
-    // TODO setup fast interrupts?
     println("FIQ!");
+    // You can select exactly one interrupt to be a fast-interrupt.
+    // To do this, set the FIQ register according to the manual
+    // (BCM2835 ARM Peripherals, 7.5 Interrupts, FIQ Register).
 }
-

@@ -1,5 +1,6 @@
 #include "hardware/uart.h"
 #include "hardware/timer.h"
+#include "hardware/interrupt.h"
 #include "mailbox.h"
 #include "stdlib/format.h"
 #include "linker.h"
@@ -36,9 +37,7 @@ void kmain(void* dtb) {
 
     init_vector_table();
 
-    // TODO enable interrupts
-    // CPSR[7] = 0;
-    // (gdb) set $cpsr=0x60000153
+    enable_interrupts();
 
     println("entering loop");
     while (true) {
