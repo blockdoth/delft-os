@@ -23,14 +23,21 @@ struct interrupt_enable_registers {
 static volatile struct interrupt_enable_registers* const interrupt_registers =
 (volatile struct interrupt_enable_registers*)(MMIO_START + INTERRUPT_START + INTERRUPT_OFFSET);
 
-// TODO Add documentation
-
+// Unset the 7th bit in CPSR which enables normal interrupts.
 void enable_interrupts(void);
 
+// Unset the 6th bit in CPSR which enables fast interrupts.
 void enable_fast_interrupts(void);
 
+// Set the 7th bit in CPSR which disables normal interrupts.
+// You do not need to call this in interrupt handlers
+// since they automatically disable interrupts
+// (see ARM Architecture Reference Manual A2.6).
 void disable_interrupts(void);
 
+// Set the 6th bit in CPSR which disables fast interrupts.
+// You do not need to call this in FIQ, since it is done automatically
+// (see ARM Architecture Reference Manual A2.6).
 void disable_fast_interrupts(void);
 
 #endif

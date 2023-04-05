@@ -1,7 +1,6 @@
 #ifndef TIMER_H
 #define TIMER_H
 
-#include "../stdlib/types.h"
 #include "mmio.h"
 
 typedef struct {
@@ -46,6 +45,9 @@ void disable_timer_interrupt_3();
 
 // High level API
 
-void sleep(uint32_t value);
+// Block for the given amount of microseconds.
+// Uses the `wfi` instruction (Wait for Interrupt) which allows
+// the processor to go into low power mode while waiting.
+void sleep(uint32_t microseconds);
 
 #endif

@@ -45,9 +45,6 @@ void handle_software_interrupt(void) {
 
     // TODO: save registers r0-r6 and service syscalls
     println("Software interrupt with syscall number {}", F(syscall_num));
-
-    // Move to address of next instruction stored in r14
-    // asm volatile("movs pc, r14");
 }
 
 [[gnu::used]]
@@ -86,26 +83,32 @@ void handle_irq(void) {
     // https://clang.llvm.org/docs/AttributeReference.html#id510
 
     uint32_t basic_pending = interrupt_registers->irq_basic_pending;
-    debug(basic_pending);
+    debug(basic_pending, .base = 2);
 
     if (basic_pending & (1 << 8)) {
         uint32_t pending_1 = interrupt_registers->irq_pending_1;
-        debug(pending_1);
+        debug(pending_1, .base = 2);
 
-        if (pending_1 & (1 << 3)) {
-            // TODO call timer handler (it should clear match 3)
+        // TODO call timer handler (it should clear the correct match and do other things)
+        if (pending_1 & (1 << 0)) {
+            clear_match_0();
+        } else if (pending_1 & (1 << 1)) {
+            clear_match_1();
+        } else if (pending_1 & (1 << 2)) {
+            clear_match_2();
+        } else if (pending_1 & (1 << 3)) {
             clear_match_3();
         } else {
+            // TODO handle other interrupts
             println("TODO");
         }
 
-        // TODO handle all interrupts
     } else if (basic_pending & (1 << 9)) {
         uint32_t pending_2 = interrupt_registers->irq_pending_2;
-        debug(pending_2);
-        println("TODO");
+        debug(pending_2, .base = 2);
 
-        // TODO handle all interrupts
+        // TODO handle other interrupts
+        println("TODO");
     }
 }
 
