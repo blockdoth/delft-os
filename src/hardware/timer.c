@@ -68,6 +68,9 @@ void clear_match_3() {
     timer->control_status.match_detected_timer_3 = true;
 }
 
+// To find out which bit to enable, see these:
+// https://embedded-xinu.readthedocs.io/en/latest/arm/rpi/BCM2835-Interrupt-Controller.html
+// https://github.com/raspberrypi/linux/blob/rpi-3.6.y/arch/arm/mach-bcm2708/include/mach/platform.h#L89-L92
 void enable_timer_interrupt_0() {
     interrupt_registers->enable_irq_1 = (1 << 0);
 }
