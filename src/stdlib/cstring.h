@@ -1,5 +1,5 @@
-#ifndef H_CSTRING
-#define H_CSTRING
+#ifndef CSTRING_H
+#define CSTRING_H
 
 #include "types.h"
 

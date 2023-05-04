@@ -68,22 +68,22 @@ void write(__format_argument_t arg) {
         write_char(data.d_char.value);
         break;
     case __FORMAT_TYPE_uint8_t:
-        write_uint32((uint32_t)data.d_uint8_t.value, arg.data.d_uint8_t.base);
+        write_uint32((uint32_t)data.d_uint8_t.value, data.d_uint8_t.base);
         break;
     case __FORMAT_TYPE_int8_t:
-        write_int32((int32_t)data.d_int8_t.value, arg.data.d_int8_t.base);
+        write_int32((int32_t)data.d_int8_t.value, data.d_int8_t.base);
         break;
     case __FORMAT_TYPE_uint16_t:
-        write_uint32((uint32_t)data.d_uint16_t.value, arg.data.d_uint16_t.base);
+        write_uint32((uint32_t)data.d_uint16_t.value, data.d_uint16_t.base);
         break;
     case __FORMAT_TYPE_int16_t:
-        write_int32((int32_t)data.d_int16_t.value, arg.data.d_int16_t.base);
+        write_int32((int32_t)data.d_int16_t.value, data.d_int16_t.base);
         break;
     case __FORMAT_TYPE_uint32_t:
-        write_uint32(data.d_uint32_t.value, arg.data.d_uint32_t.base);
+        write_uint32(data.d_uint32_t.value, data.d_uint32_t.base);
         break;
     case __FORMAT_TYPE_int32_t:
-        write_int32(data.d_int32_t.value, arg.data.d_int32_t.base);
+        write_int32(data.d_int32_t.value, data.d_int32_t.base);
         break;
     case __FORMAT_TYPE_bool:
         write_bool(data.d_bool.value);

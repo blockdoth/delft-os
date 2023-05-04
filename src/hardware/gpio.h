@@ -1,3 +1,6 @@
+#ifndef GPIO_H
+#define GPIO_H
+
 #include <stdint.h>
 
 #define GPIO_START_OFFSET 0x200000
@@ -31,3 +34,5 @@ typedef enum GPIO_PUPD gpio_pupd_mode_t;
 void gpio_set_function(uint8_t gpio_id, gpio_function_t gpio_function);
 void gpio_set_pupd_single(uint8_t gpio_id, gpio_pupd_mode_t pupd_mode);
 void gpio_set_pupd_batch(uint32_t low_half, uint32_t high_half, gpio_pupd_mode_t pupd_mode);
+
+#endif

@@ -1,3 +1,6 @@
+#ifndef UART_H
+#define UART_H
+
 #include <stdint.h>
 
 #define UART_DR 0x201000
@@ -15,3 +18,5 @@
 void uart_init();
 uint8_t uart_recv();
 void uart_send(uint8_t value);
+
+#endif
