@@ -25,10 +25,10 @@ set(DTB_ADDR 0x10000)
 # Tools
 
 set(QEMU qemu-system-arm)
-if(NOT DEFINED ENV{CMAKE_C_COMPILER})
+if(NOT DEFINED ENV{GDB})
     set(GDB arm-none-eabi-gdb)
 else()
-    set(GDB arm-none-eabi-gdb)
+    set(GDB $ENV{GDB})
 endif()
 
 # QEMU config
@@ -58,14 +58,14 @@ endif()
 if(NOT DEFINED ENV{CMAKE_OBJCOPY})
     set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
 else()
-    set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
+    set(CMAKE_OBJCOPY $ENV{CMAKE_OBJCOPY})
 endif()
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -flto -O3 -ggdb")
 
 if(NOT DEFINED ENV{CMAKE_ASM_COMPILER})
     set(CMAKE_ASM_COMPILER clang)
 else()
-    set(CMAKE_ASM_COMPILER clang)
+    set(CMAKE_ASM_COMPILER $ENV{CMAKE_ASM_COMPILER})
 endif()
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -ggdb")
 
