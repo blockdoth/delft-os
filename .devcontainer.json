@@ -1,0 +1,7 @@
+{
+	"name": "DelftOS Container",
+	"build": {
+		"context": "",
+		"dockerfile": "Dockerfile"
+	}
+}

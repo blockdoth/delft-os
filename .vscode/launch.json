@@ -5,8 +5,7 @@
             "name": "start QEMU",
             "request": "launch",
             "type": "f5anything",
-            "command": "cd ${workspaceRoot}; cmake -B build -S .; cd build; make qemu"
-
+            "command": "cd ${workspaceRoot}; chmod +x start_qemu.sh; ./start_qemu.sh"
         },
         {
             "name": "attach GDB",
@@ -16,7 +15,7 @@
             "target": "localhost:1337",
             "remote": true,
             "cwd": "${workspaceRoot}", 
-            "gdbpath": "/usr/bin/arm-none-eabi-gdb",
+            "gdbpath": "/usr/bin/gdb-multiarch",
             "postDebugTask": "kill QEMU",
             "autorun": [
                 // commands to run in GDB      
@@ -27,7 +26,7 @@
         {
             "name": "Start and attatch",
             "configurations": ["start QEMU", "attach GDB"],
-            "stopAll": true,
+            "stopAll": true
         }
     ]
 }
