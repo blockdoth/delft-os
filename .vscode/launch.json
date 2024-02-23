@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "start QEMU",
+            "request": "launch",
+            "type": "f5anything",
+            "command": "cd ${workspaceRoot}; cmake -B build -S .; cd build; make qemu"
+
+        },
+        {
+            "name": "attach GDB",
+            "request":"attach",
+            "type": "gdb",
+            "executable": "${workspaceRoot}/build/os.elf",
+            "target": "localhost:1337",
+            "remote": true,
+            "cwd": "${workspaceRoot}", 
+            "gdbpath": "/usr/bin/arm-none-eabi-gdb",
+            "postDebugTask": "kill QEMU",
+            "autorun": [
+                // commands to run in GDB      
+            ]
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Start and attatch",
+            "configurations": ["start QEMU", "attach GDB"],
+            "stopAll": true,
+        }
+    ]
+}
