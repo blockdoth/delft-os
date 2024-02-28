@@ -9,15 +9,7 @@
 #ifndef LINKER_H
 #define LINKER_H
 
-#include "page.h"
-#include "stdlib/types.h"
-
-/**
- * The kernel's first-level page table, to the bootloader.
- */
-static inline l1_entry_t *kernel_boot_ospt0(void) {
-    return (l1_entry_t *) 0x00104000;
-}
+#include "page_types.h"
 
 /**
  * The kernel's first-level page table, to the primary kernel.

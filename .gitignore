@@ -17,3 +17,7 @@
 
 *.ccls
 *.DS_Store
+
+# core dump files
+Core
+core

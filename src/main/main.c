@@ -3,7 +3,7 @@
 #include "hardware/interrupt.h"
 #include "mailbox.h"
 #include "stdlib/format.h"
-#include "linker.h"
+#include "../linker.h"
 #include "page.h"
 #include "devicetree.h"
 #include "exception.h"

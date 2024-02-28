@@ -3,7 +3,7 @@
 #include "stdlib/format.h"
 #include "hardware/mmio.h"
 #include "page.h"
-#include "linker.h"
+#include "../linker.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 

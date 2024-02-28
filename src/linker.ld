@@ -42,6 +42,7 @@ MEMORY {
 }
 
 SECTIONS {
+    /* TODO: create two different vector tables, one for boot and one for virtualized kernel space */
     /**
      * The interrupt vector table is placed at the beginning of the binary, as
      * that is where the firmware expects it to be upon loading.
@@ -60,7 +61,7 @@ SECTIONS {
      * setup virtual memory so that the primary kernel code runs in the higher
      * 2 GiB of virtual memory.  As such, it needs to be explicitly separated.
      */
-    .boot : { *( .boot ) } >atboot AT>binary
+    .boot : { boot/*( .text ) } >atboot AT>binary
 
     /**
      * The end of the bootloader code.
