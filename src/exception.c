@@ -11,8 +11,8 @@ void init_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
     // Copy the interrupt vector table to the high position.
-    uint32_t* dst = (uint32_t*)0xFFFF0000;
-    for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
+    uint32_t *dst = (uint32_t *) 0xFFFF0000;
+    for (uint32_t const *src = kernel_itbl_beg; src < kernel_itbl_end;)
         *dst++ = *src++;
 
     // Enable high exception vectors, in 3.2.7 c1, Control Register
@@ -85,25 +85,24 @@ void handle_irq(void) {
     uint32_t basic_pending = interrupt_registers->irq_basic_pending;
     debug(basic_pending, .base = 2);
 
-    if (basic_pending & (1 << 8)) {
+    if (basic_pending & 1 << 8) {
         uint32_t pending_1 = interrupt_registers->irq_pending_1;
         debug(pending_1, .base = 2);
 
         // TODO call timer handler (it should clear the correct match and do other things)
-        if (pending_1 & (1 << 0)) {
+        if (pending_1 & 1 << 0) {
             clear_match_0();
-        } else if (pending_1 & (1 << 1)) {
+        } else if (pending_1 & 1 << 1) {
             clear_match_1();
-        } else if (pending_1 & (1 << 2)) {
+        } else if (pending_1 & 1 << 2) {
             clear_match_2();
-        } else if (pending_1 & (1 << 3)) {
+        } else if (pending_1 & 1 << 3) {
             clear_match_3();
         } else {
             // TODO handle other interrupts
             println("TODO");
         }
-
-    } else if (basic_pending & (1 << 9)) {
+    } else if (basic_pending & 1 << 9) {
         uint32_t pending_2 = interrupt_registers->irq_pending_2;
         debug(pending_2, .base = 2);
 

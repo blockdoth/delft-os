@@ -1,8 +1,7 @@
 #ifndef PAGE_H
 #define PAGE_H
 
-#include "stdint.h"
-#include "variables.h"
+#include "stdlib/stdint.h"
 
 /**
  * Use 8KB half-half page table (manual 6.12.1):
@@ -31,10 +30,9 @@
  * have their two LSBs as their type
  */
 typedef union {
-
     // Entry representation in memory
     uint32_t entry;
-    
+
     /**
      * Entry type
      *
@@ -44,77 +42,72 @@ typedef union {
      * 10 with S=1: supersection entry referencing 16MB
      * 11: translation fault
      */
-    uint32_t type : 2;
+    uint32_t type: 2;
 
     struct {
-
-        uint32_t type : 2;
+        uint32_t type: 2;
 
         // Should be zero
-        uint32_t first_sbz : 1;
+        uint32_t first_sbz: 1;
 
         // If memory region is in non-secure domain
-        uint32_t non_secure : 1;
+        uint32_t non_secure: 1;
 
         // Should be zero
-        uint32_t second_sbz : 1;
+        uint32_t second_sbz: 1;
 
         // Domain (user, kernel)
-        uint32_t domain : 4;
+        uint32_t domain: 4;
 
         // Error correction code enabled, not suppoprted by ARM1176JZF-S
-        uint32_t ecc_enabled : 1;
+        uint32_t ecc_enabled: 1;
 
         // L2 PTE base address
         uint32_t base_addr: 22;
-
     } coarse_entry;
 
     struct {
-
-        uint32_t type : 2;
+        uint32_t type: 2;
 
         // If region is bufferable
-        uint32_t bufferable : 1;
+        uint32_t bufferable: 1;
 
         // If region is cacheable
-        uint32_t cacheable : 1;
+        uint32_t cacheable: 1;
 
         // Memory region data never to be executed
-        uint32_t execute_never : 1;
+        uint32_t execute_never: 1;
 
         // Domain (user, kernel)
-        uint32_t domain : 4;
+        uint32_t domain: 4;
 
         // Error correction code enabled, not supported by ARM1176JZF-S
-        uint32_t ecc_enabled : 1;
+        uint32_t ecc_enabled: 1;
 
         // Access permission bits (manual section 6.5.2)
-        uint32_t access_perm : 2;
+        uint32_t access_perm: 2;
 
         // Memory type (manual section 6.6.1)
-        uint32_t type_ext : 3;
+        uint32_t type_ext: 3;
 
         // 1 if read-only, 0 if read-write
-        uint32_t access_perm_ext : 1;
+        uint32_t access_perm_ext: 1;
 
         // Shared between processes
-        uint32_t shared : 1;
+        uint32_t shared: 1;
 
         // Translation is marked as (non-)global in TLB
-        uint32_t not_global : 1;
+        uint32_t not_global: 1;
 
         // For section should be 0
-        uint32_t supersection : 1;
+        uint32_t supersection: 1;
 
         // Memory domain: secure or non-secure
-        uint32_t non_secure : 1;
+        uint32_t non_secure: 1;
 
         // Memory section base address
-        uint32_t base_addr : 12;
-
+        uint32_t base_addr: 12;
     } section_entry;
-
 } l1_entry_t;
 
 /**
@@ -124,7 +117,6 @@ typedef union {
  * outlined bit structure where the two LSBs indicate their type
  */
 typedef union {
-    
     // Entry as stored in memory
     uint32_t entry;
 
@@ -135,78 +127,73 @@ typedef union {
      * 01: large page 64KB
      * 1X: extended small page 4KB
      */
-    uint32_t type : 2;
+    uint32_t type: 2;
 
     struct {
-
-        uint32_t type : 2;
+        uint32_t type: 2;
 
         // Memory region is bufferable
-        uint32_t bufferable : 1;
+        uint32_t bufferable: 1;
 
         // Memory region is cacheable
-        uint32_t cacheable : 1;
+        uint32_t cacheable: 1;
 
         // Access permissions (manual 6.5.2)
-        uint32_t access_perm : 2;
+        uint32_t access_perm: 2;
 
         // Should be zero
-        uint32_t reserved_bits : 3;
+        uint32_t reserved_bits: 3;
 
         // 1 if read-only, 0 if read-write (default)
-        uint32_t access_perm_ext : 1;
+        uint32_t access_perm_ext: 1;
 
         // Shared between processes
-        uint32_t shared : 1;
-        
+        uint32_t shared: 1;
+
         // Not process-specific
-        uint32_t not_global : 1;
+        uint32_t not_global: 1;
 
         // Type extension (manual 6.6.1)
-        uint32_t type_ext : 3;
+        uint32_t type_ext: 3;
 
         // Memory region never to be executed
-        uint32_t execute_never : 1;
+        uint32_t execute_never: 1;
 
         // Memory region base address
-        uint32_t base_addr : 16;
-
+        uint32_t base_addr: 16;
     } large_entry;
 
     struct {
-
         // Memory region never to be executed
-        uint32_t execute_never : 1;
+        uint32_t execute_never: 1;
 
         // Entry type (manual 6.11.2)
-        uint32_t type : 1;
+        uint32_t type: 1;
 
         // Memory region bufferable
-        uint32_t bufferable : 1;
+        uint32_t bufferable: 1;
 
         // Memory region cacheable
-        uint32_t cacheable : 1;
+        uint32_t cacheable: 1;
 
         // Access permissions (manual 6.5.2)
-        uint32_t access_perm : 2;
+        uint32_t access_perm: 2;
 
         // Type extension (manual 6.6.1)
-        uint32_t type_ext : 3;
+        uint32_t type_ext: 3;
 
         // 1 if read-only, 0 if read-write (default)
-        uint32_t access_perm_ext : 1;
+        uint32_t access_perm_ext: 1;
 
         // Memory region shared between processes
-        uint32_t shared : 1;
+        uint32_t shared: 1;
 
         // Memory region process-specific
-        uint32_t not_global : 1;
+        uint32_t not_global: 1;
 
         // Memory region base address
-        uint32_t base_addr : 20;
-
+        uint32_t base_addr: 20;
     } small_entry;
-
 } l2_entry_t;
 
 typedef struct {
@@ -219,6 +206,6 @@ typedef struct {
 
 void invalidate_registers();
 
-void* allocate_l2_table(uint32_t addr, uint32_t access_perm);
+void *allocate_l2_table(uint32_t addr, uint32_t access_perm);
 
 #endif

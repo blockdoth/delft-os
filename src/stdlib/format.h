@@ -1,3 +1,4 @@
+// ReSharper disable CppUnusedIncludeDirective
 #ifndef FORMAT_H
 #define FORMAT_H
 
@@ -23,7 +24,7 @@ X(string_t,) // Add other types here
 #define TO_TYPE_ENUM_VARIANT(type, _) __FORMAT_TYPE_ ## type,
 #define TO_DATA_STRUCT_DEFINTION(type, style_fields) struct __format_data_ ## type { type value; style_fields };
 #define TO_DATA_UNION_FIELD(type, _) struct __format_data_ ## type d_ ## type;
-#define TO_GENERIC_BUILDER_CASE(type, _) , type: __format_argument_from_ ## type 
+#define TO_GENERIC_BUILDER_CASE(type, _) , type: __format_argument_from_ ## type
 #define TO_GENERIC_DATA_CASE(type, _) , type: (struct __format_data_ ## type) {}
 #define TO_FORMAT_ARGUMENT_BUILDER(typ, _) \
 static inline __format_argument_t __format_argument_from_ ## typ(struct __format_data_ ## typ data) { \
@@ -66,9 +67,13 @@ LIST_OF_SUPPORTED_FORMAT_TYPES(TO_FORMAT_ARGUMENT_BUILDER)
 #undef TO_FORMAT_ARGUMENT_BUILDER
 
 void write_char(char character);
+
 void write_uint32(uint32_t number, uint8_t base);
+
 void write_int32(int32_t number, uint8_t base);
+
 void write_string(string_t string);
+
 void write_bool(bool boolean);
 
 // Big write function which has a case for every supported format argument type.

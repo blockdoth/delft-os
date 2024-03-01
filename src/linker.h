@@ -6,11 +6,11 @@
  * (and vice versa).
  */
 
+// ReSharper disable CppRedundantInlineSpecifier
 #ifndef LINKER_H
 #define LINKER_H
 
 #include "page.h"
-#include "stdlib/types.h"
 
 /**
  * The kernel's first-level page table, to the bootloader.

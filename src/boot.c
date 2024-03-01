@@ -7,7 +7,6 @@
  * kernel code is relocated to the higher 2 GiB of virtual memory (see 'mmu.h').
  */
 
-#include <stdbool.h>
 #include <stddef.h>
 
 #include "linker.h"

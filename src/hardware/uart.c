@@ -1,4 +1,5 @@
 #include "uart.h"
+
 #include "gpio.h"
 #include "mmio.h"
 #include "../page.h"
@@ -31,7 +32,7 @@ void uart_init() {
 
 uint8_t uart_recv() {
     while ((mmio_read(UART_FR) & (1 << 4)) != 0) ; // wait while the receive buffer is empty
-    return (uint8_t)(mmio_read(UART_DR) & 0xff);
+    return mmio_read(UART_DR) & 0xff;
 }
 
 void uart_send(uint8_t value) {
