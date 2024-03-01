@@ -1,8 +1,8 @@
-#include "uart.h"
+#include "hardware/uart.h"
 
-#include "gpio.h"
-#include "mmio.h"
-#include "../page.h"
+#include "page.h"
+#include "hardware/gpio.h"
+#include "hardware/mmio.h"
 
 void uart_init() {
     // Setup GPIO

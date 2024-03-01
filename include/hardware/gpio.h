@@ -1,7 +1,7 @@
 #ifndef GPIO_H
 #define GPIO_H
 
-#include "../stdlib/types.h"
+#include "stdlib/types.h"
 
 #define GPIO_START_OFFSET 0x200000
 #define GPIO_GPPUD 0x200094

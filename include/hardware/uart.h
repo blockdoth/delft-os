@@ -1,7 +1,7 @@
 #ifndef UART_H
 #define UART_H
 
-#include "../stdlib/types.h"
+#include "stdlib/types.h"
 
 #define UART_DR 0x201000
 #define UART_FR 0x201018

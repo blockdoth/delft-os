@@ -1,5 +1,5 @@
-#include "gpio.h"
-#include "mmio.h"
+#include "hardware/gpio.h"
+#include "hardware/mmio.h"
 
 void sleep_cycles(uint32_t cycle_count) {
     while (cycle_count--) {

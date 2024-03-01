@@ -1,4 +1,4 @@
-#include "mem_utils.h"
+#include "stdlib/mem_utils.h"
 
 uint32_t swap_endianness(uint32_t num) {
     // Compiler will optimize this to the single instruction `rev`

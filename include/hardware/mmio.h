@@ -1,7 +1,7 @@
 #ifndef MMIO_H
 #define MMIO_H
 
-#include "../stdlib/types.h"
+#include "stdlib/types.h"
 
 #define MMIO_START 0x20000000
 

@@ -1,4 +1,4 @@
-#include "cstring.h"
+#include "stdlib/cstring.h"
 
 size_t zt_strnlen(char *str, size_t n) {
     size_t count = 0;

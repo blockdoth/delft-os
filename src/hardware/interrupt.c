@@ -1,4 +1,4 @@
-#include "interrupt.h"
+#include "hardware/interrupt.h"
 
 void enable_interrupts(void) {
     uint32_t cpsr;
