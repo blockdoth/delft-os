@@ -59,6 +59,7 @@ void vector_table(void) {
  */
 [[noreturn]]
 [[gnu::used, gnu::naked]]
+[[gnu::section(".boot")]]
 void handle_reset(void) {
     // Setup stacks for the various processor modes.
     asm("cps #27"); // Undefined Mode
@@ -116,6 +117,7 @@ void handle_reset(void) {
  * removed.
  */
 [[gnu::used]]
+[[gnu::section(".boot")]]
 void kboot(void) {
     // Setup the kernel's first-level page table as a half-and-half identity map
     // (so that both the low and high 2 GiB of memory point to the low 2 GiB of
@@ -194,6 +196,7 @@ void kboot(void) {
  * The kernel's first-level page table, to the bootloader.
  */
 [[clang::optnone]]
+[[gnu::section(".boot")]]
 static inline l1_entry_t *kernel_boot_ospt0(void) {
     return (l1_entry_t *) 0x00104000;
 }
@@ -205,9 +208,12 @@ static inline l1_entry_t *kernel_boot_ospt0(void) {
 [[gnu::used]]
 [[gnu::interrupt("ABORT")]]
 [[gnu::interrupt("UNDEF")]]
+[[gnu::section(".boot")]]
 void handle_boot_exception(void) {
-    int i = 0xffff; // just a bad timeout. GCC, please don't optimize.
-    while((i--) > 0);
+    int i = 0xfffff; // just a bad timeout. GCC, please don't optimize.
+    while((i--) > 0) {
+        asm volatile ("nop");
+    }
     handle_reset(); // reboot
 }
 
@@ -216,6 +222,7 @@ void handle_boot_exception(void) {
  */
 [[gnu::used]]
 [[gnu::interrupt("IRQ")]]
+[[gnu::section(".boot")]]
 void handle_irq_boot(void) {
     // No idea how you should handle an IRQ during boot. Probably just ignore it.
     // TODO: figure out how to clear IRQ and continue booting.
@@ -224,6 +231,7 @@ void handle_irq_boot(void) {
 
 [[gnu::used]]
 [[gnu::interrupt("FIQ")]]
+[[gnu::section(".boot")]]
 void handle_fiq_boot(void) {
     // TODO: firgure out if we need this during boot
     // You can select exactly one interrupt to be a fast-interrupt.

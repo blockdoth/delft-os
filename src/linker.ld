@@ -41,6 +41,8 @@ MEMORY {
     higher : o = 0x80000000, l = 0x80000000
 }
 
+OUTPUT_ARCH(scriptfile)
+
 SECTIONS {
     /* TODO: create two different vector tables, one for boot and one for virtualized kernel space */
     /**
@@ -61,7 +63,9 @@ SECTIONS {
      * setup virtual memory so that the primary kernel code runs in the higher
      * 2 GiB of virtual memory.  As such, it needs to be explicitly separated.
      */
-    .boot : { boot/*( .text ) } >atboot AT>binary
+    .boot : {
+        *( .boot    .boot.* )
+    } >atboot AT>binary
 
     /**
      * The end of the bootloader code.
@@ -76,9 +80,15 @@ SECTIONS {
     .main.beg kernel_main_off (NOLOAD) : {} >higher
 
     /**
+     * Set the corrext .text sections
+     */
+    .text   : {
+        *( .text    .text.*  )
+    } >higher AT>binary
+
+    /**
      * Regular ELF sections doing regular things.
      */
-    .text   : { *( .text    .text.*  ) } >higher AT>binary 
     .rodata : { *( .rodata .rodata.* ) } >higher AT>binary
     .data   : { *( .data   .data.*   ) } >higher AT>binary
     .bss    : { *( .bss    .bss.*    ) } >higher AT>binary
