@@ -7,12 +7,12 @@
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 
-void init_vector_table(void) {
+void init_kern_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
-    // Copy the interrupt vector table to the high position.
+    // Copy the second stage interrupt vector table to the high position.
     uint32_t* dst = (uint32_t*)0xFFFF0000;
-    for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
+    for (uint32_t const* src = kernel_itbl_kern_beg; src < kernel_itbl_kern_end;)
         *dst++ = *src++;
 
     // Enable high exception vectors, in 3.2.7 c1, Control Register

@@ -52,16 +52,25 @@ SECTIONS {
      * Later, it will be copied to the higher vector table location 0xFFFF0000.
      * As such, it must be kept position-independent.
      */
-    .itbl : {
-        kernel_itbl_beg = . ;
-        *( .itbl )
-        kernel_itbl_end = . ;
+    .itbl_boot : {
+        kernel_itbl_boot_beg = . ;
+        *( .itbl_boot )
+        kernel_itbl_boot_end = . ;
+    } >atboot AT>binary
+
+    .itbl_kern : {
+        kernel_itbl_kern_beg = . ;
+        *( .itbl_kern )
+        kernel_itbl_kern_end = . ;
     } >atboot AT>binary
 
     /**
      * The bootloader code runs at this initial memory location, but it will
      * setup virtual memory so that the primary kernel code runs in the higher
      * 2 GiB of virtual memory.  As such, it needs to be explicitly separated.
+     * We have thusfar been unable to select specific files in here (boot.c.o).
+     * It is unclear why this doesn't work, but marking functions with gnu::section.
+     * in the source files works too.
      */
     .boot : {
         *( .boot    .boot.* )

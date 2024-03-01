@@ -29,8 +29,8 @@
  * This one is just used for the first boot step.
  */
 [[gnu::used, gnu::naked]]
-[[gnu::section(".itbl")]]
-void vector_table(void) {
+[[gnu::section(".itbl_boot")]]
+void boot_vector_table(void) {
     // Reset Exception
     asm("b handle_reset");
     // Undefined Instruction Exception
@@ -40,13 +40,34 @@ void vector_table(void) {
     // External/Internal Prefetch Abort
     asm("ldr pc, =handle_boot_exception");
     // External/Internal Data Abort
-    asm("ldr pc, =handle_boot_exception");
+    asm("ldr pc, =handle_page_fault_boot");
     // No exception
     asm("nop");
     // Interrupt Request Exception
     asm("ldr pc, =handle_irq_boot");
     // Fast Interrupt Request Exception
     asm("ldr pc, =handle_fiq_boot");
+}
+
+[[gnu::used, gnu::naked]]
+[[gnu::section(".itbl_kern")]]
+void kern_vector_table(void) {
+    // Reset Exception
+    asm("b handle_reset");
+    // Undefined Instruction Exception
+    asm("ldr pc, =handle_undef_instruction");
+    // Software Interrupt Exception
+    asm("ldr pc, =handle_software_interrupt");
+    // External/Internal Prefetch Abort
+    asm("ldr pc, =handle_prefetch_abort");
+    // External/Internal Data Abort
+    asm("ldr pc, =handle_page_fault");
+    // No exception
+    asm("nop");
+    // Interrupt Request Exception
+    asm("ldr pc, =handle_irq");
+    // Fast Interrupt Request Exception
+    asm("ldr pc, =handle_fiq");
 }
 
 /**
@@ -215,6 +236,17 @@ void handle_boot_exception(void) {
         asm volatile ("nop");
     }
     handle_reset(); // reboot
+}
+
+[[clang::optnone]]
+[[gnu::used]]
+[[gnu::interrupt("ABORT")]]
+[[gnu::section(".boot")]]
+void handle_page_fault_boot(void) {
+    // We got a page fault...
+    while(true) {
+        asm volatile ("nop");
+    }
 }
 
 /**

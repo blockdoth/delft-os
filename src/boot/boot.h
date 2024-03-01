@@ -11,3 +11,5 @@ void handle_boot_exception(void);
 void handle_irq_boot(void);
 /** Fast IRQ hander during boot */
 void handle_fiq_boot(void);
+/** Page fault hander during boot */
+void handle_page_fault_boot(void);
