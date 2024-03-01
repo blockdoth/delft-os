@@ -17,3 +17,6 @@
 
 *.ccls
 *.DS_Store
+
+cmake-*/
+

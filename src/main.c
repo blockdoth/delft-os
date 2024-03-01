@@ -1,21 +1,23 @@
-#include "hardware/uart.h"
-#include "hardware/timer.h"
-#include "hardware/interrupt.h"
-#include "mailbox.h"
-#include "stdlib/format.h"
-#include "linker.h"
-#include "page.h"
 #include "devicetree.h"
 #include "exception.h"
+#include "linker.h"
+#include "mailbox.h"
 #include "physical_allocator.h"
-#include "exception.h"
+#include "hardware/interrupt.h"
+#include "hardware/timer.h"
+#include "hardware/uart.h"
+#include "stdlib/format.h"
 
+/**
+ * \brief kernel entry point (after boot)
+ * \param dtb address of the device tree blob
+ */
 [[noreturn, gnu::used]]
-void kmain(void* dtb) {
+void kmain(void *dtb) {
     // QEMU does not pass the DTB address in registers, but instead always
     // places it at a fixed location.  So if the DTB from the registers was 0,
     // it is assumed that QEMU is in use, and its DTB will be loaded instead.
-    if (!dtb) dtb = (void*)0x10000;
+    if (!dtb) dtb = (void *) 0x10000;
     dtb += VIRTUAL_OFFSET;
 
     uart_init();
@@ -29,7 +31,10 @@ void kmain(void* dtb) {
 
     device_info_t devinfo = parse_device_tree(dtb);
     if (devinfo.memory_map_size > 0 && devinfo.parse_error == DT_PARSE_SUCCESS) {
-        println("DTB: ARM RAM from 0x{}; size= 0x{}", F(devinfo.memory_map[0].addr, .base = 16), F(devinfo.memory_map[0].size, .base = 16));
+        println(
+            "DTB: ARM RAM from 0x{}; size= 0x{}",
+            F(devinfo.memory_map[0].addr, .base = 16), F(devinfo.memory_map[0].size, .base = 16)
+        );
     }
 
     // TODO: Define this value (the address of the first unused byte of memory) elsewhere.

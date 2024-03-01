@@ -9,7 +9,6 @@ set(CMAKE_SHELL "/bin/bash")
 # Project config
 
 project(dos C ASM)
-set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
@@ -49,6 +48,11 @@ list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
 # list(APPEND QEMU_COMMAND -d trace:bcm2835_systmr*)
 
 # Compiler
+if(NOT DEFINED ENV{CMAKE_BUILD_TYPE})
+    set(CMAKE_BUILD_TYPE Debug)
+else()
+    set(CMAKE_BUILD_TYPE $ENV{CMAKE_BUILD_TYPE})
+endif()
 
 if(NOT DEFINED ENV{CMAKE_C_COMPILER})
     set(CMAKE_C_COMPILER clang)
