@@ -49,27 +49,6 @@ void boot_vector_table(void) {
     asm("ldr pc, =handle_fiq_boot");
 }
 
-[[gnu::used, gnu::naked]]
-[[gnu::section(".itbl_kern")]]
-void kern_vector_table(void) {
-    // Reset Exception
-    asm("b handle_reset");
-    // Undefined Instruction Exception
-    asm("ldr pc, =handle_undef_instruction");
-    // Software Interrupt Exception
-    asm("ldr pc, =handle_software_interrupt");
-    // External/Internal Prefetch Abort
-    asm("ldr pc, =handle_prefetch_abort");
-    // External/Internal Data Abort
-    asm("ldr pc, =handle_page_fault");
-    // No exception
-    asm("nop");
-    // Interrupt Request Exception
-    asm("ldr pc, =handle_irq");
-    // Fast Interrupt Request Exception
-    asm("ldr pc, =handle_fiq");
-}
-
 /**
  * The reset handler.
  *
@@ -244,9 +223,8 @@ void handle_boot_exception(void) {
 [[gnu::section(".boot")]]
 void handle_page_fault_boot(void) {
     // We got a page fault...
-    while(true) {
-        asm volatile ("nop");
-    }
+    asm volatile ("nop");
+    // We handled the page fault
 }
 
 /**

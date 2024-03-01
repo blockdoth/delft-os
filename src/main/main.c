@@ -39,9 +39,32 @@ void kmain(void* dtb) {
 
     enable_interrupts();
 
+    asm("udf #1");
+
     println("entering loop");
     while (true) {
         println("loop 🔄");
         sleep(1000000);
     }
+}
+
+[[gnu::used, gnu::naked]]
+[[gnu::section(".itbl_kern")]]
+void kern_vector_table(void) {
+    // Reset Exception
+    asm("b handle_reset");
+    // Undefined Instruction Exception
+    asm("ldr pc, =handle_undef_instruction");
+    // Software Interrupt Exception
+    asm("ldr pc, =handle_software_interrupt");
+    // External/Internal Prefetch Abort
+    asm("ldr pc, =handle_prefetch_abort");
+    // External/Internal Data Abort
+    asm("ldr pc, =handle_page_fault");
+    // No exception
+    asm("nop");
+    // Interrupt Request Exception
+    asm("ldr pc, =handle_irq");
+    // Fast Interrupt Request Exception
+    asm("ldr pc, =handle_fiq");
 }
