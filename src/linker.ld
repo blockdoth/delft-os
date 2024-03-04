@@ -52,16 +52,16 @@ SECTIONS {
      * Later, it will be copied to the higher vector table location 0xFFFF0000.
      * As such, it must be kept position-independent.
      */
-    .itbl_boot : {
-        kernel_itbl_boot_beg = . ;
+    .boot_itbl : {
+        boot_itbl_beg = . ;
         *( .itbl_boot )
-        kernel_itbl_boot_end = . ;
+        biit_itbl_end = . ;
     } >atboot AT>binary
 
-    .itbl_kern : {
-        kernel_itbl_kern_beg = . ;
+    .kernel_itbl : {
+        kernel_itbl_beg = . ;
         *( .itbl_kern )
-        kernel_itbl_kern_end = . ;
+        kernel_itbl_end = . ;
     } >atboot AT>binary
 
     /**

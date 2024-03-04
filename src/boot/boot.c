@@ -29,7 +29,7 @@
  * This one is just used for the first boot step.
  */
 [[gnu::used, gnu::naked]]
-[[gnu::section(".itbl_boot")]]
+[[gnu::section(".boot_itbl")]]
 void boot_vector_table(void) {
     // Reset Exception
     asm("b handle_reset");

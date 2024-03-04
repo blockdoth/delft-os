@@ -12,7 +12,7 @@ void init_kern_vector_table(void) {
 
     // Copy the second stage interrupt vector table to the high position.
     uint32_t* dst = (uint32_t*)HIGH_VECTOR;
-    for (uint32_t const* src = kernel_itbl_kern_beg; src < kernel_itbl_kern_end;)
+    for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
         *dst++ = *src++;
 
     // Enable high exception vectors, in 3.2.7 c1, Control Register

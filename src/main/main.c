@@ -49,7 +49,7 @@ void kmain(void* dtb) {
 }
 
 [[gnu::used, gnu::naked]]
-[[gnu::section(".itbl_kern")]]
+[[gnu::section(".kernel_itbl")]]
 void kern_vector_table(void) {
     // Reset Exception
     asm("b handle_reset");
