@@ -21,12 +21,12 @@ static inline l1_entry_t *kernel_main_ospt0(void) {
 /**
  * The beginning of the first stage / lower half interrupt vector table.
  */
-extern uint32_t boot_itbl_boot_beg[];
+extern uint32_t boot_itbl_beg[];
 
 /**
  * The end of the first stage / lower half interrupt vector table.
  */
-extern uint32_t boot_itbl_boot_end[];
+extern uint32_t boot_itbl_end[];
 
 /**
  * The beginning of the second stage / upper half interrupt vector table.

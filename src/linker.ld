@@ -54,13 +54,13 @@ SECTIONS {
      */
     .boot_itbl : {
         boot_itbl_beg = . ;
-        *( .itbl_boot )
+        *( .boot_itbl )
         biit_itbl_end = . ;
     } >atboot AT>binary
 
     .kernel_itbl : {
         kernel_itbl_beg = . ;
-        *( .itbl_kern )
+        *( .kernel_itbl )
         kernel_itbl_end = . ;
     } >atboot AT>binary
 
