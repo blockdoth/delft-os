@@ -36,16 +36,15 @@ device_info_t parse_device_tree(void *dtb) {
                     .nameoff = swap_endianness(*(uint32_t *) (pos + sizeof(uint32_t))),
                 };
                 pos += sizeof(struct fdt_prop_entry);
-                char *prop_name = (char *) (dtb + swap_endianness(fdt->off_dt_strings) + prop.nameoff);
+                const char *prop_name = (char *) (dtb + swap_endianness(fdt->off_dt_strings) + prop.nameoff);
                 const void *prop_value = pos;
                 pos = align_address_pow2(pos + prop.len, 4);
                 if (name != NULL && zt_strnmatch("memory@0", name, 9) == 0 && zt_strnmatch("reg", (char *)prop_name, 4) == 0) {
-                    memory_segment_t mem = {
+                    const memory_segment_t mem = {
                         .addr = swap_endianness(*(uint32_t *) prop_value),
                         .size = swap_endianness(*(uint32_t *) (prop_value + sizeof(uint32_t)))
                     };
                     result.memory_map[result.memory_map_size++] = mem;
-                    //println("Memory segment: addr: 0x{}, size: 0x{}", F(mem.addr, .base = 16), F(mem.size, .base = 16));
                 }
                 break;
             }
@@ -54,8 +53,7 @@ device_info_t parse_device_tree(void *dtb) {
                 break;
             }
             default: {
-                println("Unknown tag 0x{}", F(tag, .base = 16));
-                result.parse_error = DT_PARSE_ERROR_MMAP_SMALL;
+                result.parse_error = DT_PARSE_ERROR_UNKNOWN_TAG;
                 break;
             }
         }

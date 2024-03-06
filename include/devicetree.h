@@ -33,7 +33,7 @@ struct fdt_prop_entry {
 
 enum dt_parse_result {
     DT_PARSE_SUCCESS,
-    DT_PARSE_ERROR_MMAP_SMALL
+    DT_PARSE_ERROR_UNKNOWN_TAG,
 };
 
 typedef struct {
