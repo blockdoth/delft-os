@@ -26,6 +26,11 @@ struct fdt_header {
     uint32_t size_dt_struct;
 };
 
+struct fdt_prop_entry {
+    uint32_t len;
+    uint32_t nameoff;
+};
+
 enum dt_parse_result {
     DT_PARSE_SUCCESS,
     DT_PARSE_ERROR_MMAP_SMALL
