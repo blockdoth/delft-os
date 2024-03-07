@@ -5,9 +5,9 @@ int get_header_size() {
     return sizeof(int) + sizeof(seg_block*);
 }
 
-seg_block *get_previous_block(seg_block *block, seg_block **free_list) {
+seg_block *get_previous_block(const seg_block *block, const seg_block **free_list) {
     seg_block *curr = free_list[block->order];
-    
+
     if (curr == block) return NULL;
     // No previous block in free list
 
@@ -18,7 +18,7 @@ seg_block *get_previous_block(seg_block *block, seg_block **free_list) {
         curr = curr->next;
     }
     return curr;
-} 
+}
 
 static int i_mod(int divident, int devisor) {
     while (divident >= 0) {
@@ -27,7 +27,7 @@ static int i_mod(int divident, int devisor) {
     return divident + devisor;
 }
 
-int left_or_right(seg_block *block, seg_block *heap_begining) {
+int left_or_right(const seg_block *block, const seg_block *heap_begining) {
     int order = block->order;
     int offset = ((char *) block - (char *) heap_begining);
     int div = MIN_SIZE << (order + 1);
@@ -56,7 +56,7 @@ int next_power_of_two(int n) {
     return 1 << log_2(n);
 }
 
-void add_block(seg_block *block, seg_block **free_list) {
+void add_block(const seg_block *block, const seg_block **free_list) {
     int order = block->order;
     block->next = NULL;
     seg_block *curr = free_list[order];
@@ -90,7 +90,7 @@ void add_block(seg_block *block, seg_block **free_list) {
             } else {
                 // Add here
                 seg_block *temp = curr->next;
-                
+
                 curr->next = block;
 
                 block->next = temp;
@@ -106,7 +106,7 @@ void add_block(seg_block *block, seg_block **free_list) {
     }
 }
 
-void remove_block(seg_block *block, seg_block **free_list) {
+void remove_block(const seg_block *block, const seg_block **free_list) {
     seg_block *curr = free_list[block->order];
 
     if (curr == block) {
@@ -116,7 +116,7 @@ void remove_block(seg_block *block, seg_block **free_list) {
 
     while (curr != NULL)
     {
-        
+
         if (curr->next == block) {
             // Delete next block
             seg_block *temp = curr->next->next;
@@ -129,13 +129,13 @@ void remove_block(seg_block *block, seg_block **free_list) {
     }
 }
 
-seg_block *split_block(seg_block *block) {
+seg_block *split_block(const seg_block *block) {
 // Returns address of buddy
     int new_order = block->order - 1;
 
-    seg_block *buddy = (seg_block *) ((char *)block + (MIN_SIZE << new_order)); 
+    seg_block *buddy = (seg_block *) ((char *)block + (MIN_SIZE << new_order));
     // Get the address of the buddy block
-    
+
     buddy->order = new_order;
     buddy->next = NULL;
 
@@ -144,7 +144,7 @@ seg_block *split_block(seg_block *block) {
     return buddy;
 }
 
-seg_block *merge_blocks(seg_block *block, seg_block *heap_begining, seg_block **free_list) {
+seg_block *merge_blocks(const seg_block *block, const seg_block *heap_begining, const seg_block **free_list) {
     int order = block->order;
 
     seg_block *first_block;
@@ -174,7 +174,7 @@ seg_block *merge_blocks(seg_block *block, seg_block *heap_begining, seg_block **
             left_or_right(second_block, heap_begining) == RIGHT) {
             // Can be merged
             // printf("krakka\n");
-    
+
             remove_block(first_block, free_list);
             remove_block(second_block, free_list);
 
