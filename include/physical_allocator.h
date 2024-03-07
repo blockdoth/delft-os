@@ -1,6 +1,8 @@
 #ifndef PHYSICAL_ALLOCATOR_H
 #define PHYSICAL_ALLOCATOR_H
 
+#include "stdlib/stdint.h"
+
 #define BITS_IN_BYTE    8
 #define BITS_IN_KBYTE   8192
 #define BITS_IN_MBYTE   8388608

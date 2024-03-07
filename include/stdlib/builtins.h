@@ -3,11 +3,18 @@
 
 #include "types.h"
 
-void __aeabi_memcpy(void* dst, const void* src, size_t n);
-void __aeabi_memcpy4(void* dest, const void* src, size_t n);
+/**
+ * Copy len bytes from src to dst.
+ */
+void *memcpy(void *dst, const void *src, size_t len);
 
-void __aeabi_memclr8(void* dst, size_t n);
+// EABI functions
 
+void __aeabi_memcpy(void *dst, const void *src, size_t n);
+
+void __aeabi_memcpy4(void *dest, const void *src, size_t n);
+
+void __aeabi_memclr8(void *dst, size_t n);
 
 // TODO add other builtins here
 

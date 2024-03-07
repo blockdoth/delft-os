@@ -2,7 +2,6 @@
 
 
 #include "stdlib/cstring.h"
-#include "stdlib/format.h"
 #include "stdlib/mem_utils.h"
 
 /**
@@ -22,8 +21,8 @@ device_info_t parse_device_tree(void *dtb) {
     };
     result.dtb_range = dtb_mem;
 
-    void *pos = dtb + swap_endianness(fdt->off_dt_struct);
     uint32_t tag;
+    void *pos = dtb + swap_endianness(fdt->off_dt_struct);
     char *name = NULL;
 
     while ((tag = swap_endianness(*(uint32_t *) pos)) != FDT_END) {
@@ -44,7 +43,11 @@ device_info_t parse_device_tree(void *dtb) {
                 const char *prop_name = (char *) (dtb + swap_endianness(fdt->off_dt_strings) + prop.nameoff);
                 const void *prop_value = pos;
                 pos = align_address_pow2(pos + prop.len, 4);
-                if (name != NULL && zt_strnmatch("memory@0", name, 9) == 0 && zt_strnmatch("reg", (char *)prop_name, 4) == 0) {
+                if (
+                    name != NULL
+                    && zt_strnmatch("memory@0", name, 9) == 0
+                    && zt_strnmatch("reg", (char *) prop_name, 4) == 0
+                ) {
                     const memory_segment_t mem = {
                         .addr = swap_endianness(*(uint32_t *) prop_value),
                         .size = swap_endianness(*(uint32_t *) (prop_value + sizeof(uint32_t)))
@@ -66,4 +69,3 @@ device_info_t parse_device_tree(void *dtb) {
 
     return result;
 }
-

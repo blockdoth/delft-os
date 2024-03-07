@@ -1,11 +1,20 @@
 #include "builtins.h"
+
 #include "stdlib/types.h"
 
 [[gnu::used, clang::no_builtin]]
-void __aeabi_memcpy(void *dst, void const *src, size_t n) {
+void *memcpy(void *dst, const void *src, size_t len) {
     uint8_t *dp = dst;
-    uint8_t const *sp = src;
-    for (size_t i = 0; i < n; i += 1) dp[i] = sp[i];
+    const uint8_t *sp = src;
+    while (len--) *dp++ = *sp++;
+    return dst;
+}
+
+// EABI functions
+
+[[gnu::used, clang::no_builtin]]
+void __aeabi_memcpy(void *dst, const void *src, size_t n) {
+    memcpy(dst, src, n);
 }
 
 [[gnu::used, clang::no_builtin]]

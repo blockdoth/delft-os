@@ -15,8 +15,10 @@ set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -flto --ld-path=${CMAKE_LINK
 
 # Add kernel and loader sources
 
-file(GLOB OS_SOURCES CONFIGURE_DEPENDS "*.c" "*.h" "stdlib/*.c" "stdlib/*.h" "hardware/*.c" "hardware/*.h")
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../include)
+file(GLOB OS_SOURCES
+        CONFIGURE_DEPENDS
+        "*.c" "../include/*.h" "stdlib/*.c" "../include/stdlib/*.h" "hardware/*.c" "../include/hardware/*.h")
+include_directories(../include)
 
 # Build .elf executable from sources
 
@@ -26,9 +28,9 @@ set_target_properties(${TARGET_EXEC}.elf PROPERTIES LINK_DEPENDS ${LINKER_SCRIPT
 # Objcopy
 
 add_custom_command(OUTPUT target_bin
-    COMMAND ${CMAKE_OBJCOPY} ${TARGET_EXEC}.elf -O binary ${TARGET_EXEC}.bin
-    DEPENDS ${TARGET_EXEC}.elf
-    WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+        COMMAND ${CMAKE_OBJCOPY} ${TARGET_EXEC}.elf -O binary ${TARGET_EXEC}.bin
+        DEPENDS ${TARGET_EXEC}.elf
+        WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
 )
 
 add_custom_target(${TARGET_EXEC}.bin ALL DEPENDS target_bin)
