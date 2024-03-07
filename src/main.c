@@ -10,7 +10,7 @@
 
 /**
  * \brief kernel entry point (after boot)
- * \param dtb address of the device tree blob
+ * \param dtb address of the device tree blob (passed in r0)
  */
 [[noreturn, gnu::used]]
 void kmain(void *dtb) {

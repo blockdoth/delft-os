@@ -85,7 +85,7 @@ void handle_irq(void) {
     uint32_t basic_pending = interrupt_registers->irq_basic_pending;
     debug(basic_pending, .base = 2);
 
-    if (basic_pending & 1 << 8) {
+    if (basic_pending & (1 << 8)) {
         uint32_t pending_1 = interrupt_registers->irq_pending_1;
         debug(pending_1, .base = 2);
 
