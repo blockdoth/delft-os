@@ -156,7 +156,7 @@ uint8_t fill_old_info(board_info_t *info, uint32_t code) {
 // 0 indicates success, 1 indicates failure. See wiki for more info.
 uint8_t get_board_info(board_info_t *info) {
     uint32_t revision_code = get_board_revision();
-    if ((revision_code & 1 << 23) != 0) {
+    if ((revision_code & (1 << 23)) != 0) {
         // New style revision code
         info->revision = revision_code & 0xf;
         info->board = revision_code >> 4 & 0xff;

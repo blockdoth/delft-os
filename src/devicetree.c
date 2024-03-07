@@ -5,6 +5,11 @@
 #include "stdlib/format.h"
 #include "stdlib/mem_utils.h"
 
+/**
+ * Parse device tree.
+ * @param dtb pointer to the device tree blob
+ * @return    a device_info_t struct containing the parsed information
+ */
 device_info_t parse_device_tree(void *dtb) {
     device_info_t result = {0};
     result.parse_error = DT_PARSE_SUCCESS;
