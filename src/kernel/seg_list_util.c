@@ -8,10 +8,10 @@ int get_header_size() {
 seg_block *get_previous_block(const seg_block *block, const seg_block **free_list) {
     seg_block *curr = free_list[block->order];
 
-    if (curr == block) return NULL;
+    if (curr == block) return nullptr;
     // No previous block in free list
 
-    while (curr != NULL)
+    while (curr != nullptr)
     {
         if (curr->next == block) return curr;
         // Found previous block
@@ -58,20 +58,20 @@ int next_power_of_two(int n) {
 
 void add_block(const seg_block *block, const seg_block **free_list) {
     int order = block->order;
-    block->next = NULL;
+    block->next = nullptr;
     seg_block *curr = free_list[order];
-    if (curr == NULL) {
+    if (curr == nullptr) {
         free_list[order] = block;
         return;
     }
-    if (curr->next == NULL) {
+    if (curr->next == nullptr) {
         if (curr > block) {
             block->next = curr;
             free_list[order] = block;
             return;
         } else {
             curr->next = block;
-            block->next = NULL;
+            block->next = nullptr;
             return;
         }
     }
@@ -80,9 +80,9 @@ void add_block(const seg_block *block, const seg_block **free_list) {
         free_list[order] = block;
         return;
     }
-    while (curr != NULL)
+    while (curr != nullptr)
     {
-        if (curr->next != NULL) {
+        if (curr->next != nullptr) {
             // Check if position is correct. If not, continue
             if (curr->next < block) {
                 // Continue
@@ -114,13 +114,13 @@ void remove_block(const seg_block *block, const seg_block **free_list) {
         return;
     }
 
-    while (curr != NULL)
+    while (curr != nullptr)
     {
 
         if (curr->next == block) {
             // Delete next block
             seg_block *temp = curr->next->next;
-            curr->next->next = NULL;
+            curr->next->next = nullptr;
             curr->next = temp;
             return;
         } else {
@@ -137,7 +137,7 @@ seg_block *split_block(const seg_block *block) {
     // Get the address of the buddy block
 
     buddy->order = new_order;
-    buddy->next = NULL;
+    buddy->next = nullptr;
 
     block->order = new_order;
 
@@ -160,12 +160,12 @@ seg_block *merge_blocks(const seg_block *block, const seg_block *heap_begining, 
         second_block = block;
     }
 
-    if (first_block == NULL ||
-        second_block == NULL) {
-            return NULL;
+    if (first_block == nullptr ||
+        second_block == nullptr) {
+            return nullptr;
         }
-    // first_block->next = NULL;
-    // second_block->next = NULL;
+    // first_block->next = nullptr;
+    // second_block->next = nullptr;
 
     // Check if the two blocks can be merged
     if ((char *) second_block - (char *) first_block == (MIN_SIZE << (order))) {
@@ -180,7 +180,7 @@ seg_block *merge_blocks(const seg_block *block, const seg_block *heap_begining, 
 
             seg_block *merged_block = first_block;
             merged_block->order = order + 1;
-            merged_block->next = NULL;
+            merged_block->next = nullptr;
 
             add_block(merged_block, free_list);
 
@@ -199,7 +199,7 @@ void print_free_list(seg_block **free_list) {
         printf("Order %d: ", i);
         seg_block *block = free_list[i];
 
-        while (block != NULL) {
+        while (block != nullptr) {
             printf("%p ", block);
             block = block->next;
         }

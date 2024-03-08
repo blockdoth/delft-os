@@ -2,6 +2,7 @@
 #define PHYSICAL_ALLOCATOR_H
 
 #include "stdlib/stdint.h"
+#include "stdlib/mem_utils.h"
 
 #define BITS_IN_BYTE    8
 #define BITS_IN_KBYTE   8192
@@ -9,7 +10,7 @@
 
 
 // 512MiB: 512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE
-#define MAPPED_MEMORY   536870912
+#define MAPPED_MEMORY   4294967296
 
 // 4KiB: 4 * BYTES_IN_KBYTE * BITS_IN_BYTe
 #define PAGE_SIZE       4096
@@ -36,14 +37,50 @@
 #define MMIO_END        553648127
 
 
+// GFP flags
+typedef uint32_t gfp_t;
+
+#define __GFP_DMA      (gfp_t)0x01u
+#define __GFP_HIGHMEM  (gfp_t)0x02u
+#define __GFP_DMA32    (gfp_t)0x04u
+#define __GFP_MOVABLE  (gfp_t)0x08u
+#define __GFP_WAIT     (gfp_t)0x10u
+#define __GFP_HIGH     (gfp_t)0x20u
+#define __GFP_IO       (gfp_t)0x40u
+#define __GFP_FS       (gfp_t)0x80u
+
+#define GFP_DMA         ___GFP_DMA
+
+#define GFP_NOWAIT	(GFP_ATOMIC & ~__GFP_HIGH)
+
+/* GFP_ATOMIC means both !wait (__GFP_WAIT not set) and use emergency pool */
+#define GFP_ATOMIC	(__GFP_HIGH)
+#define GFP_NOIO	(__GFP_WAIT)
+#define GFP_NOFS	(__GFP_WAIT | __GFP_IO)
+#define GFP_KERNEL	(__GFP_WAIT | __GFP_IO | __GFP_FS)
+#define GFP_USER	(__GFP_WAIT | __GFP_IO | __GFP_FS | __GFP_HIGH)
+
+
+#define MARK_USED(index, order, area) __change_bit((index) >> (1+(order)), (area)->map)
+
+
 typedef struct {
     uint8_t data[PAGE_SIZE];
 } page_t;
 
+typedef struct free_area_struct {
+    // Linked list of free page blocks.
+    struct free_area_struct *next;
+    // A bitmap representing the state of a pair of buddies.
+    uint64_t *map;
+} free_area_t;
+
 /**
- * Allocate a page
+ * Allocate a single page
+ * @param gfp_mask flags for the allocation
+ * @return struct
  */
-void *allocate_page();
+void *allocate_page(gfp_t gfp_mask);
 
 /**
  * Free a page

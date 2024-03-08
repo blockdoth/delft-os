@@ -101,7 +101,7 @@ static void set_page_used(uint32_t node) {
     update_state_upwards(node);
 }
 
-void *allocate_page() {
+void *allocate_page(gfp_t /*gfp_mask*/) {
     uint32_t node = 1;
 
     if (get(node) == FULL) return NULL;
