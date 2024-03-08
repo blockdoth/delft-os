@@ -10,6 +10,15 @@ void *memcpy(void *dst, const void *src, size_t len) {
     return dst;
 }
 
+[[gnu::used, clang::no_builtin]]
+void *memset(void *dst, int c, size_t len) {
+    uint8_t *dp = dst;
+    while (len--) *dp++ = c;
+    return dst;
+}
+
+[[gnu::used, clang::no_builtin]]
+
 // EABI functions
 
 [[gnu::used, clang::no_builtin]]
@@ -20,6 +29,16 @@ void __aeabi_memcpy(void *dst, const void *src, size_t n) {
 [[gnu::used, clang::no_builtin]]
 void __aeabi_memcpy4(void *dst, const void *src, size_t n) {
     __aeabi_memcpy(dst, src, n);
+}
+
+[[gnu::used, clang::no_builtin]]
+void __aeabi_memset(void *dst, size_t n, int c) {
+    memset(dst, c, n);
+}
+
+[[gnu::used, clang::no_builtin]]
+void __aeabi_memset8(void *dst, size_t n, int c) {
+    __aeabi_memset(dst, n, c);
 }
 
 [[gnu::used, clang::no_builtin]]
