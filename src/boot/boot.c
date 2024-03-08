@@ -196,7 +196,6 @@ void kboot(void) {
 /**
  * The kernel's first-level page table, to the bootloader.
  */
-[[clang::optnone]]
 [[gnu::section(".boot")]]
 static inline l1_entry_t *kernel_boot_ospt0(void) {
     return (l1_entry_t *) 0x00104000;
@@ -218,7 +217,6 @@ void handle_boot_exception(void) {
     handle_reset(); // reboot
 }
 
-[[clang::optnone]]
 [[gnu::used]]
 [[gnu::interrupt("ABORT")]]
 [[gnu::section(".boot")]]
