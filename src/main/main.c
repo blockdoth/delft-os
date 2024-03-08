@@ -35,11 +35,9 @@ void kmain(void* dtb) {
     // TODO: Define this value (the address of the first unused byte of memory) elsewhere.
     init_pa(0x80108000, mem_info.size);
 
-    init_kern_vector_table();
+    init_kern_vector_table(); 
 
     enable_interrupts();
-
-    asm("udf #1");
 
     println("entering loop");
     while (true) {
@@ -50,7 +48,7 @@ void kmain(void* dtb) {
 
 [[gnu::used, gnu::naked]]
 [[gnu::section(".kernel_itbl")]]
-void kern_vector_table(void) {
+void kernel_vector_table(void) {
     // Reset Exception
     asm("b handle_reset");
     // Undefined Instruction Exception

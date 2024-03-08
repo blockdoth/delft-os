@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "boot.h"
 #include "../page_types.h"
@@ -210,7 +211,7 @@ static inline l1_entry_t *kernel_boot_ospt0(void) {
 [[gnu::interrupt("UNDEF")]]
 [[gnu::section(".boot")]]
 void handle_boot_exception(void) {
-    int i = 0xfffff; // just a bad timeout. GCC, please don't optimize.
+    uint32_t i = 0xffffff; // just a bad timeout. GCC, please don't optimize.
     while((i--) > 0) {
         asm volatile ("nop");
     }

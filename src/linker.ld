@@ -44,24 +44,19 @@ MEMORY {
 OUTPUT_ARCH(scriptfile)
 
 SECTIONS {
-    /* TODO: create two different vector tables, one for boot and one for virtualized kernel space */
     /**
      * The interrupt vector table is placed at the beginning of the binary, as
      * that is where the firmware expects it to be upon loading.
      *
-     * Later, it will be copied to the higher vector table location 0xFFFF0000.
-     * As such, it must be kept position-independent.
+     * DEPRECATED:
+     * ~~ Later, it will be copied to the higher vector table location 0xFFFF0000.
+     * As such, it must be kept position-independent. ~~
+     * The first stage and second stage boot now have independent vector tables.
      */
     .boot_itbl : {
         boot_itbl_beg = . ;
         *( .boot_itbl )
-        biit_itbl_end = . ;
-    } >atboot AT>binary
-
-    .kernel_itbl : {
-        kernel_itbl_beg = . ;
-        *( .kernel_itbl )
-        kernel_itbl_end = . ;
+        boot_itbl_end = . ;
     } >atboot AT>binary
 
     /**
@@ -87,6 +82,15 @@ SECTIONS {
      * The beginning of the primary kernel code.
      */
     .main.beg kernel_main_off (NOLOAD) : {} >higher
+
+    /**
+     * The kernel interrupt table
+     */
+    .kernel_itbl : {
+        kernel_itbl_beg = . ;
+        *( .kernel_itbl )
+        kernel_itbl_end = . ;
+    } >higher AT>binary
 
     /**
      * Set the corrext .text sections
