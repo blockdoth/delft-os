@@ -15,12 +15,13 @@
  * @return a string of spaces
  */
 static string_t indent(const uint8_t level) {
-    static const char *indent_str = "  ";
-    static constexpr size_t indent_str_len = 2;
     static char buffer[32];
     size_t i = 0;
     for (size_t j = 0; j < level; j++) {
+        // ReSharper disable once CppVariableCanBeMadeConstexpr
+        const size_t indent_str_len = 2;
         for (size_t k = 0; k < indent_str_len; k++) {
+            const char *indent_str = "  ";
             buffer[i++] = indent_str[k];
         }
     }
