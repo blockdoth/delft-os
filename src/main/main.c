@@ -1,12 +1,13 @@
+#include "hardware/uart.h"
+#include "hardware/timer.h"
+#include "hardware/interrupt.h"
+#include "stdlib/format.h"
+#include "mailbox.h"
+#include "page.h"
 #include "devicetree.h"
 #include "exception.h"
 #include "linker.h"
-#include "mailbox.h"
 #include "physical_allocator.h"
-#include "hardware/interrupt.h"
-#include "hardware/timer.h"
-#include "hardware/uart.h"
-#include "stdlib/format.h"
 
 /**
  * \brief kernel entry point (after boot)
@@ -40,7 +41,7 @@ void kmain(void *dtb) {
     // TODO: Define this value (the address of the first unused byte of memory) elsewhere.
     init_pa(0x80108000, mem_info.size);
 
-    init_vector_table();
+    init_kern_vector_table();
 
     enable_interrupts();
 
