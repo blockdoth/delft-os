@@ -9,15 +9,7 @@
 #ifndef LINKER_H
 #define LINKER_H
 
-#include "page.h"
-#include "stdlib/types.h"
-
-/**
- * The kernel's first-level page table, to the bootloader.
- */
-static inline l1_entry_t *kernel_boot_ospt0(void) {
-    return (l1_entry_t *) 0x00104000;
-}
+#include "page_types.h"
 
 /**
  * The kernel's first-level page table, to the primary kernel.
@@ -27,12 +19,22 @@ static inline l1_entry_t *kernel_main_ospt0(void) {
 }
 
 /**
- * The beginning of the interrupt vector table.
+ * The beginning of the first stage / lower half interrupt vector table.
+ */
+extern uint32_t boot_itbl_beg[];
+
+/**
+ * The end of the first stage / lower half interrupt vector table.
+ */
+extern uint32_t boot_itbl_end[];
+
+/**
+ * The beginning of the second stage / upper half interrupt vector table.
  */
 extern uint32_t kernel_itbl_beg[];
 
 /**
- * The end of the interrupt vector table.
+ * The end of the second stage / upper half interrupt vector table.
  */
 extern uint32_t kernel_itbl_end[];
 

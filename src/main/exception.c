@@ -3,15 +3,39 @@
 #include "stdlib/format.h"
 #include "hardware/mmio.h"
 #include "page.h"
-#include "linker.h"
+#include "../linker.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 
-void init_vector_table(void) {
+[[gnu::used, gnu::naked]]
+[[gnu::section(".kernel_itbl")]]
+void kernel_vector_table(void) {
+    // Reset Exception
+    asm("b handle_reset");
+    // Undefined Instruction Exception
+    asm("ldr pc, =handle_undef_instruction");
+    // Software Interrupt Exception
+    asm("ldr pc, =handle_software_interrupt");
+    // External/Internal Prefetch Abort
+    asm("ldr pc, =handle_prefetch_abort");
+    // External/Internal Data Abort
+    asm("ldr pc, =handle_page_fault");
+    // No exception
+    asm("nop");
+    // Interrupt Request Exception
+    asm("ldr pc, =handle_irq");
+    // Fast Interrupt Request Exception
+    asm("ldr pc, =handle_fiq");
+}
+
+/**
+ * Copy over the kernel table data to the correct location in memory. Probably 0xFFFF00000
+ */
+void init_kern_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
-    // Copy the interrupt vector table to the high position.
-    uint32_t* dst = (uint32_t*)0xFFFF0000;
+// Copy the second stage interrupt vector table to the high position.
+    uint32_t* dst = (uint32_t*)HIGH_VECTOR;
     for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
         *dst++ = *src++;
 

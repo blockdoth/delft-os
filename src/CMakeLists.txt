@@ -15,7 +15,16 @@ set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -flto --ld-path=${CMAKE_LINK
 
 # Add kernel and loader sources
 
-file(GLOB OS_SOURCES CONFIGURE_DEPENDS "*.c" "*.h" "stdlib/*.c" "stdlib/*.h" "hardware/*.c" "hardware/*.h")
+file(GLOB OS_SOURCES CONFIGURE_DEPENDS
+        "*.h"
+        "boot/*.c"
+        "boot*.h"
+        "main/*.c"
+        "main/*.h"
+        "main/stdlib/*.c"
+        "main/stdlib/*.h"
+        "main/hardware/*.c"
+        "main/hardware/*.h")
 
 # Build .elf executable from sources
 

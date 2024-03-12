@@ -3,7 +3,7 @@
 #include "hardware/interrupt.h"
 #include "mailbox.h"
 #include "stdlib/format.h"
-#include "linker.h"
+#include "../linker.h"
 #include "page.h"
 #include "devicetree.h"
 #include "exception.h"
@@ -35,7 +35,7 @@ void kmain(void* dtb) {
     // TODO: Define this value (the address of the first unused byte of memory) elsewhere.
     init_pa(0x80108000, mem_info.size);
 
-    init_vector_table();
+    init_kern_vector_table(); 
 
     enable_interrupts();
 

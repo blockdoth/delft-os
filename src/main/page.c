@@ -1,5 +1,6 @@
 #include "page.h"
-#include "linker.h"
+#include "../linker.h"
+#include "../constants.h"
 #include "hardware/mmio.h"
 #include "stdlib/format.h"
 #include "physical_allocator.h"

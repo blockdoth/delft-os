@@ -1,8 +1,7 @@
-#ifndef PAGE_H
-#define PAGE_H
+#ifndef PAGE_TYPES_H
+#define PAGE_TYPES_H
 
-#include "stdint.h"
-#include "variables.h"
+#include <stdint.h>
 
 /**
  * Use 8KB half-half page table (manual 6.12.1):
@@ -216,9 +215,5 @@ typedef struct {
 typedef struct {
     l2_entry_t entries[L2_TABLE_SIZE];
 } l2_page_table_t;
-
-void invalidate_registers();
-
-void* allocate_l2_table(uint32_t addr, uint32_t access_perm);
 
 #endif
