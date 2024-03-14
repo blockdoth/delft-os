@@ -46,8 +46,13 @@ void kmain(void *dtb) {
 
     enable_interrupts();
 
-    setup_framebuffer();
+    vc_setup_options_t vc_setup_options;
+    vc_setup_options.width = 1920;
+    vc_setup_options.height = 1080;
+    vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
+    vc_setup_options.bit_depth = 32;
 
+    setup_framebuffer(&vc_setup_options);
     draw_string("Hello World!");
 
     println("entering loop");

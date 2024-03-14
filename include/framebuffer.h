@@ -14,17 +14,55 @@
 
 #define MAILBOX_VC_ALLOC_FB 0x00040001
 
+#define MAILBOX_VC_SET_PHYSICAL_DISPLAY 0x00048003
+#define MAILBOX_VC_SET_VIRTUAL_BUFFER 0x00048004
+
+enum pixel_order {
+    PIXEL_ORDER_BGR = 0x0,
+    PIXEL_ORDER_RGB = 0x1
+};
+
+typedef struct vc_setup_options_t {
+    uint32_t height;
+    uint32_t width;
+
+    uint32_t bit_depth;
+    enum pixel_order pixel_order;
+    uint32_t alpha_mode;
+
+    uint32_t overscan; // idk what this is yet
+
+    uint32_t cursor_width;
+    uint32_t cursor_height;
+    uint32_t pointer_to_pixels;
+    uint32_t hotspot_X;
+    uint32_t hotspot_Y;
+
+    uint32_t enable_cursor;
+    uint32_t cursor_x;
+    uint32_t cursor_y;
+    uint32_t cursor_flags;
+} vc_setup_options_t;
+
 typedef struct vc_state_t {
     uint32_t *framebuffer_start;
     uint32_t framebuffer_size;
+
     uint32_t pitch;
     uint32_t height;
     uint32_t width;
+
     uint32_t x_pos;
     uint32_t y_pos;
+
+    uint32_t bit_depth;
+    uint32_t pixel_order;
+    uint32_t alpha_mode;
+
 } vc_state_t;
 
-uint32_t setup_framebuffer();
+uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options);
+
 void draw_pixel(const uint32_t x, const uint32_t y);
 void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
 void draw_string(const char *string);

@@ -46,18 +46,6 @@ uint32_t *get_screen_height_width() {
 }
 
 void init_blank() {
-    // first things first let's allocate a framebuffer
-    volatile uint32_t __attribute__((aligned(16))) request[8] = {
-        8 * 4, 0,
-        MAILBOX_VC_ALLOC_FB, 4, 0, 4096, 0,
-        0
-    };
-
-    uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
-    // [size]0 [code]1 [tag id]2 [size]3 [resp]4 [base]5 [size]6
-    vc_state.framebuffer_start = (uint32_t *) buffer[5];
-    vc_state.framebuffer_size = buffer[6];
-
 
     // the mailbox can handle multiple tags, they are done in theorder of
     // SET and then GET
@@ -77,7 +65,7 @@ void init_blank() {
         0
     };
 
-    buffer = mailbox_property_message(
+    uint32_t *buffer = mailbox_property_message(
         (uint32_t *) &req
     );
 
@@ -97,19 +85,33 @@ void init_blank() {
     println("Pitch: {}", F(vc_state.pitch));
 }
 
-uint32_t setup_framebuffer() {
-    uint32_t *buffer = get_screen_height_width();
-    vc_state.width = buffer[5];
-    vc_state.height = buffer[6];
-    println("Width: {}, Height: {}", F(vc_state.width), F(vc_state.height));
+uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
+    // set physical height and physical width
+    // set virtual height and virtual width <- TODO: figure out what virtual does
+    // set pixel order
+    // set bit depth // all can be done in one command
+    volatile uint32_t __attribute__((aligned(16))) request[] = {
+        11 * 4, 0,
+        MAILBOX_VC_ALLOC_FB, 4, 0, 4096, 0,
+        MAILBOX_VC_SET_PHYSICAL_DISPLAY, 8, 0, vc_setup_options->width, vc_setup_options->height,
+        MAILBOX_VC_SET_VIRTUAL_BUFFER, 8, 0, vc_setup_options->width, vc_setup_options->height,
+        MAILBOX_VC_SET_DEPTH, 4, 0, vc_setup_options->bit_depth,
+        MAILBOX_VC_SET_PIXEL_ORDER, 4, 0, vc_setup_options->pixel_order,
+        0
+    };
+    // TODO: validate request
+
+    uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
+    vc_state.framebuffer_start = (uint32_t *) buffer[5];
+    vc_state.framebuffer_size = buffer[6];
+
 
     // setting up the display:
-    // get height and width, allocate framebuffer (already exists - it seems to be the "missing" 64MB of memory, set depth (4), set pixel order = 1 (ARGB), get pitch, blank screen
     // write "hello world" as test pattern (for now)
     // look afaik, there already is a buffer - I will use that
+    // init_blank();
 
-    init_blank();
-
+    vc_state.pitch = 7680;
     vc_state.x_pos = 0;
     vc_state.y_pos = 0;
 
