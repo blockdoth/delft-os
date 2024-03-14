@@ -7,6 +7,7 @@
 #include "devicetree.h"
 #include "exception.h"
 #include "linker.h"
+#include "framebuffer.h"
 #include "physical_allocator.h"
 
 /**
@@ -44,6 +45,15 @@ void kmain(void *dtb) {
     init_kern_vector_table();
 
     enable_interrupts();
+
+    setup_framebuffer();
+
+
+    for (int x = 0; x < 320; x++) {
+        for (int y = 0; y < 200; y++) {
+            draw_pixel(x, y);
+        }
+    }
 
     println("entering loop");
     while (true) {
