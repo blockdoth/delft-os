@@ -48,12 +48,7 @@ void kmain(void *dtb) {
 
     setup_framebuffer();
 
-
-    for (int x = 0; x < 320; x++) {
-        for (int y = 0; y < 200; y++) {
-            draw_pixel(x, y);
-        }
-    }
+    draw_string("Hello World!");
 
     println("entering loop");
     while (true) {

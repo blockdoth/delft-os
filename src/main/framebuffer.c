@@ -1,5 +1,7 @@
 #include "framebuffer.h"
+#include "glyphs.h"
 #include "mailbox.h"
+#include "stdlib/cstring.h"
 #include "stdlib/format.h"
 
 vc_state_t vc_state;
@@ -7,6 +9,29 @@ vc_state_t vc_state;
 void draw_pixel(const uint32_t x, const uint32_t y) {
     int offs = (y * vc_state.pitch) + (x * 4);
     *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFFFFFF;
+}
+
+void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset) {
+    for (uint32_t x = 0; x < 8; x++) {
+        for (uint32_t y = 0; y < 8; y++) {
+            if ((glyph[y] >> x) % 2 == 1) {
+                draw_pixel(x + x_offset, y + y_offset);
+            }
+        }
+    }
+}
+
+void draw_string(const char *string) {
+    uint32_t len = zt_strnlen(string, 255);
+
+    for (uint32_t i = 0; i < len; i++) {
+        draw_glyph(font[(unsigned char) (string[i])], vc_state.x_pos, vc_state.y_pos);
+        vc_state.x_pos += 8;
+        if (vc_state.x_pos > vc_state.pitch) {
+            vc_state.x_pos = 0;
+            vc_state.y_pos += 8;
+        }
+    }
 }
 
 uint32_t *get_screen_height_width() {
@@ -84,6 +109,9 @@ uint32_t setup_framebuffer() {
     // look afaik, there already is a buffer - I will use that
 
     init_blank();
+
+    vc_state.x_pos = 0;
+    vc_state.y_pos = 0;
 
     return 0;
 }

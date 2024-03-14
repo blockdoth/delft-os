@@ -20,9 +20,13 @@ typedef struct vc_state_t {
     uint32_t pitch;
     uint32_t height;
     uint32_t width;
+    uint32_t x_pos;
+    uint32_t y_pos;
 } vc_state_t;
 
 uint32_t setup_framebuffer();
 void draw_pixel(const uint32_t x, const uint32_t y);
+void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
+void draw_string(const char *string);
 
 #endif
