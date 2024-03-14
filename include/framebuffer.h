@@ -4,6 +4,10 @@
 // #define READ_VC_MEM 0x00010006
 #include <stdint.h>
 
+// These are the tags that can be used to send messages to the mailbox
+// and in this case specifically address the VC and framebuffer
+// https://github.com/raspberrypi/firmware/wiki/Mailbox-property-interface
+// is a very helpful resource
 #define MAILBOX_READ_VC_MEM 0x00010006
 #define MAILBOX_VIRTUAL_BUFFER_H_W 0x00040004
 #define MAILBOX_READ_PHYS_DIMENSION 0x00040003
@@ -13,7 +17,6 @@
 #define MAILBOX_VC_READ_PITCH 0x00040008
 
 #define MAILBOX_VC_ALLOC_FB 0x00040001
-
 #define MAILBOX_VC_SET_PHYSICAL_DISPLAY 0x00048003
 #define MAILBOX_VC_SET_VIRTUAL_BUFFER 0x00048004
 

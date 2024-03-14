@@ -1,13 +1,14 @@
 #include "framebuffer.h"
 #include "glyphs.h"
 #include "mailbox.h"
+#include "physical_allocator.h"
 #include "stdlib/cstring.h"
 #include "stdlib/format.h"
 
 vc_state_t vc_state;
 
 void draw_pixel(const uint32_t x, const uint32_t y) {
-    int offs = (y * vc_state.pitch) + (x * 4);
+    int offs = (y * vc_state.pitch) + (x * (vc_state.bit_depth / 8));
     *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFFFFFF;
 }
 
@@ -91,19 +92,50 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     // set pixel order
     // set bit depth // all can be done in one command
     volatile uint32_t __attribute__((aligned(16))) request[] = {
-        11 * 4, 0,
-        MAILBOX_VC_ALLOC_FB, 4, 0, 4096, 0,
+        26 * 4, 0,
         MAILBOX_VC_SET_PHYSICAL_DISPLAY, 8, 0, vc_setup_options->width, vc_setup_options->height,
         MAILBOX_VC_SET_VIRTUAL_BUFFER, 8, 0, vc_setup_options->width, vc_setup_options->height,
         MAILBOX_VC_SET_DEPTH, 4, 0, vc_setup_options->bit_depth,
         MAILBOX_VC_SET_PIXEL_ORDER, 4, 0, vc_setup_options->pixel_order,
+        MAILBOX_VC_ALLOC_FB, 4, 0, PAGE_SIZE, 0, // 4 bytes of padding required -> returned data needs space
+        // here the frame buffer must be allocated afterwards, as the operations applied would change
+        // the size of the frame buffer, though if they are too large for the frame buffer
+        // they will simply be ignored
         0
     };
     // TODO: validate request
-
     uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
-    vc_state.framebuffer_start = (uint32_t *) buffer[5];
-    vc_state.framebuffer_size = buffer[6];
+
+    if (buffer[1] == MAILBOX_RESPONSE_ERR || buffer[1] != MAILBOX_FULL_FLAG) {
+        println("Error when message passing to the videocore. Framebuffer not setup.");
+        return 0;
+    } else {
+        println("Success in setting up the framebuffer.");
+    }
+
+    uint32_t bit_depth_response = buffer[15];
+    if (bit_depth_response != vc_setup_options->bit_depth) {
+        println("Failed to set correct bit depth on display.");
+    }
+
+    vc_state.framebuffer_start = (uint32_t *) buffer[23];
+    vc_state.framebuffer_size = buffer[24];
+    println("start: {} size: {}", F((uint32_t) vc_state.framebuffer_start), F(vc_state.framebuffer_size));
+
+    buffer = get_screen_height_width();
+    println("Width: {}, Height: {}", F(buffer[5]), F(buffer[6]));
+
+    // now to get the pitch to correctly print characters
+    volatile uint32_t __attribute__((aligned(16))) pitch_req[] = {
+        7 * 4, 0,
+        MAILBOX_VC_READ_PITCH, 0, 0, 0,
+        0
+    };
+    buffer = mailbox_property_message((uint32_t *) pitch_req);
+    vc_state.pitch = buffer[5];
+
+    vc_state.bit_depth = vc_setup_options->bit_depth;
+    // NOTE: this should be confirmed by getting the value, instead of just copying
 
 
     // setting up the display:
@@ -111,9 +143,9 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     // look afaik, there already is a buffer - I will use that
     // init_blank();
 
-    vc_state.pitch = 7680;
     vc_state.x_pos = 0;
     vc_state.y_pos = 0;
+    // NOTE: we probably shouldn't do it like this, there is a cursor, but i am not sure how to use it yet
 
     return 0;
 }
