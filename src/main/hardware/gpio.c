@@ -1,5 +1,5 @@
-#include "gpio.h"
-#include "mmio.h"
+#include "hardware/gpio.h"
+#include "hardware/mmio.h"
 
 void sleep_cycles(uint32_t cycle_count) {
     while (cycle_count--) {
@@ -12,7 +12,7 @@ void gpio_set_function(uint8_t gpio_id, gpio_function_t gpio_function) {
     if (gpio_id > GPIO_PIN_COUNT) return;
     uint8_t base_reg = gpio_id / 10;
     uint8_t field_off = gpio_id % 10;
-    mmio_write(GPIO_START_OFFSET + base_reg * 4, gpio_function << (3 * field_off));
+    mmio_write(GPIO_START_OFFSET + base_reg * 4, gpio_function << 3 * field_off);
 }
 
 void gpio_set_pupd_single(uint8_t gpio_id, gpio_pupd_mode_t pupd_mode) {

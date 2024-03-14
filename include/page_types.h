@@ -12,8 +12,8 @@
 #define L1_TABLE_SIZE 0x800
 
 /**
- * A second-level page table has 256 entries, 
- * corresponding to 1MiB memory with 4KiB entires  
+ * A second-level page table has 256 entries,
+ * corresponding to 1MiB memory with 4KiB entires
  */
 #define L2_TABLE_SIZE 0x100
 
@@ -33,7 +33,7 @@ typedef union {
 
     // Entry representation in memory
     uint32_t entry;
-    
+
     /**
      * Entry type
      *
@@ -123,7 +123,7 @@ typedef union {
  * outlined bit structure where the two LSBs indicate their type
  */
 typedef union {
-    
+
     // Entry as stored in memory
     uint32_t entry;
 
@@ -157,7 +157,7 @@ typedef union {
 
         // Shared between processes
         uint32_t shared : 1;
-        
+
         // Not process-specific
         uint32_t not_global : 1;
 
@@ -217,3 +217,4 @@ typedef struct {
 } l2_page_table_t;
 
 #endif
+

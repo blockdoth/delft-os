@@ -84,3 +84,4 @@ void init_kern_vector_table(void);
 #define HIGH_VECTOR 0xFFFF0000
 
 #endif
+

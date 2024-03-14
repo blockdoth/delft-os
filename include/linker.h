@@ -6,6 +6,7 @@
  * (and vice versa).
  */
 
+// ReSharper disable CppRedundantInlineSpecifier
 #ifndef LINKER_H
 #define LINKER_H
 

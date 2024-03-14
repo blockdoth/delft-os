@@ -1,20 +1,20 @@
-#include "page.h"
-#include "../linker.h"
-#include "../constants.h"
 #include "hardware/mmio.h"
 #include "stdlib/format.h"
+#include "page.h"
+#include "linker.h"
+#include "mailbox.h"
+#include "constants.h"
 #include "physical_allocator.h"
 
 /**
  * Finds the pointer to l2 page table given a l1 coarse entry
  */
-static inline l2_page_table_t* find_l2_table(l1_entry_t * l1_entry) {
+static inline l2_page_table_t *find_l2_table(l1_entry_t *l1_entry) {
     if (l1_entry->type == 1) {
-        return (l2_page_table_t*) ((l1_entry->coarse_entry.base_addr << 10) + VIRTUAL_OFFSET);
-    } else {
-        // TODO: throw error
-        return 0;
+        return (l2_page_table_t *) ((l1_entry->coarse_entry.base_addr << 10) + VIRTUAL_OFFSET);
     }
+    // TODO: throw error
+    return nullptr;
 }
 
 /**
@@ -33,27 +33,27 @@ static inline uint32_t get_l2_index(uint32_t addr) {
     return (addr & 0x000FF000) >> 12;
 }
 
-void* allocate_l2_table(uint32_t addr, uint32_t access_perm) {
-    l1_entry_t* entry = &kernel_main_ospt0()[get_l1_index(addr)];
+void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
+    l1_entry_t *entry = &kernel_main_ospt0()[get_l1_index(addr)];
 
     // create l1 entry if missing
     if (entry->type != 1) {
-        l2_page_table_t* l2_page_table = (l2_page_table_t*) allocate_page();
-        *entry = (l1_entry_t) {
+        l2_page_table_t *l2_page_table = allocate_page();
+        *entry = (l1_entry_t){
             .coarse_entry = {
                 .type = 1,
-                .base_addr = (((uint32_t)l2_page_table) - VIRTUAL_OFFSET) >> 10,
+                .base_addr = ((uint32_t) l2_page_table - VIRTUAL_OFFSET) >> 10,
             }
         };
     }
 
-    l2_page_table_t* l2_page_table = find_l2_table(entry);
-    l2_entry_t* l2entry = &l2_page_table->entries[get_l2_index(addr)];
+    l2_page_table_t *l2_page_table = find_l2_table(entry);
+    l2_entry_t *l2entry = &l2_page_table->entries[get_l2_index(addr)];
 
-    if (l2entry->entry != 0) return 0;
+    if (l2entry->entry != 0) return nullptr;
 
-    page_t* page = (page_t *) allocate_page();
-    *l2entry = (l2_entry_t) {
+    page_t *page = allocate_page();
+    *l2entry = (l2_entry_t){
         .small_entry = {
             .execute_never = 0,
             .type = 1,
@@ -62,7 +62,7 @@ void* allocate_l2_table(uint32_t addr, uint32_t access_perm) {
             .bufferable = 0,
             .cacheable = 0,
             .access_perm = access_perm,
-            .base_addr = ((uint32_t)page - VIRTUAL_OFFSET) >> 12
+            .base_addr = ((uint32_t) page - VIRTUAL_OFFSET) >> 12
         }
     };
 

@@ -1,4 +1,4 @@
-#include "../page_types.h"
+#include "page_types.h"
 
 /**
  * The kernel's first-level page table, to the bootloader.

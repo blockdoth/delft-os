@@ -17,11 +17,8 @@
 
 *.ccls
 *.DS_Store
-<<<<<<< HEAD
+cmake-*/
 
 # core dump files
 Core
 core
-=======
-/cmake-build-debug
->>>>>>> main

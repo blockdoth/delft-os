@@ -9,7 +9,6 @@ set(CMAKE_SHELL "/bin/bash")
 # Project config
 
 project(dos C ASM)
-set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
@@ -25,9 +24,9 @@ set(DTB_ADDR 0x10000)
 # Tools
 
 set(QEMU qemu-system-arm)
-if(NOT DEFINED GDB)
+if (NOT DEFINED GDB)
     set(GDB gdb) # or arm-none-eabi-gdb
-endif()
+endif ()
 
 # QEMU config
 
@@ -47,6 +46,31 @@ list(APPEND QEMU_COMMAND -device loader,file=${DTB_FILE},addr=${DTB_ADDR})
 # list(APPEND QEMU_COMMAND -d trace:bcm2835_systmr*)
 
 # Compiler
+if (NOT DEFINED ENV{CMAKE_BUILD_TYPE})
+    set(CMAKE_BUILD_TYPE Debug)
+else ()
+    set(CMAKE_BUILD_TYPE $ENV{CMAKE_BUILD_TYPE})
+endif ()
+if (NOT DEFINED ENV{CMAKE_C_COMPILER})
+    set(CMAKE_C_COMPILER clang)
+else ()
+    set(CMAKE_C_COMPILER $ENV{CMAKE_C_COMPILER})
+endif ()
+if (NOT DEFINED ENV{CMAKE_OBJCOPY})
+    set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
+else ()
+    set(CMAKE_OBJCOPY $ENV{CMAKE_OBJCOPY})
+endif ()
+if (NOT DEFINED ENV{CMAKE_ASM_COMPILER})
+    set(CMAKE_ASM_COMPILER clang)
+else ()
+    set(CMAKE_ASM_COMPILER $ENV{CMAKE_ASM_COMPILER})
+endif ()
+if (NOT DEFINED ENV{CMAKE_LINKER})
+    set(CMAKE_LINKER ld.lld)
+else ()
+    set(CMAKE_LINKER $ENV{CMAKE_LINKER})
+endif ()
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu2x -Wall -Wextra -Werror --target=${TARGET_ARCH} -mcpu=${CPU} -mfloat-abi=soft -fno-stack-protector -flto -O3 -ggdb")
 
@@ -59,19 +83,19 @@ add_subdirectory(src)
 # Run binary inside QEMU
 
 add_custom_target(qemu
-    COMMAND ${QEMU_COMMAND}
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    DEPENDS ${TARGET_EXEC}.bin
+        COMMAND ${QEMU_COMMAND}
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        DEPENDS ${TARGET_EXEC}.bin
 )
 
 # Run ELF wth gdb
 
 add_custom_target(debug
-    COMMAND ${QEMU_COMMAND}
+        COMMAND ${QEMU_COMMAND}
         & QEMU_PID=$$!
         && ${GDB} -q ${TARGET_EXEC}.elf -ex "target remote :${PORT}"
         && kill -9 $$QEMU_PID
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    DEPENDS ${TARGET_EXEC}.bin
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        DEPENDS ${TARGET_EXEC}.bin
 )
 

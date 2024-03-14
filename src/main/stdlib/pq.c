@@ -1,5 +1,5 @@
-#include "pq.h"
-#include "format.h"
+#include "stdlib/pq.h"
+#include "stdlib/format.h"
 
 static inline size_t left_child(size_t index) {
     return 2 * index + 1;

@@ -1,7 +1,7 @@
 #ifndef UART_H
 #define UART_H
 
-#include <stdint.h>
+#include "stdlib/types.h"
 
 #define UART_DR 0x201000
 #define UART_FR 0x201018
@@ -16,7 +16,9 @@
 #define UART_MIB 0x10
 
 void uart_init();
+
 uint8_t uart_recv();
+
 void uart_send(uint8_t value);
 
 #endif

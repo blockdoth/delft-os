@@ -3,7 +3,7 @@
 #include "stdlib/format.h"
 #include "hardware/mmio.h"
 #include "page.h"
-#include "../linker.h"
+#include "linker.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 
@@ -35,8 +35,8 @@ void init_kern_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
 // Copy the second stage interrupt vector table to the high position.
-    uint32_t* dst = (uint32_t*)HIGH_VECTOR;
-    for (uint32_t const* src = kernel_itbl_beg; src < kernel_itbl_end;)
+    uint32_t *dst = (uint32_t*) HIGH_VECTOR;
+    for (uint32_t const *src = kernel_itbl_beg; src < kernel_itbl_end;)
         *dst++ = *src++;
 
     // Enable high exception vectors, in 3.2.7 c1, Control Register
@@ -126,7 +126,6 @@ void handle_irq(void) {
             // TODO handle other interrupts
             println("TODO");
         }
-
     } else if (basic_pending & (1 << 9)) {
         uint32_t pending_2 = interrupt_registers->irq_pending_2;
         debug(pending_2, .base = 2);

@@ -7,12 +7,11 @@
  * kernel code is relocated to the higher 2 GiB of virtual memory (see 'mmu.h').
  */
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
 #include "boot.h"
-#include "../page_types.h"
+#include "page_types.h"
 
 
 /**
@@ -96,7 +95,8 @@ void handle_reset(void) {
     asm("ldr sp, =0x80100000");
     asm("mov fp, sp");
 
-    // Jump to the primary kernel code.
+    // Jump to the primary kernel code. A pointer to the device tree is passed in
+    // the first argument register.
     //
     // Because the kernel's main address is such a large value, and is so far
     // away from the current position, the assembler stores the address in a
@@ -104,7 +104,7 @@ void handle_reset(void) {
     // this assembly were written as a branch instruction, the assembler would
     // branch to a thunk function which would perform the load instead.  Writing
     // the load out explicitly eliminates the thunk.
-    asm("mov r0, r7"); // TODO figure out what happens with the device tree in kmain
+    asm("mov r0, r7");
     asm("ldr pc, =kmain");
 }
 
