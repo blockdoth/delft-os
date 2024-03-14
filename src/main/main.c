@@ -53,7 +53,13 @@ void kmain(void *dtb) {
     vc_setup_options.bit_depth = 32;
 
     setup_framebuffer(&vc_setup_options);
-    draw_string("Hello World!");
+    draw_string("Entering loop...");
+
+    for (uint32_t x = 0; x < 1920; x++)
+        draw_pixel(x, 540);
+
+    for (uint32_t y = 0; y < 1080; y++)
+        draw_pixel(960, y);
 
     println("entering loop");
     while (true) {

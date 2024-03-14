@@ -20,6 +20,11 @@
 #define MAILBOX_VC_SET_PHYSICAL_DISPLAY 0x00048003
 #define MAILBOX_VC_SET_VIRTUAL_BUFFER 0x00048004
 
+#define MAILBOX_VC_GET_VIRTUALOFFSET 0x00040009
+
+#define MAILBOX_VC_TEST_PHYSICAL_DISPLAY 0x00044003
+#define MAILBOX_VC_BLANK_SCREEN 0x00040002
+
 enum pixel_order {
     PIXEL_ORDER_BGR = 0x0,
     PIXEL_ORDER_RGB = 0x1
@@ -69,5 +74,6 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options);
 void draw_pixel(const uint32_t x, const uint32_t y);
 void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
 void draw_string(const char *string);
+void blank_screen();
 
 #endif
