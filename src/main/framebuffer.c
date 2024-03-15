@@ -7,9 +7,24 @@
 
 vc_state_t vc_state;
 
+void temp_newline() {
+    vc_state.x_pos = 0;
+    vc_state.y_pos += GLYPH_HEIGHT;
+}
+
+void draw_logo() {
+    temp_newline();
+    draw_string("Delft OS");
+    temp_newline();
+    for (uint32_t l = 0; l < 60; l++) {
+        draw_string((char *)logo[l]);
+        temp_newline();
+    }
+}
+
 void draw_pixel(const uint32_t x, const uint32_t y) {
-    uint32_t offs = (y * vc_state.pitch) + (x * (vc_state.bit_depth / 8));
-    *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFF00FF;
+    uint32_t offs = (y * vc_state.pitch / 4) + (x * (vc_state.bit_depth / 8 / 4));
+    *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFFFFFF;
 }
 
 void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset) {
@@ -27,7 +42,8 @@ void draw_string(const char *string) {
     for (uint32_t i = 0; i < len; i++) {
         draw_glyph(font[(unsigned char) (string[i])], vc_state.x_pos, vc_state.y_pos);
         vc_state.x_pos += GLYPH_WIDTH;
-        if (vc_state.x_pos >= (vc_state.width / 32)) {
+        // println("x_pos: {}", F(vc_state.x_pos));
+        if (vc_state.x_pos >= (vc_state.width)) {
             vc_state.x_pos = 0;
             vc_state.y_pos += GLYPH_HEIGHT;
         }
@@ -43,46 +59,6 @@ uint32_t *get_screen_height_width() {
     uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
 
     return buffer;
-}
-
-void init_blank() {
-
-    // the mailbox can handle multiple tags, they are done in theorder of
-    // SET and then GET
-    // in our case we send the following tags as such:
-    // SET_DEPTH, SET_PIXEL_ORDER, GET_PITCH
-    // so the format is as follows:
-    // [size] [code (0)]
-    // tag1: [SET_DEPTH tag id] [val size (4)] [request code (0)] [bits_per_pixel (32)] [padding none]
-    // tag2: [SET_PIXEL_ORDER id] [val size (4)] [request code 0] [pixel order (u32) = 1] [padding none]
-    // tag3: [read ptich id] [val size 0] [request code 0] [padding (1 u32)]
-    // end tag: 0x0
-    volatile uint32_t __attribute__((aligned(16))) req[] = {
-        15 * 4, 0,
-        MAILBOX_VC_SET_DEPTH, 4, 0, 32,
-        MAILBOX_VC_SET_PIXEL_ORDER, 4, 0, 1,
-        MAILBOX_VC_READ_PITCH, 0, 0, 0,
-        0
-    };
-
-    uint32_t *buffer = mailbox_property_message(
-        (uint32_t *) &req
-    );
-
-    if (buffer[1] == MAILBOX_RESPONSE_ERR || buffer[1] != MAILBOX_FULL_FLAG) {
-        println("Error when intialising VC");
-        return;
-    }
-
-    // where in the buffer will the pitch be? Let's work it out
-    // [buffer size] [response code] // 2
-    // [set depth id] [size] [resp code] [val buff] // 4
-    // [set pixel order id] [size] [resp] [val buff] // 4
-    // [get ptich id] [size] [resp] [val buff][13]
-    // [end]
-
-    vc_state.pitch = buffer[13];
-    println("Pitch: {}", F(vc_state.pitch));
 }
 
 void blank_screen() {
@@ -126,7 +102,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     volatile uint32_t __attribute__((aligned(16))) request[] = {
         26 * 4, 0,
         MAILBOX_VC_SET_PHYSICAL_DISPLAY, 8, 0, vc_setup_options->width, vc_setup_options->height,
-        MAILBOX_VC_SET_VIRTUAL_BUFFER, 8, 0, vc_setup_options->width, vc_setup_options->height,
+        // MAILBOX_VC_SET_VIRTUAL_BUFFER, 8, 0, vc_setup_options->width, vc_setup_options->height,
         MAILBOX_VC_SET_DEPTH, 4, 0, vc_setup_options->bit_depth,
         MAILBOX_VC_SET_PIXEL_ORDER, 4, 0, vc_setup_options->pixel_order,
         MAILBOX_VC_ALLOC_FB, 4, 0, PAGE_SIZE, 0, // 4 bytes of padding required -> returned data needs space
@@ -144,12 +120,12 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     } else
         println("Success in setting up the framebuffer.");
 
-    uint32_t bit_depth_response = buffer[15];
+    uint32_t bit_depth_response = buffer[10];
     if (bit_depth_response != vc_setup_options->bit_depth)
         println("Failed to set correct bit depth on display.");
 
-    vc_state.framebuffer_start = (uint32_t *) buffer[23];
-    vc_state.framebuffer_size = buffer[24];
+    vc_state.framebuffer_start = (uint32_t *) buffer[18];
+    vc_state.framebuffer_size = buffer[19];
     println("start: {} size: {}", F((uint32_t) vc_state.framebuffer_start), F(vc_state.framebuffer_size));
 
     buffer = get_screen_height_width();
@@ -173,14 +149,10 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     // setting up the display:
     // write "hello world" as test pattern (for now)
     // look afaik, there already is a buffer - I will use that
-    // init_blank();
 
     vc_state.x_pos = 0;
     vc_state.y_pos = 0;
     // NOTE: we probably shouldn't do it like this, there is a cursor, but i am not sure how to use it yet
-
-
-
 
     return 0;
 }

@@ -55,11 +55,7 @@ void kmain(void *dtb) {
     setup_framebuffer(&vc_setup_options);
     draw_string("Entering loop...");
 
-    for (uint32_t x = 0; x < 1920; x++)
-        draw_pixel(x, 540);
-
-    for (uint32_t y = 0; y < 1080; y++)
-        draw_pixel(960, y);
+    draw_logo();
 
     println("entering loop");
     while (true) {

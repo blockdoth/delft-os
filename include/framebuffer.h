@@ -75,5 +75,7 @@ void draw_pixel(const uint32_t x, const uint32_t y);
 void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
 void draw_string(const char *string);
 void blank_screen();
+void temp_newline();
+void draw_logo();
 
 #endif
