@@ -3,10 +3,8 @@
 #include "hardware/interrupt.h"
 #include "stdlib/format.h"
 #include "mailbox.h"
-#include "page.h"
 #include "devicetree.h"
 #include "exception.h"
-#include "linker.h"
 #include "framebuffer.h"
 #include "physical_allocator.h"
 
@@ -52,10 +50,12 @@ void kmain(void *dtb) {
     vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
     vc_setup_options.bit_depth = 32;
 
-    setup_framebuffer(&vc_setup_options);
-    draw_string("Entering loop...");
+    vc_state_t vc_state;
 
-    draw_logo();
+    setup_framebuffer(&vc_setup_options, &vc_state);
+    draw_string(&vc_state, "Entering loop...");
+
+    draw_logo(&vc_state);
 
     println("entering loop");
     while (true) {

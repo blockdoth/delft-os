@@ -5,47 +5,45 @@
 #include "stdlib/cstring.h"
 #include "stdlib/format.h"
 
-vc_state_t vc_state;
-
-void temp_newline() {
-    vc_state.x_pos = 0;
-    vc_state.y_pos += GLYPH_HEIGHT;
+void temp_newline(vc_state_t *vc_state) {
+    vc_state->x_pos = 0;
+    vc_state->y_pos += GLYPH_HEIGHT;
 }
 
-void draw_logo() {
-    temp_newline();
-    draw_string("Delft OS");
-    temp_newline();
+void draw_logo(vc_state_t *vc_state) {
+    temp_newline(vc_state);
+    draw_string(vc_state, "Delft OS");
+    temp_newline(vc_state);
     for (uint32_t l = 0; l < 60; l++) {
-        draw_string((char *)logo[l]);
-        temp_newline();
+        draw_string(vc_state, (char *)logo[l]);
+        temp_newline(vc_state);
     }
 }
 
-void draw_pixel(const uint32_t x, const uint32_t y) {
-    uint32_t offs = (y * vc_state.pitch / 4) + (x * (vc_state.bit_depth / 8 / 4));
-    *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFFFFFF;
+void draw_pixel(const uint32_t x, const uint32_t y, vc_state_t *vc_state) {
+    uint32_t offs = (y * vc_state->pitch / 4) + (x * (vc_state->bit_depth / 8 / 4));
+    *((unsigned int*)(vc_state->framebuffer_start + offs)) = 0xFFFFFFFF;
 }
 
-void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset) {
+void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset, vc_state_t *vc_state) {
     for (uint32_t x = 0; x < 8; x++) {
         for (uint32_t y = 0; y < 8; y++) {
             if ((glyph[y] >> x) % 2 == 1)
-                draw_pixel(x + x_offset, y + y_offset);
+                draw_pixel(x + x_offset, y + y_offset, vc_state);
         }
     }
 }
 
-void draw_string(const char *string) {
+void draw_string(vc_state_t *vc_state, const char *string) {
     uint32_t len = zt_strnlen(string, 255);
 
     for (uint32_t i = 0; i < len; i++) {
-        draw_glyph(font[(unsigned char) (string[i])], vc_state.x_pos, vc_state.y_pos);
-        vc_state.x_pos += GLYPH_WIDTH;
+        draw_glyph(font[(unsigned char) (string[i])], vc_state->x_pos, vc_state->y_pos);
+        vc_state->x_pos += GLYPH_WIDTH;
         // println("x_pos: {}", F(vc_state.x_pos));
-        if (vc_state.x_pos >= (vc_state.width)) {
-            vc_state.x_pos = 0;
-            vc_state.y_pos += GLYPH_HEIGHT;
+        if (vc_state->x_pos >= (vc_state->width)) {
+            vc_state->x_pos = 0;
+            vc_state->y_pos += GLYPH_HEIGHT;
         }
     }
 }
@@ -76,7 +74,7 @@ void blank_screen() {
     mailbox_property_message(blank_screen_off);
 }
 
-uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
+uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options, vc_state_t *vc_state) {
     // running some tests, basically just for my own sake
     volatile uint32_t __attribute__((aligned(16))) test_physical_display[] = {
         7 * 4, 0,
@@ -124,14 +122,14 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     if (bit_depth_response != vc_setup_options->bit_depth)
         println("Failed to set correct bit depth on display.");
 
-    vc_state.framebuffer_start = (uint32_t *) buffer[18];
-    vc_state.framebuffer_size = buffer[19];
-    println("start: {} size: {}", F((uint32_t) vc_state.framebuffer_start), F(vc_state.framebuffer_size));
+    vc_state->framebuffer_start = (uint32_t *) buffer[18];
+    vc_state->framebuffer_size = buffer[19];
+    println("start: {} size: {}", F((uint32_t) vc_state->framebuffer_start), F(vc_state->framebuffer_size));
 
     buffer = get_screen_height_width();
     println("Width: {}, Height: {}", F(buffer[5]), F(buffer[6]));
-    vc_state.width = buffer[5];
-    vc_state.height = buffer[6];
+    vc_state->width = buffer[5];
+    vc_state->height = buffer[6];
 
     // now to get the pitch to correctly print characters
     volatile uint32_t __attribute__((aligned(16))) pitch_req[] = {
@@ -140,9 +138,9 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
         0
     };
     buffer = mailbox_property_message((uint32_t *) pitch_req);
-    vc_state.pitch = buffer[5];
+    vc_state->pitch = buffer[5];
 
-    vc_state.bit_depth = vc_setup_options->bit_depth;
+    vc_state->bit_depth = vc_setup_options->bit_depth;
     // NOTE: this should be confirmed by getting the value, instead of just copying
 
 
@@ -150,8 +148,8 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     // write "hello world" as test pattern (for now)
     // look afaik, there already is a buffer - I will use that
 
-    vc_state.x_pos = 0;
-    vc_state.y_pos = 0;
+    vc_state->x_pos = 0;
+    vc_state->y_pos = 0;
     // NOTE: we probably shouldn't do it like this, there is a cursor, but i am not sure how to use it yet
 
     return 0;
