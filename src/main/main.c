@@ -50,12 +50,9 @@ void kmain(void *dtb) {
     vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
     vc_setup_options.bit_depth = 32;
 
-    vc_state_t vc_state;
-
-    setup_framebuffer(&vc_setup_options, &vc_state);
-    draw_string(&vc_state, "Entering loop...");
-
-    draw_logo(&vc_state);
+    setup_framebuffer(&vc_setup_options);
+    draw_string("Entering loop...");
+    draw_logo();
 
     println("entering loop");
     while (true) {

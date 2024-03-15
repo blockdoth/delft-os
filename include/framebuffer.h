@@ -70,13 +70,15 @@ typedef struct vc_state_t {
 
 } vc_state_t;
 
-uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options, vc_state_t *vc_state);
+extern vc_state_t vc_state;
 
-void draw_pixel(const uint32_t x, const uint32_t y, vc_state_t *vc_state);
+uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options);
+
+void draw_pixel(const uint32_t x, const uint32_t y);
 void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
-void draw_string(vc_state_t *vc_state, const char *string);
+void draw_string(const char *string);
 void blank_screen();
-void temp_newline(vc_state_t *vc_state);
-void draw_logo(vc_state_t *vc_state);
+void temp_newline();
+void draw_logo();
 
 #endif
