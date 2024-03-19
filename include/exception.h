@@ -73,7 +73,7 @@ void handle_fiq(void);
  * The high vector address range is near the top of the address space, rather than at the bottom.
  * Exists in both secure and non-secure world without base offset.
  */
-void init_vector_table(void);
+void init_kern_vector_table(void);
 
 /**
  * High vector table address
@@ -84,3 +84,4 @@ void init_vector_table(void);
 #define HIGH_VECTOR 0xFFFF0000
 
 #endif
+

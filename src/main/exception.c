@@ -7,11 +7,35 @@
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 
-void init_vector_table(void) {
+[[gnu::used, gnu::naked]]
+[[gnu::section(".kernel_itbl")]]
+void kernel_vector_table(void) {
+    // Reset Exception
+    asm("b handle_reset");
+    // Undefined Instruction Exception
+    asm("ldr pc, =handle_undef_instruction");
+    // Software Interrupt Exception
+    asm("ldr pc, =handle_software_interrupt");
+    // External/Internal Prefetch Abort
+    asm("ldr pc, =handle_prefetch_abort");
+    // External/Internal Data Abort
+    asm("ldr pc, =handle_page_fault");
+    // No exception
+    asm("nop");
+    // Interrupt Request Exception
+    asm("ldr pc, =handle_irq");
+    // Fast Interrupt Request Exception
+    asm("ldr pc, =handle_fiq");
+}
+
+/**
+ * Copy over the kernel table data to the correct location in memory. Probably 0xFFFF00000
+ */
+void init_kern_vector_table(void) {
     allocate_l2_table(HIGH_VECTOR, 0b01);
 
-    // Copy the interrupt vector table to the high position.
-    uint32_t *dst = (uint32_t *) HIGH_VECTOR;
+    // Copy the second stage interrupt vector table to the high position.
+    uint32_t *dst = (uint32_t*) HIGH_VECTOR;
     for (uint32_t const *src = kernel_itbl_beg; src < kernel_itbl_end;)
         *dst++ = *src++;
 
@@ -90,19 +114,19 @@ void handle_irq(void) {
         debug(pending_1, .base = 2);
 
         // TODO call timer handler (it should clear the correct match and do other things)
-        if (pending_1 & 1 << 0) {
+        if (pending_1 & (1 << 0)) {
             clear_match_0();
-        } else if (pending_1 & 1 << 1) {
+        } else if (pending_1 & (1 << 1)) {
             clear_match_1();
-        } else if (pending_1 & 1 << 2) {
+        } else if (pending_1 & (1 << 2)) {
             clear_match_2();
-        } else if (pending_1 & 1 << 3) {
+        } else if (pending_1 & (1 << 3)) {
             clear_match_3();
         } else {
             // TODO handle other interrupts
             println("TODO");
         }
-    } else if (basic_pending & 1 << 9) {
+    } else if (basic_pending & (1 << 9)) {
         uint32_t pending_2 = interrupt_registers->irq_pending_2;
         debug(pending_2, .base = 2);
 

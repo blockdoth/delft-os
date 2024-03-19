@@ -41,26 +41,35 @@ MEMORY {
     higher : o = 0x80000000, l = 0x80000000
 }
 
+OUTPUT_ARCH(scriptfile)
+
 SECTIONS {
     /**
      * The interrupt vector table is placed at the beginning of the binary, as
      * that is where the firmware expects it to be upon loading.
      *
-     * Later, it will be copied to the higher vector table location 0xFFFF0000.
-     * As such, it must be kept position-independent.
+     * DEPRECATED:
+     * ~~ Later, it will be copied to the higher vector table location 0xFFFF0000.
+     * As such, it must be kept position-independent. ~~
+     * The first stage and second stage boot now have independent vector tables.
      */
-    .itbl : {
-        kernel_itbl_beg = . ;
-        *( .itbl )
-        kernel_itbl_end = . ;
+    .boot_itbl : {
+        boot_itbl_beg = . ;
+        *( .boot_itbl )
+        boot_itbl_end = . ;
     } >atboot AT>binary
 
     /**
      * The bootloader code runs at this initial memory location, but it will
      * setup virtual memory so that the primary kernel code runs in the higher
      * 2 GiB of virtual memory.  As such, it needs to be explicitly separated.
+     * We have thusfar been unable to select specific files in here (boot.c.o).
+     * It is unclear why this doesn't work, but marking functions with gnu::section.
+     * in the source files works too.
      */
-    .boot : { *( .boot ) } >atboot AT>binary
+    .boot : {
+        *( .boot    .boot.* )
+    } >atboot AT>binary
 
     /**
      * The end of the bootloader code.
@@ -75,9 +84,24 @@ SECTIONS {
     .main.beg kernel_main_off (NOLOAD) : {} >higher
 
     /**
+     * The kernel interrupt table
+     */
+    .kernel_itbl : {
+        kernel_itbl_beg = . ;
+        *( .kernel_itbl )
+        kernel_itbl_end = . ;
+    } >higher AT>binary
+
+    /**
+     * Set the corrext .text sections
+     */
+    .text   : {
+        *( .text    .text.*  )
+    } >higher AT>binary
+
+    /**
      * Regular ELF sections doing regular things.
      */
-    .text   : { *( .text    .text.*  ) } >higher AT>binary 
     .rodata : { *( .rodata .rodata.* ) } >higher AT>binary
     .data   : { *( .data   .data.*   ) } >higher AT>binary
     .bss    : { *( .bss    .bss.*    ) } >higher AT>binary

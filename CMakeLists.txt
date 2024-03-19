@@ -25,7 +25,7 @@ set(DTB_ADDR 0x10000)
 
 set(QEMU qemu-system-arm)
 if (NOT DEFINED GDB)
-    set(GDB gdb) # or arm-none-eabi-gdb
+    set(GDB arm-none-eabi-gdb)
 endif ()
 
 # QEMU config

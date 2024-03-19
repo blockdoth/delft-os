@@ -17,6 +17,8 @@
 
 *.ccls
 *.DS_Store
-
 cmake-*/
 
+# core dump files
+Core
+core

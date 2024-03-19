@@ -8,6 +8,11 @@
  */
 void *memcpy(void *dst, const void *src, size_t len);
 
+/**
+ * Set len bytes in dst to c.
+ */
+void *memset(void *dst, int c, size_t len);
+
 // EABI functions
 
 void __aeabi_memcpy(void *dst, const void *src, size_t n);
