@@ -1,8 +1,12 @@
 #ifndef TEXT_MODE_H
 #define TEXT_MODE_H
 
+#include <stdint.h>
 
-#define STD_MODE 0x0
-#define TXT_MODE 0x1
+typedef struct text_cursor_t {
+    uint32_t height, width, x, y;
+} text_cursor_t;
+
+extern text_cursor_t text_cursor;
 
 #endif

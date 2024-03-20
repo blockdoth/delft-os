@@ -4,8 +4,10 @@
 #include "physical_allocator.h"
 #include "stdlib/cstring.h"
 #include "stdlib/format.h"
+#include "stdlib/text_mode.h"
 
 vc_state_t vc_state;
+text_cursor_t text_cursor;
 
 void temp_newline() {
     vc_state.x_pos = 0;
@@ -77,6 +79,11 @@ void blank_screen() {
 }
 
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
+    text_cursor.x = 0;
+    text_cursor.y = 0;
+    text_cursor.width = GLYPH_WIDTH;
+    text_cursor.height = GLYPH_HEIGHT;
+
     // running some tests, basically just for my own sake
     volatile uint32_t __attribute__((aligned(16))) test_physical_display[] = {
         7 * 4, 0,

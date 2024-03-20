@@ -54,6 +54,8 @@ void kmain(void *dtb) {
     draw_string("Entering loop...");
     draw_logo();
 
+    blank_screen();
+
     println("entering loop");
     while (true) {
         println("loop 🔄");
