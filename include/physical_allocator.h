@@ -2,7 +2,6 @@
 #define PHYSICAL_ALLOCATOR_H
 
 #include "stdlib/stdint.h"
-#include "stdlib/mem_utils.h"
 
 #define BITS_IN_BYTE    8
 #define BITS_IN_KBYTE   8192
@@ -35,6 +34,13 @@
 
 #define MMIO_BEGINING   536870912
 #define MMIO_END        553648127
+
+// the address of the first unused byte in memory
+// rounded up from expected max kernel size
+#define MEMORY_START    ((uint32_t)&bss_end)
+
+// empirical? TODO find out how to calculate this
+#define MEMORY_END      0x9fffffff
 
 
 // GFP flags
@@ -80,7 +86,7 @@ typedef struct free_area_struct {
  * @param gfp_mask flags for the allocation
  * @return struct
  */
-void *allocate_page(gfp_t gfp_mask);
+void *allocate_page(/*gfp_t gfp_mask*/);
 
 /**
  * Free a page

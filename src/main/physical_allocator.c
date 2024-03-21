@@ -2,8 +2,11 @@
 
 #include "physical_allocator.h"
 
+#include <stdlib/format.h>
+
 
 #ifndef NULL
+// for some reason NULL is not defined in stdlib/types.h sometimes
 #define NULL ((void *) 0)
 #endif
 
@@ -30,7 +33,7 @@ static int round_up_to_nearest_page_amount(const uint32_t size) {
 }
 
 // Set the k-th 2-bit tuple in the array
-static void set(uint32_t k, uint32_t value) {
+static void set(const uint32_t k, const uint32_t value) {
     const uint32_t index = k / NODES_PER_ENTRY;
     const uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
 
@@ -41,13 +44,13 @@ static void set(uint32_t k, uint32_t value) {
     // Clear the bits at the offset and set the new value
 }
 
-static uint32_t pointer_to_index(void *ptr) {
+static uint32_t pointer_to_index(const void *ptr) {
     const char *addr = ptr;
     return (addr - (char *) beginning) / PAGE_SIZE;
     // Pointer arithmetic done in bytes
 }
 
-static void *index_to_pointer(uint32_t i) {
+static void *index_to_pointer(const uint32_t i) {
     return (char *) beginning + i * PAGE_SIZE;
     // Pointer arithmetic done in bytes
 }
@@ -101,7 +104,7 @@ static void set_page_used(uint32_t node) {
     update_state_upwards(node);
 }
 
-void *allocate_page(gfp_t /*gfp_mask*/) {
+void *allocate_page() {
     uint32_t node = 1;
 
     if (get(node) == FULL) return NULL;
@@ -148,9 +151,12 @@ void free_page(void *ptr) {
     update_state_upwards(node);
 }
 
-void init_pa(uint32_t memory_start, uint32_t memory_size) {
+void init_pa(uint32_t memory_start, const uint32_t memory_size) {
     const uint32_t kernel_pages = round_up_to_nearest_page_amount(memory_start);
     const uint32_t missing_pages = round_up_to_nearest_page_amount(MAPPED_MEMORY - memory_size);
+    println("Physical Allocator:\n\tLO: 0x{}\n\tHI: 0x{}\n\tKernel Pages: 0x{}\n\tMissing Pages: 0x{}",
+            F(memory_start, .base = 16), F(memory_size + memory_start, .base = 16),
+            F(kernel_pages, .base = 16), F(missing_pages, .base = 16));
 
     // set begining of pfa to be right after end of kernel
     pfa = (uint32_t *) (kernel_pages * PAGE_SIZE);
@@ -163,7 +169,7 @@ void init_pa(uint32_t memory_start, uint32_t memory_size) {
     for (uint32_t i = 0; i != kernel_pages + PFA_PAGES; i++) allocate_page();
 
     // mark all MMIO pages as used
-    for (void *iter = (void *) MMIO_BEGINING; iter <= (void *) MMIO_END; iter += PAGE_SIZE / sizeof(void *))
+    for (const void *iter = (void *) MMIO_BEGINING; iter <= (void *) MMIO_END; iter += PAGE_SIZE / sizeof(void *))
         set_page_used(pointer_to_index(iter));
 
     // mark all non-existent pages as used. Those are the last amount(missing_pages) pages
