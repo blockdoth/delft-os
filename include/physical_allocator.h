@@ -18,7 +18,15 @@
 #define NUM_PAGES       131072
 
 // NUM_PAGES * 2
+// this includes the dummy 0-th node that we can't use
 #define NUM_NODES       262144
+
+// equal to NUM_PAGES
+#define NUM_LEAF_NODES  131072
+
+// NUM_NODES - NUM_LEAF_NODES
+// this includes the dummy 0-th node that we can't use
+#define NUM_INTERNAL_NODES 131072
 
 #define BITS_PER_NODE   2
 #define ENTRY_SIZE      32
@@ -45,6 +53,10 @@
 typedef struct {
     uint8_t data[PAGE_SIZE];
 } page_t;
+
+typedef struct {
+    uint32_t entries[NUM_ENTRIES];
+} pfa_t;
 
 /**
  * Allocate a page

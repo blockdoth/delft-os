@@ -41,6 +41,7 @@ void kmain(void *dtb) {
     // TODO: Define this value (the address of the first unused byte of memory) elsewhere.
     init_pa(&kernel_main_end, mem_info.size);
 
+    println("initing kernel vector table");
     init_kern_vector_table();
 
     enable_interrupts();

@@ -8,14 +8,14 @@
 void *beginning;
 
 // The (tree) datastructure storing the page allocation.
-uint32_t *pfa;
+volatile pfa_t *pfa;
 
 // Get the k-th 2-bit tuple from the array.
 // Indexes can reach as much as 2^18 so we use uint32_t.
 static uint32_t get(uint32_t k) {
     const uint32_t index = k / NODES_PER_ENTRY;
     const uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
-    return (pfa[index] >> offset) & 0b11; // 0x3 is the bit mask for 2 bits (0b11)
+    return (pfa->entries[index] >> offset) & 0b11; // 0x3 is the bit mask for 2 bits (0b11)
 }
 
 // Page has 2^12 bytes.
@@ -31,29 +31,31 @@ static void set(uint32_t k, uint32_t value) {
     const uint32_t mask = ~(0b11 << offset);
     // Invert the mask to clear the bits at the offset
 
-    pfa[index] = (pfa[index] & mask) | (value << offset);
+    pfa->entries[index] = (pfa->entries[index] & mask) | (value << offset);
     // Clear the bits at the offset and set the new value
 }
 
 // Gets the index of the frame the pointer is pointing to.
-// TODO: make this actually work because the leaf nodes (that actually track a single frame) have the highest indexes, and the lower ones are not actually pointing to frames.
 static uint32_t pointer_to_index(void *ptr) {
-    const char *addr = ptr;
-    return (addr - (char *) beginning) / PAGE_SIZE;
+    const uint32_t point = (uint32_t)ptr;
+    return NUM_INTERNAL_NODES + 1 + (point - (uint32_t)beginning) / PAGE_SIZE;
     // Pointer arithmetic done in bytes
+    // The leaf nodes are in the upper half
+    // Add 1 because we're 1-indexed because of trees
 }
 
 // Gets the physical address of the frame tracked in index i.
-// TODO: make this actually work because the leaf nodes (that actually track a single frame) have the highest indexes, and the lower ones are not actually pointing to frames.
+// Should be called with a leaf node
 static void *index_to_pointer(uint32_t i) {
-    return (char *) beginning + i * PAGE_SIZE;
+    return (char *) beginning + (i - NUM_INTERNAL_NODES) * PAGE_SIZE;
     // Pointer arithmetic done in bytes
+    // remove the offset that the internal nodes add
 }
 
 // Checks if the index is a leaf node in the tree.
 // As the bottom level of the tree has NUM_PAGES amount of entries, if the index is in the upper half then it must be a leaf.
 static uint32_t is_leaf(uint32_t i) {
-    return i >= NUM_PAGES && i < NUM_NODES ? 1 : 0;
+    return i >= NUM_INTERNAL_NODES && i < NUM_NODES ? 1 : 0;
 }
 
 // Gets the index of the left child of index i.
@@ -90,6 +92,8 @@ static void update_state_upwards(uint32_t node) {
         }
         node = parent(node);
     }
+
+    debug(get(1));
 }
 
 // Mark the page as used, set it as FULL and propagate the state upwards.
@@ -134,6 +138,8 @@ void *allocate_page() {
     // update leaf
     set(node, FULL);
     void *return_ptr = index_to_pointer(node);
+    debug((uint32_t)return_ptr, .base = 16);
+    debug(node);
 
     node = parent(node);
 
@@ -154,23 +160,25 @@ void free_page(void *ptr) {
 
 void init_pa(void *memory_start, uint32_t memory_size) {
     const uint32_t kernel_pages = round_up_to_nearest_page_amount((uint32_t)memory_start - VIRTUAL_OFFSET);
-    const uint32_t missing_pages = round_up_to_nearest_page_amount(MAPPED_MEMORY - memory_size);
+    uint32_t *shared_memory_start = (uint32_t *)memory_size;
+    //const uint32_t missing_pages = round_up_to_nearest_page_amount(MAPPED_MEMORY - memory_size);
 
     // set begining of pfa to be right after end of kernel
-    pfa = (uint32_t *) (kernel_pages * PAGE_SIZE);
+    pfa = (pfa_t *) (kernel_pages * PAGE_SIZE);
     beginning = NULL;
 
     // zero out all pages allocated for pfa data structure
-    for (uint32_t *iter = pfa; iter < pfa + PFA_PAGES * PAGE_SIZE; iter++) *iter = 0;
+    for (uint32_t *iter = (uint32_t *)pfa; iter < (uint32_t *)pfa + PFA_PAGES * PAGE_SIZE; iter++) *iter = 0;
 
     // mark all kernel and pdf pages as used
-    for (uint32_t i = 0; i != kernel_pages + PFA_PAGES; i++) allocate_page();
-
-    // mark all MMIO pages as used
-    for (void *iter = (void *) MMIO_BEGINING; iter <= (void *) MMIO_END; iter += PAGE_SIZE / sizeof(void *))
-        set_page_used(pointer_to_index(iter));
+    // TODO: make this actually mark the pages the kernel uses instead of just hoping the allocator will pick the right ones
+    for (uint32_t i = 0; i != kernel_pages + PFA_PAGES; i++) debug((uint32_t)allocate_page(), .base = 16);
 
     // mark all non-existent pages as used. Those are the last amount(missing_pages) pages
     // 2 * NUM_ENTRIES - (p + 1) || for p = 0 -> right-most page
-    for (uint32_t i = 0; i != missing_pages; i++) set_page_used(2 * NUM_ENTRIES - (i + 1));
+    //for (uint32_t i = 0; i != missing_pages; i++) set_page_used(2 * NUM_ENTRIES - (i + 1));
+    for (uint32_t *iter = shared_memory_start; iter < (uint32_t *)MAPPED_MEMORY; iter += PAGE_SIZE / sizeof(uint32_t)) {
+        debug((uint32_t)iter, .base = 16);
+        set_page_used(debug(pointer_to_index(iter)));
+    }
 }

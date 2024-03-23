@@ -39,6 +39,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
     // create l1 entry if missing
     if (entry->type != 1) {
         l2_page_table_t *l2_page_table = allocate_page();
+        debug((uint32_t)l2_page_table, .base = 16);
         *entry = (l1_entry_t){
             .coarse_entry = {
                 .type = 1,
@@ -53,6 +54,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
     if (l2entry->entry != 0) return nullptr;
 
     page_t *page = allocate_page();
+    debug((uint32_t)page, .base = 16);
     *l2entry = (l2_entry_t){
         .small_entry = {
             .execute_never = 0,
