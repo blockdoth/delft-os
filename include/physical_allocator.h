@@ -9,7 +9,7 @@
 
 
 // 512MiB: 512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE
-#define MAPPED_MEMORY   536870912
+#define MAPPED_MEMORY   0x20000000
 
 // 4KiB: 4 * BYTES_IN_KBYTE * BITS_IN_BYTe
 #define PAGE_SIZE       4096
@@ -32,8 +32,14 @@
 // NUM_ENTRIES * ENTRY_SIZE / 4KB
 #define PFA_PAGES       16
 
-#define MMIO_BEGINING   536870912
-#define MMIO_END        553648127
+#define MMIO_BEGINING   0x20000000
+#define MMIO_END        0x20FFFFFF
+
+
+#define EMPTY           0b00
+#define PARTIAL         0b01
+#define FULL            0b10
+#define INVALID         0b11
 
 
 typedef struct {
@@ -56,6 +62,6 @@ void free_page(void *ptr);
  * @param memory_start address of the first byte of the memory
  * @param memory_size  size of the memory
  */
-void init_pa(uint32_t memory_start, uint32_t memory_size);
+void init_pa(void *memory_start, uint32_t memory_size);
 
 #endif

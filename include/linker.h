@@ -39,4 +39,6 @@ extern uint32_t kernel_itbl_beg[];
  */
 extern uint32_t kernel_itbl_end[];
 
+extern void *kernel_main_end;
+
 #endif // #ifndef LINKER_H
