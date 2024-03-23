@@ -1,54 +1,9 @@
 #include "framebuffer.h"
-#include "glyphs.h"
 #include "mailbox.h"
 #include "physical_allocator.h"
-#include "stdlib/cstring.h"
 #include "stdlib/format.h"
 
 vc_state_t vc_state;
-
-void temp_newline() {
-    vc_state.x_pos = 0;
-    vc_state.y_pos += GLYPH_HEIGHT;
-}
-
-void draw_logo() {
-    temp_newline();
-    draw_string("Delft OS");
-    temp_newline();
-    for (uint32_t l = 0; l < 60; l++) {
-        draw_string((char *)logo[l]);
-        temp_newline();
-    }
-}
-
-void draw_pixel(const uint32_t x, const uint32_t y) {
-    uint32_t offs = (y * vc_state.pitch / 4) + (x * (vc_state.bit_depth / 8 / 4));
-    *((unsigned int*)(vc_state.framebuffer_start + offs)) = 0xFFFFFFFF;
-}
-
-void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset) {
-    for (uint32_t x = 0; x < 8; x++) {
-        for (uint32_t y = 0; y < 8; y++) {
-            if ((glyph[y] >> x) % 2 == 1)
-                draw_pixel(x + x_offset, y + y_offset);
-        }
-    }
-}
-
-void draw_string(const char *string) {
-    uint32_t len = zt_strnlen(string, 255);
-
-    for (uint32_t i = 0; i < len; i++) {
-        draw_glyph(font[(unsigned char) (string[i])], vc_state.x_pos, vc_state.y_pos);
-        vc_state.x_pos += GLYPH_WIDTH;
-        // println("x_pos: {}", F(vc_state.x_pos));
-        if (vc_state.x_pos >= (vc_state.width)) {
-            vc_state.x_pos = 0;
-            vc_state.y_pos += GLYPH_HEIGHT;
-        }
-    }
-}
 
 uint32_t *get_screen_height_width() {
 

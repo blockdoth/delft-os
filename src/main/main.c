@@ -53,8 +53,7 @@ void kmain(void *dtb) {
     vc_setup_options.bit_depth = 32;
 
     setup_framebuffer(&vc_setup_options);
-    draw_string_pos("Entering loop...\nSomething more");
-    draw_string_ansi_pos("\033[38;5;23m", 0, 0);
+    draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
     // draw_logo();
 
     println("entering loop");

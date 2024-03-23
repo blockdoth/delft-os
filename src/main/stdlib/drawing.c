@@ -27,71 +27,107 @@ static void __draw_char(
     }
 }
 
-// static void __draw_string(
-    // string_t string, uint32_t foreground, uint32_t background,
-    // uint32_t x, uint32_t y
-// ) {
-//
-// }
-
 /**
-* Draw a string to the screen, there is no parsing for ansi characters
-*/
-void draw_string_pos(const char *string, uint32_t x, uint32_t y) {
-    uint32_t len = zt_strnlen(string, 1024);
-    uint32_t y_offset = y;
-    uint32_t x_offset = x;
-
-    for (uint32_t i = 0; i < len; i++) {
-        if (string[i] == '\n') {
-            y_offset++;
-            x_offset = 0;
-        }
-        else {
-            __draw_char(
-                string[i], VGA_BRIGHT_WHITE, VGA_BLACK,
-                x + (x_offset * GLYPH_WIDTH), y_offset * GLYPH_HEIGHT
-            );
-            x_offset++;
-        }
-    }
-}
-
-/**
-* Draw a string to the screen, but as request we wanted some colour and it was decided to just use the ANSI escape sequences
+* Draw a string to the screen, but as request we wanted some colour and it was
+* decided to just use the ANSI escape sequences
+* TODO: make the bg and fg colour global, or something? I am not entirely sure
+* because we are kinda moving into terminal territory here...
+* Example ansi 8-bit colour escape sequences:
+*   \033[38;5;<FG COLOR>m
+*   \033[48;5;<BG COLOR>m
+* also, chaining is not a thing here yet - I'm terrible at parsing
 */
 void draw_string_ansi_pos(
-    const char *string, uint32_t x, uint32_t y
+    const char *str, uint32_t x, uint32_t y
 ) {
-    uint32_t len = zt_strnlen(string, 1024);
-    unsigned char c;
-    uint8_t escaped = x + y;
-    // uint32_t fg = VGA_BRIGHT_WHITE;
-    // uint32_t bg = VGA_BLACK;
-    uint32_t a = 0;
-    // char ansi_col[32];
+    uint32_t len = zt_strnlen(str, 1024);
+    char c;
+    bool escaped = false;
+    uint32_t fg = VGA_BRIGHT_WHITE;
+    uint32_t bg = VGA_BLACK;
+    uint32_t choice = 0;
+    char colour_code[4];
 
-    for (uint32_t i = 0; i < len; i++) {
-        c = string[i];
-        if (c == '\033') {
-            escaped = 1;
-        }
+    uint32_t char_x = 0;
+    uint32_t char_y = 0;
+
+    size_t i = 0;
+
+    while (i < len) {
+        println("i: {}", F(i));
+        c = str[i++];
+
+        // if the ESC char is present, enter escape mode
+        if (c == '\033')
+            escaped = true;
+
+        // if we are escaped, start checking for the escape sequence
         else if (escaped) {
-            if (
-                c == '[' || (c >= 48 && c <= 57) || c == ';'
-            ) {
-                if (c == ';')
-                    a++;
-                if (a == 2) {
+            // make sure the sequence is valid and add relevant info
+            // valid sequence: [(3|4)8;5;[0-9]{1,3}m
 
+            if (c != '[') {
+                escaped = false;
+                continue;
+            }
+
+            c = str[i++];
+            if (c == '3')
+                choice = 3;
+            else if (c == '4')
+                choice = 4;
+            else {
+                escaped = false;
+                continue;
+            }
+
+            char *test_str = "8;5;";
+            size_t t = 0;
+            for (t = 0; t < 4; t++) {
+                c = str[i++];
+                if (c != test_str[t]) {
+                    escaped = false;
+                    break;
                 }
             }
-        }
-        else if (c == 'm') {
-            escaped = 0;
-        }
-        else {
+            if (!escaped) continue;
 
+            t = 0;
+            while (t < 4) {
+                c = str[i++];
+                if (c >= 48 && c <= 57)
+                    colour_code[t++] = c;
+
+                else if (c == 'm') {
+                    escaped = false;
+                    colour_code[t] = '\0';
+                    println("[GRAPHICS] ANSI Colour Code Detected: {}", F(atoi32(colour_code)));
+
+                    if (choice == 3)
+                        fg = vga_base_ansi_colours[atoi32(colour_code)];
+                    else if (choice == 4)
+                        bg = vga_base_ansi_colours[atoi32(colour_code)];
+                    break;
+                }
+            }
+
+            // not valid string - nothing will be set
+            if (c != 'm')
+                escaped = false;
+        }
+
+        // otherwise just parse the string characters as normal
+        else {
+            if (c == '\n') {
+                char_y += GLYPH_HEIGHT;
+                char_x = 0;
+            }
+            else if (c == '\t')
+                char_x += GLYPH_WIDTH * 4;
+            else {
+                __draw_char(c, fg, bg, x + char_x, y + char_y);
+                char_x += GLYPH_WIDTH;
+            }
         }
     }
 }
