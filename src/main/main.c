@@ -1,11 +1,13 @@
 #include "hardware/uart.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
+#include "stdlib/cstring.h"
 #include "stdlib/format.h"
 #include "mailbox.h"
 #include "devicetree.h"
 #include "exception.h"
 #include "framebuffer.h"
+#include "stdlib/drawing.h"
 #include "physical_allocator.h"
 
 /**
@@ -51,10 +53,9 @@ void kmain(void *dtb) {
     vc_setup_options.bit_depth = 32;
 
     setup_framebuffer(&vc_setup_options);
-    draw_string("Entering loop...");
-    draw_logo();
-
-    blank_screen();
+    draw_string_pos("Entering loop...\nSomething more");
+    draw_string_ansi_pos("\033[38;5;23m", 0, 0);
+    // draw_logo();
 
     println("entering loop");
     while (true) {

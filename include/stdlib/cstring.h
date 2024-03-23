@@ -12,4 +12,11 @@ size_t zt_strnlen(const char* str, size_t n);
 // will return 1 in all other cases
 uint8_t zt_strnmatch(const char* s1, const char* s2, size_t n);
 
+/*
+* Array (of chars) to int 32
+* Very basic
+* If the conversion is not valid it may return 0
+*/
+int32_t atoi32(const char *string);
+
 #endif
