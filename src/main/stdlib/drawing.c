@@ -101,12 +101,12 @@ void draw_string_ansi_pos(
                 else if (c == 'm') {
                     escaped = false;
                     colour_code[t] = '\0';
-                    println("[GRAPHICS] ANSI Colour Code Detected: {}", F(atoi32(colour_code)));
+                    println("[GRAPHICS] ANSI Colour Code Detected: {}", F(antoi32(colour_code, 3)));
 
                     if (choice == 3)
-                        fg = vga_base_ansi_colours[atoi32(colour_code)];
+                        fg = vga_base_ansi_colours[antoi32(colour_code, 3)];
                     else if (choice == 4)
-                        bg = vga_base_ansi_colours[atoi32(colour_code)];
+                        bg = vga_base_ansi_colours[antoi32(colour_code, 3)];
                     break;
                 }
             }

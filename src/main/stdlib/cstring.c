@@ -18,8 +18,8 @@ uint8_t zt_strnmatch(const char *s1, const char *s2, size_t n) {
 * Very basic
 * If the conversion is not valid it may return 0
 */
-int32_t atoi32(const char *string) {
-    uint32_t len = zt_strnlen(string, 256);
+int32_t antoi32(const char *string, uint32_t max_len) {
+    uint32_t len = zt_strnlen(string, max_len);
     int32_t result = 0;
     bool negative = false;
     char c;
