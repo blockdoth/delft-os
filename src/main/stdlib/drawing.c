@@ -54,7 +54,6 @@ void draw_string_ansi_pos(
     size_t i = 0;
 
     while (i < len) {
-        println("i: {}", F(i));
         c = str[i++];
 
         // if the ESC char is present, enter escape mode

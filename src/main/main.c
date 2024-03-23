@@ -54,7 +54,6 @@ void kmain(void *dtb) {
 
     setup_framebuffer(&vc_setup_options);
     draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
-    // draw_logo();
 
     println("entering loop");
     while (true) {
