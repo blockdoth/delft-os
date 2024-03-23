@@ -11,6 +11,6 @@
 #define GLYPH_SIZE GLYPH_WIDTH * GLYPH_HEIGHT
 
 extern unsigned char font[256][GLYPH_SIZE];
-extern unsigned char logo[][255];
+extern char logo[];
 
 #endif

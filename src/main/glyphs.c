@@ -227,47 +227,46 @@ unsigned char font[256][GLYPH_SIZE] = {
     { 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00},   // U+2580 (top half)
 };
 
-unsigned char logo[][255] = {
-{"   ...........................'''''''''''''''''''.'''',,,;;;::::ccccccllc:,.\0"},
-{"  .,;;;;;;;;;;;;;,,,,,,,''''..;lllllllllllllllllllllooddxkkO00KKXXXNNNWWWWWMMW0c\0"},
-{" .;;;;;;;;;;;;;;;;,,,,,,''''..,llllllllllllllllllclloddxxkOO00KKXXNNNWWWWWWMMMMMMX;\0"},
-{".;;;;;;;;;;;;;;;;,,,,,,''''..'lllllllllllllllllcclooddxkkOO0KKXXXNNNWWWWWWMMMMMMMMM,\0"},
-{",;;;;;;;;;;;;;;;;,,,,,,''''..;llllllllllllllllccloodxxkOO00KKXXNNNWWWWWWMMMMMMMMMMMk\0"},
-{";;;;;;;;;;;;;;;;,,,,,,''''...clllllllllllllllccloodxxkOO00KXXXNNNWWWWWMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;;,,,,,,''''...llllllllllllllllcllodxxkOO0KKXXNNNWWWWWMMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;,,''''''......lllllllllllllllc:ccloodxxkkOO00KKKKXXXXNMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;              lllllllllllllll;                       lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;              :lllllllllllllll                       lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;              ,lllllllllllllll.                      lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;              .lllllllllllllll:                      lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;               :lllllllllllllll.                     lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;               .lllllllllllllllc                     lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                ;lllllllllllllll,                    lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                 llllllllllllllll.                   lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                 'lllllllllllllllc                   lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                  clllllllllllllll.                  lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                  .lllllllllllllllc                  lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                   ;lllllllllllllll'                 lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                   .llllllllllllllll                 lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                    ,lllllllllllllll;                lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                     llllllllllllllll.               lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                     'lllllllllllllll;               lMMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                      clllllllllllllll.              lWMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                      .lllllllllllllllc              lWMMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                       :lllllllllllllll.             lWWMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                       .lllllllllllllll;             cWWMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                        clllllllllllllll             cWWMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                        'lllllllllllllll.            cWWMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                         lllllllllllllll,            cWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                         cllllllllllllll:            cWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                         :llllllllllllllc            cWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;                         cllllllllllllllc            cWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;''''''''''...............llllllllllllllllcclloddxxxkkKWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;;;;;;;;;,,,,,,''''......;lllllllllllllllodxkkO00KXXNNWWWWMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;;;;;;;;,,,,,,'''''.....'llllllllllllllllodxkOO0KKXXNNWWWMMMMMMMMMMMM0\0"},
-{";;;;;;;;;;;;;;;;;;;;;,,,,,,'''''.....'llllllllllllllllodxxkO00KKXNNNWWWMMMMMMMMMMMMO\0"},
-{" .;;;;;;;;;;;;;;;;;;,,,,,,,'''''.....;lllllllllllllllllodxkkO0KKXXNNNWWWMMMMMMMMMMMM:\0"},
-{"  .;;;;;;;;;;;;;;;;,,,,,,,''''.....,clllllllllllllllllodxxkO00KKXXNNWWWWMMMMMMMMMMWc\0"},
-{"   .;;;;;;;;;;;;,,,,,,,,''''....,cllllllllllllllllllodxxkOO0KKXXNNWWWWMMMMMMMMMXo.\0"},
-{"    .........................',,,,,,,,,,,,,,,,,,,,;;::ccclloooodddddxxxxxdo:'\0"},
-};
+char logo[] = "Graphics for Delft OS...\n \
+    ...........................'''''''''''''''''''.'''',,,;;;::::ccccccllc:,.\n \
+  .,;;;;;;;;;;;;;,,,,,,,''''..;lllllllllllllllllllllooddxkkO00KKXXXNNNWWWWWMMW0c\n \
+ .;;;;;;;;;;;;;;;;,,,,,,''''..,llllllllllllllllllclloddxxkOO00KKXXNNNWWWWWWMMMMMMX;\n \
+.;;;;;;;;;;;;;;;;,,,,,,''''..'lllllllllllllllllcclooddxkkOO0KKXXXNNNWWWWWWMMMMMMMMM,\n \
+,;;;;;;;;;;;;;;;;,,,,,,''''..;llllllllllllllllccloodxxkOO00KKXXNNNWWWWWWMMMMMMMMMMMk\n \
+;;;;;;;;;;;;;;;;,,,,,,''''...clllllllllllllllccloodxxkOO00KXXXNNNWWWWWMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;;,,,,,,''''...llllllllllllllllcllodxxkOO0KKXXNNNWWWWWMMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;,,''''''......lllllllllllllllc:ccloodxxkkOO00KKKKXXXXNMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;              lllllllllllllll;                       lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;              :lllllllllllllll                       lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;              ,lllllllllllllll.                      lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;              .lllllllllllllll:                      lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;               :lllllllllllllll.                     lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;               .lllllllllllllllc                     lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                ;lllllllllllllll,                    lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                 llllllllllllllll.                   lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                 'lllllllllllllllc                   lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                  clllllllllllllll.                  lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                  .lllllllllllllllc                  lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                   ;lllllllllllllll'                 lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                   .llllllllllllllll                 lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                    ,lllllllllllllll;                lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                     llllllllllllllll.               lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                     'lllllllllllllll;               lMMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                      clllllllllllllll.              lWMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                      .lllllllllllllllc              lWMMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                       :lllllllllllllll.             lWWMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                       .lllllllllllllll;             cWWMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                        clllllllllllllll             cWWMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                        'lllllllllllllll.            cWWMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                         lllllllllllllll,            cWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                         cllllllllllllll:            cWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                         :llllllllllllllc            cWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;                         cllllllllllllllc            cWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;''''''''''...............llllllllllllllllcclloddxxxkkKWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;;;;;;;;;,,,,,,''''......;lllllllllllllllodxkkO00KXXNNWWWWMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;;;;;;;;,,,,,,'''''.....'llllllllllllllllodxkOO0KKXXNNWWWMMMMMMMMMMMM0\n \
+;;;;;;;;;;;;;;;;;;;;;,,,,,,'''''.....'llllllllllllllllodxxkO00KKXNNNWWWMMMMMMMMMMMMO\n \
+ .;;;;;;;;;;;;;;;;;;,,,,,,,'''''.....;lllllllllllllllllodxkkO0KKXXNNNWWWMMMMMMMMMMMM:\n \
+  .;;;;;;;;;;;;;;;;,,,,,,,''''.....,clllllllllllllllllodxxkO00KKXXNNWWWWMMMMMMMMMMWc\n \
+   .;;;;;;;;;;;;,,,,,,,,''''....,cllllllllllllllllllodxxkOO0KKXXNNWWWWMMMMMMMMMXo.\n \
+    .........................',,,,,,,,,,,,,,,,,,,,;;::ccclloooodddddxxxxxdo:'\0";

@@ -40,7 +40,7 @@ static void __draw_char(
 void draw_string_ansi_pos(
     const char *str, uint32_t x, uint32_t y
 ) {
-    uint32_t len = zt_strnlen(str, 1024);
+    uint32_t len = zt_strnlen(str, 4096);
     char c;
     bool escaped = false;
     uint32_t fg = VGA_BRIGHT_WHITE;

@@ -1,3 +1,4 @@
+#include "glyphs.h"
 #include "hardware/uart.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
@@ -53,7 +54,9 @@ void kmain(void *dtb) {
     vc_setup_options.bit_depth = 32;
 
     setup_framebuffer(&vc_setup_options);
-    draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
+    // draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
+    draw_string_ansi_pos(logo, 0, 0);
+    draw_string_ansi_pos("\033[38;5;210m\033[48;5;125mColour is a thing now... - and printing strings relatively normally now", 0, 65 * GLYPH_HEIGHT);
 
     println("entering loop");
     while (true) {
