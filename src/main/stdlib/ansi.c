@@ -4,7 +4,7 @@
 // TODO: currently this assumes the arrangement "ARGB"
 // as that is what we setup by default, this is probably
 // fine but just pointing it out
-uint32_t vga_base_ansi_colours[256] = {
+const uint32_t vga_base_ansi_colours[256] = {
     0xFF000000, // Black
     0xFFaa0000, // Red
     0xFF00aa00, // Green

@@ -10,7 +10,10 @@
 #define GLYPH_HEIGHT 8
 #define GLYPH_SIZE GLYPH_WIDTH * GLYPH_HEIGHT
 
-extern unsigned char font[256][GLYPH_SIZE];
-extern char logo[];
+/**
+* Code Page 437 bitmap font
+*/
+extern const unsigned char font[256][GLYPH_SIZE];
+extern const char logo[];
 
 #endif

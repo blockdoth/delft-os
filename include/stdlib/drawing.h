@@ -6,9 +6,24 @@
 #define ANSI_FOREGROUND 38
 #define ANSI_BACKGROUND 48
 
-void __draw_pixel(const uint32_t x, const uint32_t y, uint32_t col);
-void __draw_char(char character, uint32_t foreground, uint32_t background,
-                 uint32_t x, uint32_t y);
-void draw_string_ansi_pos(const char *string, uint32_t x, uint32_t y);
+/**
+* Draw a pixel at x, y with the given col. Col formatting depends on bit_depth
+* Assumes that setup_framebuffer was called first to get vc_state
+*/
+void __draw_pixel(const uint32_t x, const uint32_t y, const uint32_t col);
+
+/**
+* Draw a character at x and y of the height GLYPH_HEIGHT and GLYPH_WIDTH with
+* the given foreground and background colours. call setup_framebuffer first
+* colour format depends on bit_depth
+*/
+void __draw_char(const char character, const uint32_t foreground, const uint32_t background,
+                 const uint32_t x, const uint32_t y);
+
+/**
+* Draw a string to the screen at x, y using __draw_char() method. String parsing
+* supports \n, \t and ANSI 8 bit colour escape characters.
+*/
+uint32_t draw_string_ansi_pos(const char *string, const uint32_t x, const uint32_t y);
 
 #endif

@@ -7,15 +7,15 @@
 extern vc_state_t vc_state;
 
 void __draw_pixel(
-    const uint32_t x, const uint32_t y, uint32_t col
+    const uint32_t x, const uint32_t y, const uint32_t col
 ) {
     uint32_t offs = (y * vc_state.pitch / 4) + (x * (vc_state.bit_depth / 8 / 4));
     *((unsigned int*)(vc_state.framebuffer_start + offs)) = col;
 }
 
 void __draw_char(
-    char character, uint32_t foreground, uint32_t background,
-    uint32_t x, uint32_t y
+    const char character, const uint32_t foreground, const uint32_t background,
+    const uint32_t x, const uint32_t y
 ) {
     for (uint32_t pix_x = 0; pix_x < 8; pix_x++) {
         for (uint32_t pix_y = 0; pix_y < 8; pix_y++) {
@@ -30,6 +30,7 @@ void __draw_char(
 /**
 * Draw a string to the screen, but as request we wanted some colour and it was
 * decided to just use the ANSI escape sequences
+* Returns the size of the printed string
 * TODO: make the bg and fg colour global, or something? I am not entirely sure
 * because we are kinda moving into terminal territory here...
 * Example ansi 8-bit colour escape sequences:
@@ -37,8 +38,8 @@ void __draw_char(
 *   \033[48;5;<BG COLOR>m
 * also, chaining is not a thing here yet - I'm terrible at parsing
 */
-void draw_string_ansi_pos(
-    const char *str, uint32_t x, uint32_t y
+uint32_t draw_string_ansi_pos(
+    const char *str, const uint32_t x, const uint32_t y
 ) {
     uint32_t len = zt_strnlen(str, 4096);
     char c;
@@ -129,5 +130,7 @@ void draw_string_ansi_pos(
             }
         }
     }
+
+    return len;
 }
 

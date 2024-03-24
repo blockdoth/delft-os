@@ -1,6 +1,6 @@
 #include "glyphs.h"
 
-unsigned char font[256][GLYPH_SIZE] = {
+const unsigned char font[256][GLYPH_SIZE] = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},   // U+0000 (nul)
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},   // U+0001
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},   // U+0002
@@ -227,7 +227,7 @@ unsigned char font[256][GLYPH_SIZE] = {
     { 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00},   // U+2580 (top half)
 };
 
-char logo[] = "Graphics for Delft OS...\n \
+const char logo[] = "Graphics for Delft OS...\n \
     ...........................'''''''''''''''''''.'''',,,;;;::::ccccccllc:,.\n \
   .,;;;;;;;;;;;;;,,,,,,,''''..;lllllllllllllllllllllooddxkkO00KKXXXNNNWWWWWMMW0c\n \
  .;;;;;;;;;;;;;;;;,,,,,,''''..,llllllllllllllllllclloddxxkOO00KKXXNNNWWWWWWMMMMMMX;\n \
