@@ -93,7 +93,7 @@ static void update_state_upwards(uint32_t node) {
         node = parent(node);
     }
 
-    debug(get(1));
+    //debug(get(1));
 }
 
 // Mark the page as used, set it as FULL and propagate the state upwards.
@@ -178,7 +178,9 @@ void init_pa(void *memory_start, uint32_t memory_size) {
     // 2 * NUM_ENTRIES - (p + 1) || for p = 0 -> right-most page
     //for (uint32_t i = 0; i != missing_pages; i++) set_page_used(2 * NUM_ENTRIES - (i + 1));
     for (uint32_t *iter = shared_memory_start; iter < (uint32_t *)MAPPED_MEMORY; iter += PAGE_SIZE / sizeof(uint32_t)) {
-        debug((uint32_t)iter, .base = 16);
-        set_page_used(debug(pointer_to_index(iter)));
+        //debug((uint32_t)iter, .base = 16);
+        set_page_used(/*debug(*/pointer_to_index(iter)/*)*/);
     }
+
+    debug((uint32_t)allocate_page());
 }

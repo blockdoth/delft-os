@@ -43,7 +43,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
         *entry = (l1_entry_t){
             .coarse_entry = {
                 .type = 1,
-                .base_addr = ((uint32_t) l2_page_table - VIRTUAL_OFFSET) >> 10,
+                .base_addr = ((uint32_t) l2_page_table) >> 10,
             }
         };
     }
@@ -64,7 +64,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
             .bufferable = 0,
             .cacheable = 0,
             .access_perm = access_perm,
-            .base_addr = ((uint32_t) page - VIRTUAL_OFFSET) >> 12
+            .base_addr = ((uint32_t) page) >> 12
         }
     };
 
