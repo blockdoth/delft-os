@@ -5,10 +5,14 @@
 
 vc_state_t vc_state;
 
+// Send a mailbox message to the video core with the tag to read the
+// physical dimensions of the display attached
+// How exactly to structure tags and messages to the videocore should be
+// on the wiki
 uint32_t *get_screen_height_width() {
 
     // request to the mailbox for getting vc memory (tag found in header)
-    volatile uint32_t __attribute__((aligned(16))) request[9] = {
+    [[gnu::aligned(16)]] volatile uint32_t  request[9] = {
         9 * 4, 0, MAILBOX_READ_PHYS_DIMENSION, 0, 0, 0, 0, 0, 0
     };
     uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
@@ -16,14 +20,15 @@ uint32_t *get_screen_height_width() {
     return buffer;
 }
 
+// TODO: perhaps come up with a DMA solution instead / fix this
 void blank_screen() {
-    volatile uint32_t __attribute__((aligned(16))) blank_screen_on[] = {
+    [[gnu::aligned(16)]] volatile uint32_t blank_screen_on[] = {
         7 * 4, 0,
         MAILBOX_VC_BLANK_SCREEN, 4, 0, 0x1,
         0
     };
     mailbox_property_message(blank_screen_on);
-    volatile uint32_t __attribute__((aligned(16))) blank_screen_off[] = {
+    [[gnu::aligned(16)]] volatile uint32_t blank_screen_off[] = {
         7 * 4, 0,
         MAILBOX_VC_BLANK_SCREEN, 4, 0, 0x0,
         0
@@ -34,7 +39,7 @@ void blank_screen() {
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
 
     // running some tests, basically just for my own sake
-    volatile uint32_t __attribute__((aligned(16))) test_physical_display[] = {
+    [[gnu::aligned(16)]] volatile uint32_t test_physical_display[] = {
         7 * 4, 0,
         MAILBOX_VC_TEST_PHYSICAL_DISPLAY, 8, 0, vc_setup_options->width, vc_setup_options->height,
         0
@@ -55,7 +60,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     // set virtual height and virtual width <- TODO: figure out what virtual does
     // set pixel order
     // set bit depth // all can be done in one command
-    volatile uint32_t __attribute__((aligned(16))) request[] = {
+    [[gnu::aligned(16)]] volatile uint32_t request[] = {
         26 * 4, 0,
         MAILBOX_VC_SET_PHYSICAL_DISPLAY, 8, 0, vc_setup_options->width, vc_setup_options->height,
         // MAILBOX_VC_SET_VIRTUAL_BUFFER, 8, 0, vc_setup_options->width, vc_setup_options->height,
@@ -90,7 +95,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     vc_state.height = buffer[6];
 
     // now to get the pitch to correctly print characters
-    volatile uint32_t __attribute__((aligned(16))) pitch_req[] = {
+    [[gnu::aligned(16)]] volatile uint32_t pitch_req[] = {
         7 * 4, 0,
         MAILBOX_VC_READ_PITCH, 0, 0, 0,
         0

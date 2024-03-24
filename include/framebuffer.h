@@ -31,6 +31,10 @@ enum pixel_order {
     PIXEL_ORDER_RGB = 0x1
 };
 
+/*
+* A type to define the setup of the framebuffer after boot, very basic
+* we just want a screen to be made with some resolution and decent colours
+*/
 typedef struct vc_setup_options_t {
     uint32_t height;
     uint32_t width;
@@ -53,6 +57,10 @@ typedef struct vc_setup_options_t {
     uint32_t cursor_flags;
 } vc_setup_options_t;
 
+/*
+* A type to define the current state of the videocore based on what we hve
+* very simple right now - may be reworked as it's not perfect
+*/
 typedef struct vc_state_t {
     uint32_t *framebuffer_start;
     uint32_t framebuffer_size;
@@ -72,13 +80,13 @@ typedef struct vc_state_t {
 
 extern vc_state_t vc_state;
 
+// Method to setup the framebuffer with the given options. Options that
+// it will actually setup right now are:
+//      - height and width of the phyiscal display
+//      - setting the bit depth
+//      - setting pixel order
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options);
 
-void draw_pixel(const uint32_t x, const uint32_t y);
-void draw_glyph(const unsigned char *glyph, const uint32_t x_offset, const uint32_t y_offset);
-void draw_string(const char *string);
 void blank_screen();
-void temp_newline();
-void draw_logo();
 
 #endif
