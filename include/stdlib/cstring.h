@@ -17,6 +17,6 @@ uint8_t zt_strnmatch(const char* s1, const char* s2, size_t n);
 * Very basic
 * If the conversion is not valid it may return 0
 */
-int32_t antoi32(const char *string, uint32_t max_len);
+int32_t antoi32(const char *string, const uint32_t max_len);
 
 #endif

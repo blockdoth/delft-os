@@ -15,7 +15,7 @@ uint32_t *get_screen_height_width() {
     [[gnu::aligned(16)]] volatile uint32_t  request[9] = {
         9 * 4, 0, MAILBOX_READ_PHYS_DIMENSION, 0, 0, 0, 0, 0, 0
     };
-    uint32_t *buffer = mailbox_property_message((uint32_t *) &request);
+    uint32_t *buffer = mailbox_property_message(request);
 
     return buffer;
 }

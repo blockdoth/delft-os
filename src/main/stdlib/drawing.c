@@ -6,14 +6,14 @@
 
 extern vc_state_t vc_state;
 
-static void __draw_pixel(
+void __draw_pixel(
     const uint32_t x, const uint32_t y, uint32_t col
 ) {
     uint32_t offs = (y * vc_state.pitch / 4) + (x * (vc_state.bit_depth / 8 / 4));
     *((unsigned int*)(vc_state.framebuffer_start + offs)) = col;
 }
 
-static void __draw_char(
+void __draw_char(
     char character, uint32_t foreground, uint32_t background,
     uint32_t x, uint32_t y
 ) {

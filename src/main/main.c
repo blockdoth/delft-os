@@ -2,7 +2,6 @@
 #include "hardware/uart.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
-#include "stdlib/cstring.h"
 #include "stdlib/format.h"
 #include "mailbox.h"
 #include "devicetree.h"
