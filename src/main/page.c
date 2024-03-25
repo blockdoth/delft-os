@@ -1,8 +1,6 @@
-#include "hardware/mmio.h"
 #include "stdlib/format.h"
 #include "page.h"
 #include "linker.h"
-#include "mailbox.h"
 #include "constants.h"
 #include "physical_allocator.h"
 
@@ -40,9 +38,18 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
     if (entry->type != 1) {
         l2_page_table_t *l2_page_table = allocate_page();
         debug((uint32_t)l2_page_table, .base = 16);
+        //clear table
+        for (uint32_t *i = (uint32_t *)l2_page_table; i < (uint32_t *)l2_page_table + sizeof(l2_page_table_t) / sizeof(uint32_t); i++) {
+            *i = 0;
+        }
         *entry = (l1_entry_t){
             .coarse_entry = {
                 .type = 1,
+                .first_sbz = 0,
+                .non_secure = 0,
+                .second_sbz = 0,
+                .domain = 0,
+                .ecc_enabled = 0,
                 .base_addr = ((uint32_t) l2_page_table) >> 10,
             }
         };
@@ -63,6 +70,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
             .not_global = 0,
             .bufferable = 0,
             .cacheable = 0,
+            .type_ext = 0,
             .access_perm = access_perm,
             .base_addr = ((uint32_t) page) >> 12
         }
