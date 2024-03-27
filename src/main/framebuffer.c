@@ -17,23 +17,6 @@ uint32_t *get_screen_height_width() {
     return buffer;
 }
 
-// FIXME: perhaps come up with a DMA solution instead / fix this
-// as this does not work - I will have to look more into the BLANK_SCREEN tag
-void blank_screen() {
-    [[gnu::aligned(16)]] volatile uint32_t blank_screen_on[] = {
-        7 * 4, 0,
-        MAILBOX_VC_BLANK_SCREEN, 4, 0, 0x1,
-        0
-    };
-    mailbox_property_message(blank_screen_on);
-    [[gnu::aligned(16)]] volatile uint32_t blank_screen_off[] = {
-        7 * 4, 0,
-        MAILBOX_VC_BLANK_SCREEN, 4, 0, 0x0,
-        0
-    };
-    mailbox_property_message(blank_screen_off);
-}
-
 // Setup method for the framebuffer with options. More information:
 // https://gitlab.ewi.tudelft.nl/cse2430/delft-os/-/wikis/Graphics/Graphics
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
