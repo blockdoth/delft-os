@@ -25,6 +25,11 @@ static int round_up_to_nearest_page_amount(const uint32_t size) {
 
 // Set the k-th 2-bit tuple in the array.
 static void set(uint32_t k, uint32_t value) {
+    // don't write out of bounds...
+    if (k > NUM_NODES) {
+        return;
+    }
+
     const uint32_t index = k / NODES_PER_ENTRY;
     const uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
 
@@ -37,6 +42,11 @@ static void set(uint32_t k, uint32_t value) {
 
 // Gets the index of the frame the pointer is pointing to.
 static uint32_t pointer_to_index(void *ptr) {
+    // don't return an out of bounds index
+    if (ptr > (void *)MAPPED_MEMORY) {
+        return 0;
+    }
+
     const uint32_t point = (uint32_t)ptr;
     return NUM_INTERNAL_NODES + (point - (uint32_t)beginning) / PAGE_SIZE;
     // Pointer arithmetic done in bytes
@@ -46,6 +56,11 @@ static uint32_t pointer_to_index(void *ptr) {
 // Gets the physical address of the frame tracked in index i.
 // Should be called with a leaf node
 static void *index_to_pointer(uint32_t i) {
+    // don't return a pointer that's not in memory
+    if (i > NUM_NODES) {
+        return NULL;
+    }
+
     return beginning + (i - NUM_INTERNAL_NODES) * PAGE_SIZE;
     // Pointer arithmetic done in bytes
     // remove the offset that the internal nodes add
