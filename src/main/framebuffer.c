@@ -5,10 +5,7 @@
 
 vc_state_t vc_state;
 
-// Send a mailbox message to the video core with the tag to read the
-// physical dimensions of the display attached
-// How exactly to structure tags and messages to the videocore should be
-// on the wiki
+// Message to read physical display dimensions
 uint32_t *get_screen_height_width() {
 
     // request to the mailbox for getting vc memory (tag found in header)
@@ -37,8 +34,8 @@ void blank_screen() {
     mailbox_property_message(blank_screen_off);
 }
 
-// Setup method for the framebuffer with options. For more information
-// see the GitLab wiki
+// Setup method for the framebuffer with options. More information:
+// https://gitlab.ewi.tudelft.nl/cse2430/delft-os/-/wikis/Graphics/Graphics
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
 
     // Test the physical display with a mailbox message based on the given
@@ -86,13 +83,14 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     uint32_t bit_depth_response = buffer[10];
     if (bit_depth_response != vc_setup_options->bit_depth)
         println("[GRAPHICS ERROR] Failed to set correct bit depth on display.");
+    else
+        vc_state.bit_depth = bit_depth_response;
 
     vc_state.framebuffer_start = (uint32_t *) buffer[18];
     vc_state.framebuffer_size = buffer[19];
-    println("start: {} size: {}", F((uint32_t) vc_state.framebuffer_start), F(vc_state.framebuffer_size));
 
     buffer = get_screen_height_width();
-    println("Width: {}, Height: {}", F(buffer[5]), F(buffer[6]));
+    println("[GRAPHICS] Display Resolution: {} x {}", F(buffer[5]), F(buffer[6]));
     vc_state.width = buffer[5];
     vc_state.height = buffer[6];
 
@@ -104,9 +102,6 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     };
     buffer = mailbox_property_message(get_pitch_req);
     vc_state.pitch = buffer[5];
-
-    vc_state.bit_depth = vc_setup_options->bit_depth;
-    // TODO: this should be confirmed by getting the value, instead of just copying
 
     return 0;
 }
