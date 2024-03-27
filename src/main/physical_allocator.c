@@ -41,13 +41,12 @@ static uint32_t pointer_to_index(void *ptr) {
     return NUM_INTERNAL_NODES + (point - (uint32_t)beginning) / PAGE_SIZE;
     // Pointer arithmetic done in bytes
     // The leaf nodes are in the upper half
-    // Add 1 because we're 1-indexed because of trees
 }
 
 // Gets the physical address of the frame tracked in index i.
 // Should be called with a leaf node
 static void *index_to_pointer(uint32_t i) {
-    return (char *) beginning + (i - NUM_INTERNAL_NODES) * PAGE_SIZE;
+    return beginning + (i - NUM_INTERNAL_NODES) * PAGE_SIZE;
     // Pointer arithmetic done in bytes
     // remove the offset that the internal nodes add
 }
@@ -92,8 +91,6 @@ static void update_state_upwards(uint32_t node) {
         }
         node = parent(node);
     }
-
-    //debug(get(1));
 }
 
 // Mark the page as used, set it as FULL and propagate the state upwards.
@@ -139,8 +136,6 @@ void *allocate_page() {
     // update leaf
     set(node, FULL);
     void *return_ptr = index_to_pointer(node);
-    debug((uint32_t)return_ptr, .base = 16);
-    debug(node);
 
     node = parent(node);
 
@@ -161,8 +156,8 @@ void free_page(void *ptr) {
 
 void init_pa(void *memory_start, uint32_t memory_size) {
     const void *physical_memory_start = memory_start - VIRTUAL_OFFSET;
-    const uint32_t kernel_pages = debug(round_up_to_nearest_page_amount((uint32_t)physical_memory_start));
-    uint32_t *shared_memory_start = (uint32_t *)memory_size;
+    const uint32_t kernel_pages = round_up_to_nearest_page_amount((uint32_t)physical_memory_start);
+    void *shared_memory_start = (void *)memory_size;
 
     // set begining of pfa to be right after end of kernel
     pfa = (pfa_t *) (kernel_pages * PAGE_SIZE);
@@ -172,13 +167,12 @@ void init_pa(void *memory_start, uint32_t memory_size) {
     for (uint32_t *iter = (uint32_t *)pfa; iter < (uint32_t *)pfa + PFA_PAGES * PAGE_SIZE / sizeof(uint32_t); iter++) *iter = 0;
 
     // mark all kernel and pdf pages as used
-    for (uint32_t *iter = beginning; iter < (uint32_t *)pfa + PFA_PAGES * PAGE_SIZE / sizeof(uint32_t); iter += PAGE_SIZE / sizeof(uint32_t)) {
-        set_page_used(debug(pointer_to_index(iter)));
+    for (void *iter = beginning; iter < (void *)pfa + PFA_PAGES * PAGE_SIZE; iter += PAGE_SIZE) {
+        set_page_used(pointer_to_index(iter));
     }
 
     // mark all non-existent pages as used. Those are the pages used as shared memory between the ARM core and the videocore
-    for (uint32_t *iter = shared_memory_start; iter < (uint32_t *)MAPPED_MEMORY; iter += PAGE_SIZE / sizeof(uint32_t)) {
-        //debug((uint32_t)iter, .base = 16);
-        set_page_used(/*debug(*/pointer_to_index(iter)/*)*/);
+    for (void *iter = shared_memory_start; iter < (void *)MAPPED_MEMORY; iter += PAGE_SIZE) {
+        set_page_used(pointer_to_index(iter));
     }
 }
