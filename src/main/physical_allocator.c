@@ -181,7 +181,7 @@ void init_pa(void *memory_start, uint32_t memory_size) {
     // zero out all pages allocated for pfa data structure
     for (uint32_t *iter = (uint32_t *)pfa; iter < (uint32_t *)pfa + PFA_PAGES * PAGE_SIZE / sizeof(uint32_t); iter++) *iter = 0;
 
-    // mark all kernel and pdf pages as used
+    // mark all kernel and pfa pages as used
     for (void *iter = beginning; iter < (void *)pfa + PFA_PAGES * PAGE_SIZE; iter += PAGE_SIZE) {
         set_page_used(pointer_to_index(iter));
     }
