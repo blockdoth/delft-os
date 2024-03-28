@@ -34,6 +34,7 @@ enum pixel_order {
 /*
 * A type to define the setup of the framebuffer after boot, very basic
 * we just want a screen to be made with some resolution and decent colours
+* See GitLab wiki for more
 */
 typedef struct vc_setup_options_t {
     uint32_t height;
@@ -58,8 +59,9 @@ typedef struct vc_setup_options_t {
 } vc_setup_options_t;
 
 /*
-* A type to define the current state of the videocore based on what we hve
+* A type to define the current state of the videocore based on what we have
 * very simple right now - may be reworked as it's not perfect
+* See GitLab wiki for more
 */
 typedef struct vc_state_t {
     uint32_t *framebuffer_start;
@@ -80,11 +82,10 @@ typedef struct vc_state_t {
 
 extern vc_state_t vc_state;
 
-// Method to setup the framebuffer with the given options. Options that
-// it will actually setup right now are:
-//      - height and width of the phyiscal display
-//      - setting the bit depth
-//      - setting pixel order
+/*
+* Method to setup the framebuffer with the given options.
+* See GitLab Wiki for options and more
+*/
 uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options);
 
 void blank_screen();
