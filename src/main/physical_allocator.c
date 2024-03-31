@@ -10,6 +10,9 @@
 // Gets the index of the right child of index i.
 #define r_child(i) (2 * (i) + 1)
 
+// Gets the index of the parent of index i.
+#define parent(i) ((i) / 2)
+
 // The beginning of memory (should be NULL).
 static void *beginning;
 
@@ -80,11 +83,6 @@ static void *index_to_pointer(uint32_t i) {
 }
 
 
-// Gets the index of the parent of index i.
-static uint32_t parent(uint32_t i) {
-    return i / 2;
-}
-
 // Propagate the state of the current node upwards, if the current node becomes fuller the parents also become fuller and vice versa.
 static void update_state_upwards(uint32_t node) {
     // update states upwards
@@ -108,13 +106,15 @@ static void update_state_upwards(uint32_t node) {
 
 // Mark the page as used, set it as FULL and propagate the state upwards.
 // Should only be used on leaf nodes (single pages) as it won't propagate the change downwards, making the bitmap inconsistent.
-static void set_page_used(uint32_t node) {
+static void *set_page_used(uint32_t node) {
     // update leaf
-    set(node, FULL);
+    if (!set(node, FULL)) return NULL;
 
+    void *return_ptr = index_to_pointer(node);
     node = parent(node);
-
     update_state_upwards(node);
+
+    return return_ptr;
 }
 
 // Find a free page, mark it as used and return it.
@@ -145,15 +145,7 @@ void *allocate_page() {
             return NULL;
         }
     }
-
-    // update leaf
-    if (!set(node, FULL)) return NULL;
-
-    void *return_ptr = index_to_pointer(node);
-    node = parent(node);
-    update_state_upwards(node);
-
-    return return_ptr;
+    return set_page_used(node);
 }
 
 // Mark the page this pointer is in as free, then propagate it up the tree.
