@@ -7,7 +7,8 @@
 // 512MiB: 512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE
 #define MAPPED_MEMORY   0x20000000
 
-// 4KiB: 4 * BYTES_IN_KBYTE * BITS_IN_BYTe
+// Page has 2^12 bytes.
+// 4KiB: 4 * BYTES_IN_KBYTE * BITS_IN_BYTE
 #define PAGE_SIZE       4096
 
 // NUM_PAGES * 2
@@ -60,6 +61,6 @@ void free_page(void *ptr);
  * @param memory_start address of the first byte of the memory
  * @param memory_size  size of the memory
  */
-void init_pa(void *memory_start, uint32_t memory_size);
+void init_pa(const void *memory_start, uint32_t memory_size);
 
 #endif

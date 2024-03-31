@@ -1,8 +1,8 @@
-#include "stdlib/types.h"
-
 #include "physical_allocator.h"
+
 #include "constants.h"
 #include "stdlib/format.h"
+#include "stdlib/types.h"
 
 // global variables ------------------------------------------------------------------------------
 
@@ -24,44 +24,25 @@ static pfa_t *pfa;
 // Gets the index of the parent of index i.
 #define parent(i) ((i) / 2)
 
-
-// Page has 2^12 bytes.
-static uint32_t round_up_to_nearest_page_amount(const uint32_t size) {
-    return (size + PAGE_SIZE - 1) / PAGE_SIZE;
-}
+// round up to the nearest page amount
+#define nearest_page(size) (((size) + PAGE_SIZE - 1) / PAGE_SIZE)
 
 // Checks if the index is a leaf node in the tree.
 // As the bottom level of the tree has NUM_PAGES amount of entries, if the
 // index is in the upper half then it must be a leaf.
-static uint32_t is_leaf(uint32_t i) {
-    return i >= NUM_INTERNAL_NODES && i < NUM_NODES ? 1 : 0;
-}
+#define is_leaf(i) ((i) >= NUM_INTERNAL_NODES && (i) < NUM_NODES ? 1 : 0)
 
 // Gets the index of the frame the pointer is pointing to.
-static uint32_t pointer_to_index(void *ptr) {
-    // don't return an out of bounds index
-    if (ptr > (void *) MAPPED_MEMORY) {
-        return 0;
-    }
-
-    const uint32_t point = (uint32_t) ptr;
-    return NUM_INTERNAL_NODES + (point - (uint32_t) beginning) / PAGE_SIZE;
-    // Pointer arithmetic done in bytes
-    // The leaf nodes are in the upper half
-}
+// Pointer arithmetic done in bytes
+// The leaf nodes are in the upper half
+#define pointer_to_index(ptr) ((void *) (ptr) > (void *) MAPPED_MEMORY ? \
+    0 : NUM_INTERNAL_NODES + ((uint32_t) (ptr) - (uint32_t) beginning) / PAGE_SIZE)
 
 // Gets the physical address of the frame tracked in index i.
 // Should be called with a leaf node
-static void *index_to_pointer(uint32_t i) {
-    // don't return a pointer that's not in memory
-    if (!is_leaf(i)) {
-        return NULL;
-    }
-
-    return beginning + (i - NUM_INTERNAL_NODES) * PAGE_SIZE;
-    // Pointer arithmetic done in bytes
-    // remove the offset that the internal nodes add
-}
+// Pointer arithmetic done in bytes
+// remove the offset that the internal nodes add
+#define index_to_pointer(i) (void *) (is_leaf(i) ? beginning + ((i) - NUM_INTERNAL_NODES) * PAGE_SIZE : nullptr)
 
 
 // internal tree functions -----------------------------------------------------------------------
@@ -100,19 +81,14 @@ static bool set(uint32_t k, uint32_t value) {
 static void update_state_upwards(uint32_t node) {
     // update states upwards
     while (node != 0) {
-        const uint32_t l_index = l_child(node);
-        const uint32_t r_index = r_child(node);
+        const uint8_t l = get(l_child(node));
+        const uint8_t r = get(r_child(node));
 
-        const uint32_t l = get(l_index);
-        const uint32_t r = get(r_index);
-
-        if (l == EMPTY && r == EMPTY) {
-            set(node, EMPTY);
-        } else if (l == FULL && r == FULL) {
-            set(node, FULL);
-        } else {
+        if (l ^ r) // if they are different
             set(node, PARTIAL);
-        }
+        else
+            set(node, l);
+
         node = parent(node);
     }
 }
@@ -122,7 +98,7 @@ static void update_state_upwards(uint32_t node) {
 // change downwards, making the bitmap inconsistent.
 static void *set_page_used(uint32_t node) {
     // update leaf
-    if (!set(node, FULL)) return NULL;
+    if (!set(node, FULL)) return nullptr;
 
     void *return_ptr = index_to_pointer(node);
     node = parent(node);
@@ -139,26 +115,29 @@ static void *set_page_used(uint32_t node) {
 void *allocate_page() {
     uint32_t node = 1;
 
-    if (get(node) == FULL) return NULL;
+    if (get(node) == FULL) return nullptr;
 
     // track down leaf
-    while (is_leaf(node) != 1) {
+    while (!is_leaf(node)) {
         const uint32_t l_index = l_child(node);
-        const uint32_t l = get(l_index);
-
         const uint32_t r_index = r_child(node);
-        const uint32_t r = get(r_index);
 
-        if (l == EMPTY || l == PARTIAL) {
+        const uint8_t l = get(l_index);
+        const uint8_t r = get(r_index);
+
+        if (!(l & FULL)) {
+            // FULL bit is not set
             //left is not full so take it as it will allocate a lower page
             node = l_index;
-        } else if (r == EMPTY || r == PARTIAL) {
+        } else if (!(r & FULL)) {
             node = r_index;
         } else {
-            println("we somehow got into a part of the tree that doesn't have space... inconsistent data?? (very bad)");
+            // both are full(?!)
+            println("we somehow got into a part of the tree that doesn't have "
+                "space... inconsistent data?? (very bad)");
             debug(l_index);
             debug(r_index);
-            return NULL;
+            return nullptr;
         }
     }
     return set_page_used(node);
@@ -175,14 +154,14 @@ void free_page(void *ptr) {
     update_state_upwards(node);
 }
 
-void init_pa(void *memory_start, uint32_t memory_size) {
+void init_pa(const void *memory_start, const uint32_t memory_size) {
     const void *physical_memory_start = memory_start - VIRTUAL_OFFSET;
-    const uint32_t kernel_pages = round_up_to_nearest_page_amount((uint32_t) physical_memory_start);
+    const uint32_t kernel_pages = nearest_page((uint32_t) physical_memory_start);
     void *shared_memory_start = (void *) memory_size;
 
     // set begining of pfa to be right after end of kernel
     pfa = (pfa_t *) (kernel_pages * PAGE_SIZE);
-    beginning = NULL;
+    beginning = nullptr;
 
     // zero out all pages allocated for pfa data structure
     for (uint32_t *iter = (uint32_t *) pfa;
