@@ -44,7 +44,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
         println("[GRAPHICS] Request resolution CAN be set.");
     } else {
         println("[GRAPHICS ERROR] Request resolution CANNOT be set.");
-        return 0;
+        return 1;
     }
 
     [[gnu::aligned(16)]] volatile uint32_t
@@ -63,7 +63,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
 
     if (buffer[1] == MAILBOX_RESPONSE_ERR) {
         println("[GRAPHICS ERROR] Failed to setup framebuffer.");
-        return 0;
+        return 1;
     } else
         println("[GRAPHICS] Success in setting up the framebuffer.");
 
@@ -71,7 +71,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     if (vc_setup_options->width != buffer[5]
         || vc_setup_options->height != buffer[6]) {
         println("[GRAPHICS ERROR] Failure when setting display resolution.");
-        return 0;
+        return 1;
     }
     else {
         vc_state.width = buffer[5];
@@ -81,7 +81,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     uint32_t bit_depth_response = buffer[10];
     if (bit_depth_response != vc_setup_options->bit_depth) {
         println("[GRAPHICS ERROR] Failed to set correct bit depth on display.");
-        return 0;
+        return 1;
     }
     else
         vc_state.bit_depth = bit_depth_response;
@@ -98,7 +98,7 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     buffer = mailbox_property_message(get_pitch_req);
     if (buffer[1] == MAILBOX_RESPONSE_ERR) {
         println("[GRAPHICS ERROR] Failed to get the pitch of the display.");
-        return 0;
+        return 1;
     }
     else
         vc_state.pitch = buffer[5];
