@@ -6,15 +6,19 @@
 vc_state_t vc_state;
 
 // Message to read physical display dimensions
-uint32_t *get_screen_height_width() {
+resolution_t get_screen_height_width() {
 
     // request to the mailbox for getting vc memory (tag found in header)
     [[gnu::aligned(16)]] volatile uint32_t request[9] = {
         9 * 4, 0, MAILBOX_READ_PHYS_DIMENSION, 0, 0, 0, 0, 0, 0
     };
     uint32_t *buffer = mailbox_property_message(request);
+    resolution_t res = {
+        .height = buffer[6],
+        .width = buffer[5]
+    };
 
-    return buffer;
+    return res;
 }
 
 // Setup method for the framebuffer with options. More information:
@@ -72,10 +76,11 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     vc_state.framebuffer_start = (uint32_t *) buffer[18];
     vc_state.framebuffer_size = buffer[19];
 
-    buffer = get_screen_height_width();
+    // Ik this check is redundant anyway - but I am going step-by-step
+    resolution_t res = get_screen_height_width();
     println("[GRAPHICS] Display Resolution: {} x {}", F(buffer[5]), F(buffer[6]));
-    vc_state.width = buffer[5];
-    vc_state.height = buffer[6];
+    vc_state.width = res.width;
+    vc_state.height = res.height;
 
     [[gnu::aligned(16)]] volatile uint32_t
     get_pitch_req[] = {

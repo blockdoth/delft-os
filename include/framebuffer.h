@@ -83,6 +83,16 @@ typedef struct vc_state_t {
 extern vc_state_t vc_state;
 
 /*
+* A type to easily pass around resolutions, especially used in get_screen_height_width
+* See GitLab wiki for more
+*/
+typedef struct resolution_t {
+    uint32_t height;
+    uint32_t width;
+
+} resolution_t;
+
+/*
 * Method to setup the framebuffer with the given options.
 * See GitLab Wiki for options and more
 */
