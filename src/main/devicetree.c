@@ -4,7 +4,7 @@
 #include "stdlib/cstring.h"
 #include "stdlib/mem_utils.h"
 
-#define PRETTY_PRINT 1
+#define PRETTY_PRINT 0
 
 #if PRETTY_PRINT
 #include "stdlib/format.h"

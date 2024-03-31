@@ -11,7 +11,7 @@ set(LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld)
 #    message(FATAL_ERROR "You should set the CMAKE_LINKER_SHORT variable (e.g.: -DCMAKE_LINKER_SHORT=lld-18")
 #endif()
 
-set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -flto --ld-path=${CMAKE_LINKER} -mcpu=${CPU} -Wl,-T,${LINKER_SCRIPT} -nostdlib")
+set(CMAKE_EXE_LINKER_FLAGS "--target=${TARGET_ARCH} -flto --ld-path=${CMAKE_LINKER} -mcpu=${CPU} -Wl,-T,\"${LINKER_SCRIPT}\" -nostdlib")
 
 # Add kernel and loader sources
 
