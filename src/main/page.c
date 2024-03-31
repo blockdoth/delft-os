@@ -1,8 +1,6 @@
-#include "hardware/mmio.h"
 #include "stdlib/format.h"
 #include "page.h"
 #include "linker.h"
-#include "mailbox.h"
 #include "constants.h"
 #include "physical_allocator.h"
 
@@ -39,11 +37,21 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
     // create l1 entry if missing
     if (entry->type != 1) {
         l2_page_table_t *l2_page_table = allocate_page();
-        *entry = (l1_entry_t){
-            .coarse_entry = {
-                .type = 1,
-                .base_addr = ((uint32_t) l2_page_table - VIRTUAL_OFFSET) >> 10,
-            }
+        //clear table
+        for (uint32_t *i = (uint32_t *) l2_page_table;
+             i < (uint32_t *) l2_page_table + sizeof(l2_page_table_t) / sizeof(uint32_t); i++) {
+            *i = 0;
+        }
+        *entry = (l1_entry_t) {
+                .coarse_entry = {
+                        .base_addr = ((uint32_t) l2_page_table) >> 10,
+                        .domain = 0,
+                        .ecc_enabled = 0,
+                        .first_sbz = 0,
+                        .non_secure = 0,
+                        .second_sbz = 0,
+                        .type = 1,
+                }
         };
     }
 
@@ -53,17 +61,18 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
     if (l2entry->entry != 0) return nullptr;
 
     page_t *page = allocate_page();
-    *l2entry = (l2_entry_t){
-        .small_entry = {
-            .execute_never = 0,
-            .type = 1,
-            .access_perm_ext = 0,
-            .not_global = 0,
-            .bufferable = 0,
-            .cacheable = 0,
-            .access_perm = access_perm,
-            .base_addr = ((uint32_t) page - VIRTUAL_OFFSET) >> 12
-        }
+    *l2entry = (l2_entry_t) {
+            .small_entry = {
+                    .access_perm = access_perm,
+                    .access_perm_ext = 0,
+                    .base_addr = ((uint32_t) page) >> 12,
+                    .bufferable = 0,
+                    .cacheable = 0,
+                    .execute_never = 0,
+                    .not_global = 0,
+                    .type = 1,
+                    .type_ext = 0,
+            }
     };
 
     invalidate_registers();
@@ -80,7 +89,7 @@ void *allocate_l2_table(uint32_t addr, uint32_t access_perm) {
  */
 void invalidate_registers() {
     asm volatile(
-        "mcr p15, 0, %0, c7, c7, 0\n\t"
-        "mcr p15, 0, %0, c8, c7, 0\n\t"
-        "mcr p15, 0, %0, c7,c10, 4" :: "r" (0) : "memory");
+            "mcr p15, 0, %0, c7, c7, 0\n\t"
+            "mcr p15, 0, %0, c8, c7, 0\n\t"
+            "mcr p15, 0, %0, c7,c10, 4"::"r" (0) : "memory");
 }

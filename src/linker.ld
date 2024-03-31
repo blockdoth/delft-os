@@ -110,6 +110,8 @@ SECTIONS {
     } >higher AT>binary
 
 
+    kernel_main_end = .;
+
     /**
      * C compilers for ARM generate a special section containing exception
      * handling information, and there is no easy way to disable it in Clang.
