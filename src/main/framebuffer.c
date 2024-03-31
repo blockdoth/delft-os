@@ -61,26 +61,33 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
     };
     buffer = mailbox_property_message(setup_request);
 
-    if (buffer[1] == MAILBOX_RESPONSE_ERR || buffer[1] != MAILBOX_FULL_FLAG) {
+    if (buffer[1] == MAILBOX_RESPONSE_ERR) {
         println("[GRAPHICS ERROR] Failed to setup framebuffer.");
         return 0;
     } else
         println("[GRAPHICS] Success in setting up the framebuffer.");
 
+    // verify (even with tested before) set height and width
+    if (vc_setup_options->width != buffer[5]
+        || vc_setup_options->height != buffer[6]) {
+        println("[GRAPHICS ERROR] Failure when setting display resolution.");
+        return 0;
+    }
+    else {
+        vc_state.width = buffer[5];
+        vc_state.height = buffer[6];
+    }
+
     uint32_t bit_depth_response = buffer[10];
-    if (bit_depth_response != vc_setup_options->bit_depth)
+    if (bit_depth_response != vc_setup_options->bit_depth) {
         println("[GRAPHICS ERROR] Failed to set correct bit depth on display.");
+        return 0;
+    }
     else
         vc_state.bit_depth = bit_depth_response;
 
     vc_state.framebuffer_start = (uint32_t *) buffer[18];
     vc_state.framebuffer_size = buffer[19];
-
-    // Ik this check is redundant anyway - but I am going step-by-step
-    resolution_t res = get_screen_height_width();
-    println("[GRAPHICS] Display Resolution: {} x {}", F(buffer[5]), F(buffer[6]));
-    vc_state.width = res.width;
-    vc_state.height = res.height;
 
     [[gnu::aligned(16)]] volatile uint32_t
     get_pitch_req[] = {
@@ -89,7 +96,12 @@ uint32_t setup_framebuffer(const vc_setup_options_t *vc_setup_options) {
         0
     };
     buffer = mailbox_property_message(get_pitch_req);
-    vc_state.pitch = buffer[5];
+    if (buffer[1] == MAILBOX_RESPONSE_ERR) {
+        println("[GRAPHICS ERROR] Failed to get the pitch of the display.");
+        return 0;
+    }
+    else
+        vc_state.pitch = buffer[5];
 
     return 0;
 }
