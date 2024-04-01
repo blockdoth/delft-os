@@ -17,6 +17,11 @@ void *memset(void *dst, int c, size_t len) {
     return dst;
 }
 
+[[gnu::used, clang::no_builtin]]
+void *memclr(void *dst, size_t len) {
+    return memset(dst, 0, len);
+}
+
 // EABI functions
 
 [[gnu::used, clang::no_builtin]]
@@ -41,8 +46,7 @@ void __aeabi_memset8(void *dst, size_t n, int c) {
 
 [[gnu::used, clang::no_builtin]]
 void __aeabi_memclr(void *dst, size_t n) {
-    uint8_t *dp = dst;
-    for (size_t i = 0; i < n; i += 1) dp[i] = 0;
+    memclr(dst, n);
 }
 
 [[gnu::used, clang::no_builtin]]

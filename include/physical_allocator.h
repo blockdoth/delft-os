@@ -5,35 +5,30 @@
 
 
 // 512MiB: 512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE
-#define MAPPED_MEMORY   0x20000000
+#define MAPPED_MEMORY           0x20000000
 
 // Page has 2^12 bytes.
 // 4KiB: 4 * BYTES_IN_KBYTE * BITS_IN_BYTE
-#define PAGE_SIZE       4096
+#define PAGE_SIZE               4096
 
 // NUM_PAGES * 2
 // this includes the dummy 0-th node that we can't use
-#define NUM_NODES       262144
+#define NUM_NODES               262144
 
 // NUM_NODES - NUM_LEAF_NODES
 // this includes the dummy 0-th node that we can't use
-#define NUM_INTERNAL_NODES 131072
+#define NUM_INTERNAL_NODES      131072
 
-#define BITS_PER_NODE   2
+#define BITS_PER_NODE           2
 
 // ENTRY_SIZE / BITS_PER_NODE
-#define NODES_PER_ENTRY 16
+#define NODES_PER_ENTRY         16
 
 // NUM_NODES / NODES_PER_ENTRY
-#define NUM_ENTRIES     16384
+#define NUM_ENTRIES             16384
 
 // NUM_ENTRIES * ENTRY_SIZE / 4KB
-#define PFA_PAGES       16
-
-
-#define EMPTY           0b00
-#define PARTIAL         0b01
-#define FULL            0b10
+#define PFA_PAGES               16
 
 
 typedef struct {
@@ -45,12 +40,14 @@ typedef struct {
 } pfa_t;
 
 /**
- * Allocate a page
+ * Find a free page, mark it as used and return it.
+ * If it cannot find a free page, it will return NULL.
+ * returns physical addresses
  */
 void *allocate_page();
 
 /**
- * Free a page
+ * Mark the page this pointer is in as free, then propagate it up the tree.
  * @param ptr pointer to the page to be freed
  */
 [[gnu::unused]]

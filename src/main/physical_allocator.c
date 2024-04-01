@@ -15,6 +15,11 @@ static pfa_t *pfa;
 
 // utilities -------------------------------------------------------------------------------------
 
+#define EMPTY           0b00
+#define PARTIAL         0b01
+#define FULL            0b10
+#define MASK            0b11
+
 // Gets the index of the left child of index i.
 #define l_child(i) (2 * (i))
 
@@ -50,15 +55,15 @@ static pfa_t *pfa;
 
 // Get the k-th 2-bit tuple from the array.
 // Indexes can reach as much as 2^18 so we use uint32_t.
-static uint8_t get(uint32_t k) {
+static uint8_t get(const uint32_t k) {
     const uint32_t index = k / NODES_PER_ENTRY;
     const uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
-    return (pfa->entries[index] >> offset) & 0b11; // 0x3 is the bit mask for 2 bits (0b11)
+    return (pfa->entries[index] >> offset) & MASK; // 0x3 is the bit mask for 2 bits (0b11)
 }
 
 
 // Set the k-th 2-bit tuple in the array.
-static bool set(uint32_t k, uint32_t value) {
+static bool set(const uint32_t k, const uint32_t value) {
     // don't write out of bounds...
     if (k > NUM_NODES) {
         return false;
@@ -67,7 +72,7 @@ static bool set(uint32_t k, uint32_t value) {
     const uint32_t index = k / NODES_PER_ENTRY;
     const uint32_t offset = (k % NODES_PER_ENTRY) * BITS_PER_NODE;
 
-    const uint32_t mask = ~(0b11 << offset);
+    const uint32_t mask = ~(MASK << offset);
     // Invert the mask to clear the bits at the offset
 
     pfa->entries[index] = (pfa->entries[index] & mask) | (value << offset);
@@ -109,9 +114,6 @@ static void *set_page_used(uint32_t node) {
 
 // Public functions ------------------------------------------------------------------------------
 
-// Find a free page, mark it as used and return it.
-// If it cannot find a free page, it will return NULL.
-// returns physical addresses
 void *allocate_page() {
     uint32_t node = 1;
 
@@ -143,7 +145,6 @@ void *allocate_page() {
     return set_page_used(node);
 }
 
-// Mark the page this pointer is in as free, then propagate it up the tree.
 [[gnu::unused]]
 void free_page(void *ptr) {
     uint32_t node = pointer_to_index(ptr);
