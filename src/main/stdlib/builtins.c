@@ -55,7 +55,6 @@ void __aeabi_memclr8(void *dst, size_t n) {
 }
 
 [[gnu::used, clang::no_builtin]]
-
 void __aeabi_memclr4(void *dst, size_t n) {
     __aeabi_memclr(dst, n);
 }

@@ -10,7 +10,7 @@
  * @param n 32-bit unsigned integer
  * @return 0-indexed position of the most significant bit of n
  */
-inline uint8_t msb(const uint32_t n) {
+inline u8 msb(const u32 n) {
     return 31 - __builtin_clz(n | 1);
 }
 

@@ -1,8 +1,7 @@
 #ifndef PHYSICAL_ALLOCATOR_H
 #define PHYSICAL_ALLOCATOR_H
 
-#include "stdlib/stdint.h"
-
+#include "stdlib/types.h"
 
 // 512MiB: 512 * KBYTES_IN_MBYTE * BYTES_IN_KBYTE * BITS_IN_BYTE
 #define MAPPED_MEMORY           0x20000000
@@ -29,6 +28,15 @@
 
 // NUM_ENTRIES * ENTRY_SIZE / 4KB
 #define PFA_PAGES               16
+
+// Gets the index of the left child of index i.
+#define l_child(i) (2 * (i))
+
+// Gets the index of the right child of index i.
+#define r_child(i) (2 * (i) + 1)
+
+// Gets the index of the parent of index i.
+#define parent(i) ((i) / 2)
 
 
 typedef struct {

@@ -104,11 +104,7 @@ SECTIONS {
      */
     .rodata : { *( .rodata .rodata.* ) } >higher AT>binary
     .data   : { *( .data   .data.*   ) } >higher AT>binary
-    .bss    : {
-        *( .bss    .bss.*    )
-        bss_end = .;
-    } >higher AT>binary
-
+    .bss    : { *( .bss    .bss.*    ) } >higher AT>binary
 
     kernel_main_end = .;
 

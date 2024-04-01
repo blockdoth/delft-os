@@ -20,15 +20,6 @@ static pfa_t *pfa;
 #define FULL            0b10
 #define MASK            0b11
 
-// Gets the index of the left child of index i.
-#define l_child(i) (2 * (i))
-
-// Gets the index of the right child of index i.
-#define r_child(i) (2 * (i) + 1)
-
-// Gets the index of the parent of index i.
-#define parent(i) ((i) / 2)
-
 // round up to the nearest page amount
 #define nearest_page(size) (((size) + PAGE_SIZE - 1) / PAGE_SIZE)
 
