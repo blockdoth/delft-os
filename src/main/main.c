@@ -1,12 +1,13 @@
+#include "glyphs.h"
 #include "hardware/uart.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
 #include "stdlib/format.h"
 #include "mailbox.h"
-#include "page.h"
 #include "devicetree.h"
 #include "exception.h"
-#include "linker.h"
+#include "framebuffer.h"
+#include "stdlib/drawing.h"
 #include "physical_allocator.h"
 
 /**
@@ -44,6 +45,19 @@ void kmain(void *dtb) {
     init_kern_vector_table();
 
     enable_interrupts();
+
+    vc_setup_options_t vc_setup_options;
+    vc_setup_options.width = 1920;
+    vc_setup_options.height = 1080;
+    vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
+    vc_setup_options.bit_depth = 32;
+
+    if (setup_framebuffer(&vc_setup_options)) {
+        // TODO: if this block is entered, the framebuffer was not setup.
+    }
+    // draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
+    draw_string_ansi_pos(logo, 0, 0);
+    draw_string_ansi_pos("\033[38;5;210m\033[48;5;125mColour is a thing now... - and printing strings relatively normally now", 0, 65 * GLYPH_HEIGHT);
 
     println("entering loop");
     while (true) {

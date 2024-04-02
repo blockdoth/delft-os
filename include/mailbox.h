@@ -70,4 +70,8 @@ typedef struct board_info_t {
 uint8_t get_memory_segments(memory_segment_t* result);
 uint8_t get_board_info(board_info_t* info);
 
+// I am exposing these functions for the sake of
+// the VideoCore
+uint32_t *mailbox_property_message(volatile uint32_t *buffer);
+
 #endif
