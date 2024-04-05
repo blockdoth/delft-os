@@ -3,10 +3,17 @@
 #include <stddef.h>
 #include <stdlib/types.h>
 
+enum block_status {
+    FREE,
+    PARTIAL,
+    FULL
+};
+
 typedef struct block_struct {
     u16 size: 14;
-    u8 status: 2;
+    enum block_status status: 2;
     void *ptr;
+    struct block_struct *parent;
     struct block_struct *left;
     struct block_struct *right;
 } block_t;
@@ -19,6 +26,7 @@ typedef struct {
 
 #define MAX_BLOCKS (PAGE_SIZE / sizeof(block_t))
 #define MAX_PAGES 512
+
 
 bool kmalloc_init();
 

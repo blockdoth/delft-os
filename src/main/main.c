@@ -1,15 +1,14 @@
-#include <kmalloc.h>
-
-#include "hardware/uart.h"
-#include "hardware/timer.h"
-#include "hardware/interrupt.h"
-#include "stdlib/format.h"
-#include "mailbox.h"
-#include "page.h"
 #include "devicetree.h"
 #include "exception.h"
+#include "kmalloc.h"
 #include "linker.h"
+#include "mailbox.h"
+#include "page.h"
 #include "physical_allocator.h"
+#include "hardware/interrupt.h"
+#include "hardware/timer.h"
+#include "hardware/uart.h"
+#include "stdlib/format.h"
 
 /**
  * \brief kernel entry point (after boot)
@@ -20,6 +19,8 @@ void kmain(void *dtb) {
     // QEMU does not pass the DTB address in registers, but instead always
     // places it at a fixed location.  So if the DTB from the registers was 0,
     // it is assumed that QEMU is in use, and its DTB will be loaded instead.
+
+    // ReSharper disable once CppPointerToIntegralConversion
     if (!dtb) dtb = (void *) 0x10000;
     dtb += VIRTUAL_OFFSET;
 
@@ -49,12 +50,13 @@ void kmain(void *dtb) {
     if (!kmalloc_init())
         println("kmalloc init failed");
     else {
+        println("kmalloc initialized");
         u8 *obj = kmalloc(100);
         if (obj == nullptr) {
             println("kmalloc failed");
         } else {
-            println("kmalloc succeeded");
             obj[42] = 42;
+            println("kmalloc succeeded -- obj[42] = {}", F( obj[42]));
         }
     }
 

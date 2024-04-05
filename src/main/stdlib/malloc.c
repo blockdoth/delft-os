@@ -15,6 +15,16 @@
 #define FULL                0b10
 #define OVERFLOW            0b11
 
+// Gets the index of the left child of index i.
+#define get_right(i) (2 * (i))
+
+// Gets the index of the right child of index i.
+#define get_left(i) (2 * (i) + 1)
+
+// Gets the index of the parent of index i.
+#define get_parent(i) ((i) / 2)
+
+
 #define MAX_DEPTH           11
 #define HEADER_SIZE         (1 << (MAX_DEPTH - 2))
 #define MAX_ALLOCABLE       (1 << (MAX_DEPTH))
@@ -73,14 +83,14 @@ void *malloc(const size_t size) {
 
     // search for the first block that can fit the requested size
     while (depth > degree) {
-        const u16 left = l_child(index);
+        const u16 left = get_left(index);
         if ((get_status(left) & FULL) == 0) {
             index = left;
             depth--;
             continue;
         }
 
-        const u16 right = r_child(index);
+        const u16 right = get_right(index);
         if ((get_status(right) & FULL) == 0) {
             index = right;
             depth--;

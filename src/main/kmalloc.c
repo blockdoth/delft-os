@@ -1,42 +1,76 @@
 #include "kmalloc.h"
 
-#include <physical_allocator.h>
-#include <stdlib/builtins.h>
-#include <stdlib/format.h>
-
-#define FREE                0b00
-#define PARTIAL             0b01
-#define FULL                0b10
+#include "physical_allocator.h"
+#include "stdlib/builtins.h"
+#include "stdlib/format.h"
 
 
 static meta_t metadata[MAX_PAGES] = {0};
 static u32 metadata_size = 0;
 
-static block_t *block_tree = nullptr;
+block_t *block_tree = nullptr;
 static u32 block_tree_size = 0;
+
 
 static meta_t *new_page() {
     // allocatable memory
     void *page = allocate_page();
     if (page == nullptr) {
-        print("kmalloc: failed to allocate new page\n");
-        return nullptr;
-    }
-    memclr(page, PAGE_SIZE);
+        print("kmalloc: failed to allocate page\n");
 
-    block_tree[block_tree_size] = (block_t){
-        .size = PAGE_SIZE,
-        .status = FREE,
-        .ptr = page,
-        .left = nullptr,
-        .right = nullptr,
-    };
-    metadata[metadata_size] = (meta_t){
-        .page = page,
-        .max_allocable = PAGE_SIZE,
-        .blocks = &block_tree[block_tree_size++],
-    };
-    return &metadata[metadata_size++];
+        // TODO find out why the fuck this return statement causes the PA to fail????
+        // return nullptr;
+    }
+
+    meta_t *meta = metadata + metadata_size;
+    block_t *blocks = block_tree + block_tree_size + 1;
+
+    meta->max_allocable = PAGE_SIZE;
+    meta->page = page;
+    meta->blocks = blocks;
+
+    blocks->size = PAGE_SIZE;
+    blocks->status = FREE;
+    blocks->ptr = page;
+    blocks->left = nullptr;
+    blocks->right = nullptr;
+    blocks->parent = nullptr;
+
+    metadata_size++;
+    block_tree_size++;
+
+    return metadata;
+}
+
+static void update_tree(const block_t *block) {
+    if (block == nullptr) return;
+
+    block_t *parent = block->parent;
+    const enum block_status old_parent_status = parent->status;
+    const block_t *other = parent->left == block ? parent->right : parent->left;
+
+    switch (block->status) {
+        case FREE:
+            if (other->status == FREE) {
+                parent->status = FREE;
+                parent->left = nullptr;
+                parent->right = nullptr;
+            } else
+                parent->status = PARTIAL;
+            break;
+        case PARTIAL:
+            parent->status = PARTIAL;
+            break;
+        case FULL:
+            if (other->status == FULL)
+                parent->status = FULL;
+            else
+                parent->status = PARTIAL;
+            break;
+    }
+
+    if (old_parent_status != parent->status)
+        update_tree(parent);
 }
 
 static block_t *allocate_block(block_t *block, size_t size) {
@@ -46,31 +80,59 @@ static block_t *allocate_block(block_t *block, size_t size) {
         return block;
     }
 
-    block_t *left = block_tree + block_tree_size;
-    *left = (block_t){
+    if(block_tree_size + 2 >= MAX_BLOCKS) {
+        block_tree = allocate_page();
+        if (block_tree == nullptr) {
+            print("kmalloc: block page\n");
+            return nullptr;
+        }
+        memclr(block_tree, PAGE_SIZE);
+        block_tree_size = 0;
+    }
+
+    const bool left = block->size - size < size;
+
+    block_t *a = block_tree + block_tree_size;
+    *a = (block_t){
         .size = size,
         .status = FULL,
         .ptr = block->ptr,
         .left = nullptr,
         .right = nullptr,
+        .parent = block
     };
-    block_t *right = block_tree + block_tree_size + 1;
-    *right = (block_t){
+    block_t *b = block_tree + block_tree_size + 1;
+    *b = (block_t){
         .size = block->size - size,
         .status = FREE,
         .ptr = (void *) ((u32) block->ptr + size),
         .left = nullptr,
         .right = nullptr,
+        .parent = block
     };
 
     block_tree_size += 2;
 
     block->status = PARTIAL;
-    block->left = left;
-    block->right = right;
+    block->left = left ? a : b;
+    block->right = left ? b : a;
 
-    return left;
+    update_tree(block);
+    return a;
 }
+
+// static block_t *next_leaf(block_t *block) {
+//     if (block == nullptr) return nullptr;
+//     if (block->left == nullptr && block->right == nullptr) {
+//         // we are a leaf, find the next leaf
+//         +if(block->parent == nullptr) return nullptr;
+//         while (!is_left(block))
+//             block = block->parent;
+//
+//     }
+//
+// }
+
 
 static block_t *next_free_block(block_t *block, size_t size) {
     if (block == nullptr) return nullptr;
@@ -84,10 +146,11 @@ static block_t *next_free_block(block_t *block, size_t size) {
 bool kmalloc_init() {
     block_tree = allocate_page();
     if (block_tree == nullptr) {
-        print("kmalloc: failed to allocate block page\n");
+        print("kmalloc: block page\n");
         return false;
     }
     memclr(block_tree, PAGE_SIZE);
+
     return new_page();
 }
 
@@ -112,9 +175,16 @@ void *kmalloc(size_t size) {
     }
 
     // ReSharper disable once CppObjectMemberMightNotBeInitialized
+    // find the next free block that can fit the requested size
     block_t *block = next_free_block(meta.blocks, size);
-    if (block == nullptr) return nullptr;
+    if (block == nullptr)
+        // no block was found
+        return nullptr;
+
+    // allocate the block
     const block_t *allocated = allocate_block(block, size);
-    if (allocated == nullptr) return nullptr;
+    if (allocated == nullptr)
+        // allocation failed(?!)
+        return nullptr;
     return allocated->ptr;
 }

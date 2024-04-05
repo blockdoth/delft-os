@@ -20,6 +20,16 @@ static pfa_t *pfa;
 #define FULL            0b10
 #define MASK            0b11
 
+// Gets the index of the left child of index i.
+#define get_right(i) (2 * (i))
+
+// Gets the index of the right child of index i.
+#define get_left(i) (2 * (i) + 1)
+
+// Gets the index of the parent of index i.
+#define get_parent(i) ((i) / 2)
+
+
 // round up to the nearest page amount
 #define nearest_page(size) (((size) + PAGE_SIZE - 1) / PAGE_SIZE)
 
@@ -77,15 +87,15 @@ static bool set(const uint32_t k, const uint32_t value) {
 static void update_state_upwards(uint32_t node) {
     // update states upwards
     while (node != 0) {
-        const uint8_t l = get(l_child(node));
-        const uint8_t r = get(r_child(node));
+        const uint8_t l = get(get_right(node));
+        const uint8_t r = get(get_left(node));
 
         if (l ^ r) // if they are different
             set(node, PARTIAL);
         else
             set(node, l);
 
-        node = parent(node);
+        node = get_parent(node);
     }
 }
 
@@ -97,7 +107,7 @@ static void *set_page_used(uint32_t node) {
     if (!set(node, FULL)) return nullptr;
 
     void *return_ptr = index_to_pointer(node);
-    node = parent(node);
+    node = get_parent(node);
     update_state_upwards(node);
 
     return return_ptr;
@@ -105,15 +115,19 @@ static void *set_page_used(uint32_t node) {
 
 // Public functions ------------------------------------------------------------------------------
 
+[[gnu::used]]
 void *allocate_page() {
     uint32_t node = 1;
 
-    if (get(node) == FULL) return nullptr;
+    if (get(node) == FULL) {
+        print("root is full\n");
+        return nullptr;
+    }
 
     // track down leaf
     while (!is_leaf(node)) {
-        const uint32_t l_index = l_child(node);
-        const uint32_t r_index = r_child(node);
+        const uint32_t l_index = get_right(node);
+        const uint32_t r_index = get_left(node);
 
         const uint8_t l = get(l_index);
         const uint8_t r = get(r_index);
@@ -140,7 +154,7 @@ void free_page(void *ptr) {
     uint32_t node = pointer_to_index(ptr);
     set(node, EMPTY);
 
-    node = parent(node);
+    node = get_parent(node);
 
     update_state_upwards(node);
 }
