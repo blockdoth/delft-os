@@ -99,7 +99,7 @@ void *malloc(const size_t size) {
 
         // if (index % 2)
         // we are the right child. the left child is full, and so are we. but we are here because the parent
-        // indicated that it is not full. this implies
+        // indicated that it is not full.
     }
 
     // we are now at the desired depth and have found the desired block

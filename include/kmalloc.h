@@ -32,6 +32,8 @@ bool kmalloc_init();
 
 void *kmalloc(size_t size);
 
-void kfree(void *ptr, size_t size);
+void kfree(void *ptr);
+
+void print_meta(meta_t *meta);
 
 #endif //KMALLOC_H

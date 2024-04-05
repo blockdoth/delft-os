@@ -107,7 +107,7 @@ void handle_irq(void) {
     // https://clang.llvm.org/docs/AttributeReference.html#id510
 
     uint32_t basic_pending = interrupt_registers->irq_basic_pending;
-    debug(basic_pending, .base = 2);
+    // debug(basic_pending, .base = 2);
 
     if (basic_pending & (1 << 8)) {
         const uint32_t pending_1 = interrupt_registers->irq_pending_1;

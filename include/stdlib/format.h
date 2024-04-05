@@ -147,4 +147,13 @@ void write(__format_argument_t arg);
 // Receives a format string, the number of variable arguments, and an array of arguments.
 void __print_internal(string_t format, uint32_t arg_num, __format_argument_t args[static arg_num]);
 
+/**
+ * Helper function to generate a prefix for indentation.
+ * @param level indent level
+ * @return a string of spaces
+ */
+inline string_t indent(const uint8_t level) {
+    return (string_t){"                                                                 ", level * 2};
+}
+
 #endif

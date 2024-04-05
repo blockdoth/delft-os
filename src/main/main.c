@@ -51,19 +51,25 @@ void kmain(void *dtb) {
         println("kmalloc init failed");
     else {
         println("kmalloc initialized");
-        u8 *obj = kmalloc(100);
-        if (obj == nullptr) {
+        void *ptr = kmalloc(2049);
+        void *ptr2 = kmalloc(1000);
+        void *ptr3 = kmalloc(1000);
+        if (!ptr || !ptr2 || !ptr3) {
             println("kmalloc failed");
         } else {
-            obj[42] = 42;
-            println("kmalloc succeeded -- obj[42] = {}", F( obj[42]));
+            println("kmalloc succeeded");
+            kfree(ptr);
+            kfree(ptr2);
+            void* ptr4 = kmalloc(100);
+            kfree(ptr3);
+            kfree(ptr4);
         }
     }
 
 
     println("entering loop");
     while (true) {
-        println("loop 🔄");
+        // println("loop 🔄");
         sleep(1000000);
     }
 }
