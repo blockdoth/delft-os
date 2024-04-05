@@ -29,7 +29,7 @@ void write_uint32(uint32_t number, uint8_t base) {
                 rem = number % 10;
         }
 
-        *top = "0123456789abcdefghijklmnopqrstuvwxyz"[rem];
+        *top = "0123456789abcdef"[rem];
         top++;
         number = div;
     }

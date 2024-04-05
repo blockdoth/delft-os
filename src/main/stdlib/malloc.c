@@ -49,14 +49,18 @@ void *malloc(const size_t size) {
             return nullptr;
     }
 
-    // the largest power of 2 that is smaller than (or equal to) size
-    const u8 degree = msb(size);
-    if (degree >= MAX_DEPTH)
-        // too large
+    if (!size)
+        // we can't allocate 0 bytes
         return nullptr;
 
     if (get_status(0) & FULL)
         // the root is full
+        return nullptr;
+
+    // the largest power of 2 that is smaller than (or equal to) size
+    const u8 degree = msb(size);
+    if (degree >= MAX_DEPTH)
+        // too large
         return nullptr;
 
     // The root of the tree is located at index 0 and represents a block of
@@ -83,9 +87,9 @@ void *malloc(const size_t size) {
             continue;
         }
 
-        // if(index % 2);
+        // if (index % 2)
         // we are the right child. the left child is full, and so are we. but we are here because the parent
-        // indicated that it is not full.
+        // indicated that it is not full. this implies
     }
 
     // we are now at the desired depth and have found the desired block

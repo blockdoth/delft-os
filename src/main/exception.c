@@ -55,7 +55,7 @@ void handle_undef_instruction(void) {
     asm volatile("mov %[result], r14" : [result] "=r" (addr));
     addr -= 0x4u;
 
-    println("Undefined instruction at address {}", F(addr, .base = 16));
+    println("Undefined instruction at {}", F(addr, .base = 16));
 }
 
 [[gnu::used]]
@@ -68,7 +68,7 @@ void handle_software_interrupt(void) {
     asm volatile("mov %[result], r7" : [result] "=r" (syscall_num));
 
     // TODO: save registers r0-r6 and service syscalls
-    println("Software interrupt with syscall number {}", F(syscall_num));
+    println("syscall {}", F(syscall_num));
 }
 
 [[gnu::used]]
@@ -110,8 +110,8 @@ void handle_irq(void) {
     debug(basic_pending, .base = 2);
 
     if (basic_pending & (1 << 8)) {
-        uint32_t pending_1 = interrupt_registers->irq_pending_1;
-        debug(pending_1, .base = 2);
+        const uint32_t pending_1 = interrupt_registers->irq_pending_1;
+        // debug(pending_1, .base = 2);
 
         // TODO call timer handler (it should clear the correct match and do other things)
         if (pending_1 & (1 << 0)) {
@@ -127,8 +127,8 @@ void handle_irq(void) {
             println("TODO");
         }
     } else if (basic_pending & (1 << 9)) {
-        uint32_t pending_2 = interrupt_registers->irq_pending_2;
-        debug(pending_2, .base = 2);
+        // uint32_t pending_2 = interrupt_registers->irq_pending_2;
+        // debug(pending_2, .base = 2);
 
         // TODO handle other interrupts
         println("TODO");

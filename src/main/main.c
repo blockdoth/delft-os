@@ -1,3 +1,5 @@
+#include <kmalloc.h>
+
 #include "hardware/uart.h"
 #include "hardware/timer.h"
 #include "hardware/interrupt.h"
@@ -25,7 +27,7 @@ void kmain(void *dtb) {
 
     memory_segment_t mem_info;
     if (get_memory_segments(&mem_info) == 1) {
-        println("[ERROR]: Failed to get memory");
+        println("Failed to get memory!");
     } else {
         println("ARM RAM from {}; size= {}", F(mem_info.addr,.base = 16), F(mem_info.size,.base = 16));
     }
@@ -39,11 +41,23 @@ void kmain(void *dtb) {
     }
 
     init_pa(&kernel_main_end, mem_info.size);
-
     println("initing kernel vector table");
     init_kern_vector_table();
-
     enable_interrupts();
+
+
+    if (!kmalloc_init())
+        println("kmalloc init failed");
+    else {
+        u8 *obj = kmalloc(100);
+        if (obj == nullptr) {
+            println("kmalloc failed");
+        } else {
+            println("kmalloc succeeded");
+            obj[42] = 42;
+        }
+    }
+
 
     println("entering loop");
     while (true) {

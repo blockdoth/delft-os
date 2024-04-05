@@ -126,8 +126,7 @@ void *allocate_page() {
             node = r_index;
         } else {
             // both are full(?!)
-            println("we somehow got into a part of the tree that doesn't have "
-                "space... inconsistent data?? (very bad)");
+            println("inconsistent data?? (very bad)");
             debug(l_index);
             debug(r_index);
             return nullptr;
@@ -170,4 +169,5 @@ void init_pa(const void *memory_start, const uint32_t memory_size) {
     for (void *iter = shared_memory_start; iter < (void *) MAPPED_MEMORY; iter += PAGE_SIZE) {
         set_page_used(pointer_to_index(iter));
     }
+    print("PA initialized (page size: " xstr(PAGE_SIZE) ")\n");
 }
