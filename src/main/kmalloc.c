@@ -300,7 +300,8 @@ void print_meta(const meta_t *meta) {
 }
 
 bool kmalloc_init() {
-    mlog("initializing kmalloc\nmax blocks: {}", F(MAX_BLOCKS));
+    mlog("initializing kmalloc\nmax blocks: {}\nblock_t size: {}\nmax pages: {}", F(MAX_BLOCKS), F(sizeof(block_t),
+             .base = 10), F(MAX_PAGES));
     block_tree = allocate_page();
     if (block_tree == nullptr) {
         mlog("block page allocation failed\n");

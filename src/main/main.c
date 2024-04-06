@@ -90,20 +90,20 @@ void kmain(void *dtb) {
     }
 
 
-    vc_setup_options_t vc_setup_options;
-    vc_setup_options.width = 1920;
-    vc_setup_options.height = 1080;
-    vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
-    vc_setup_options.bit_depth = 32;
-
-    if (setup_framebuffer(&vc_setup_options)) {
-        // TODO: if this block is entered, the framebuffer was not setup.
-    }
-    // draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
-    draw_string_ansi_pos(logo, 0, 0);
-    draw_string_ansi_pos(
-        "\033[38;5;210m\033[48;5;125mColour is a thing now... - and printing strings relatively normally now", 0,
-        65 * GLYPH_HEIGHT);
+    // vc_setup_options_t vc_setup_options;
+    // vc_setup_options.width = 1920;
+    // vc_setup_options.height = 1080;
+    // vc_setup_options.pixel_order = PIXEL_ORDER_RGB;
+    // vc_setup_options.bit_depth = 32;
+    //
+    // if (setup_framebuffer(&vc_setup_options)) {
+    //     // TODO: if this block is entered, the framebuffer was not setup.
+    // }
+    // // draw_string_ansi_pos("\033[38;5;123mSomething", 0, 0);
+    // draw_string_ansi_pos(logo, 0, 0);
+    // draw_string_ansi_pos(
+    //     "\033[38;5;210m\033[48;5;125mColour is a thing now... - and printing strings relatively normally now", 0,
+    //     65 * GLYPH_HEIGHT);
 
     println("entering loop");
     while (true) {
