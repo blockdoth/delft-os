@@ -78,8 +78,7 @@ static meta_t *new_page() {
 static void propagate(const index_t block_idx) {
     // static_assert(sizeof(block_t) == 8, "block_t is not 8 bytes");
     if (block_idx == 0) return;
-    block_t *block = get_block(block_idx);
-    if (block->parent == 0) return;
+    const block_t *block = get_block(block_idx);
 
     // println("propagating {} 0x{} {}b", F(block_idx), F((u32) block, .base = 16), F(block->size));
 
@@ -95,8 +94,17 @@ static void propagate(const index_t block_idx) {
             parent->left = 0;
         else
             parent->right = 0;
+        if (block->parent == 0) {
+            for (int i = 0; i < metadata_size; ++i) {
+                if (metadata[i].blocks == block_idx) {
+                    metadata[i].blocks = 0;
+                    break;
+                }
+            }
+        }
         return propagate(block->parent);
     }
+
 
     switch (block->status) {
         case PARTIAL: {
@@ -243,7 +251,6 @@ static free_block_t find_free_block(meta_t *meta, const size_t size) {
     return next_free_block(size, meta->blocks, meta->page);
 }
 
-[[gnu::noinline]]
 static index_t find_block(const void *ptr, const index_t block_idx, const void *loc) {
     mlog("searching for block @ 0x{} from idx {} at 0x{}", F((u32) ptr, .base = 16), F(block_idx),
          F((u32) loc, .base = 16));

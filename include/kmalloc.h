@@ -10,7 +10,8 @@ enum block_status {
 
 typedef u16 index_t;
 
-typedef struct block_struct {
+
+typedef struct [[gnu::packed]] {
     u16 size: 13;
     enum block_status status: 1;
     index_t parent: 9;
@@ -19,7 +20,7 @@ typedef struct block_struct {
 } block_t;
 
 
-typedef struct {
+typedef struct [[gnu::packed]] {
     void *page;
     index_t blocks: 9;
 } meta_t;

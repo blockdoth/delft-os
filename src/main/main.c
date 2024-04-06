@@ -1,7 +1,5 @@
 #include "devicetree.h"
 #include "exception.h"
-#include "framebuffer.h"
-#include "glyphs.h"
 #include "kmalloc.h"
 #include "linker.h"
 #include "mailbox.h"
@@ -10,7 +8,6 @@
 #include "hardware/interrupt.h"
 #include "hardware/timer.h"
 #include "hardware/uart.h"
-#include "stdlib/drawing.h"
 #include "stdlib/format.h"
 
 static void *alloc_and_fill(size_t size) {
@@ -86,6 +83,8 @@ void kmain(void *dtb) {
             kfree(ptr3);
             kfree(ptr);
             kfree(ptr4);
+            ptr = alloc_and_fill(100);
+            kfree(ptr);
         }
     }
 
