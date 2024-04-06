@@ -1,82 +1,121 @@
+// ReSharper disable CppObjectMemberMightNotBeInitialized
 #include "kmalloc.h"
 
 #include "physical_allocator.h"
 #include "stdlib/builtins.h"
 #include "stdlib/format.h"
 
+#define MAX_BLOCKS (PAGE_SIZE / sizeof(block_t))
+#define MAX_PAGES 512
+
+#define get_block(idx) (block_tree - 1 + (idx))
+
+// make this 0 to disable logging
+#if 1
+#define mlog(fmt, ...) println("[kmalloc] " fmt, ##__VA_ARGS__)
+#else
+#define mlog(fmt, ...)
+#endif
+
+typedef struct {
+    index_t idx: 9;
+    void *ptr;
+} free_block_t;
+
+
+// static const int m = sizeof(block_t);
 
 static meta_t metadata[MAX_PAGES] = {0};
-static u32 metadata_size = 0;
+static u16 metadata_size = 0;
 
-block_t *block_tree = nullptr;
-static u32 block_tree_size = 0;
+static block_t *block_tree = nullptr;
+static index_t block_tree_size = 0;
+static index_t block_free_hint = 0;
+
+
+static index_t create_block() {
+    while (block_free_hint < block_tree_size && block_tree[block_free_hint].size)
+        block_free_hint++;
+    if (block_free_hint == block_tree_size)
+        block_tree_size++;
+    return ++block_free_hint;
+}
+
+static void free_block(const index_t block_idx) {
+    if (block_idx == 0) return;
+    mlog("freeing block {}", F(block_idx));
+    block_t *block = get_block(block_idx);
+    block->size = 0;
+    // if (block->parent) {
+    //     block_t *parent = get_block(block->parent);
+    //     if (parent->left == block_idx)
+    //         parent->left = 0;
+    //     else
+    //         parent->right = 0;
+    // }
+    if (block_idx < block_free_hint)
+        block_free_hint = block_idx;
+}
 
 
 static meta_t *new_page() {
+    mlog("allocating new page");
     // allocatable memory
     void *page = allocate_page();
     if (page == nullptr) {
-        print("kmalloc: failed to allocate page\n");
+        mlog("failed to allocate page\n");
         return nullptr;
     }
 
-    meta_t *meta = metadata + metadata_size;
-    block_t *blocks = block_tree + block_tree_size;
-
-    meta->max_allocable = PAGE_SIZE;
-    meta->page = page;
-    meta->blocks = blocks;
-
-    blocks->size = PAGE_SIZE;
-    blocks->status = FREE;
-    blocks->ptr = page;
-    blocks->left = nullptr;
-    blocks->right = nullptr;
-    blocks->parent = nullptr;
-
-    metadata_size++;
-    block_tree_size++;
-
-    return metadata;
+    meta_t *meta = metadata + metadata_size++;
+    *meta = (meta_t){
+        .blocks = 0,
+        .page = page,
+    };
+    return meta;
 }
 
-static void update_tree(block_t *block) {
-    if (block == nullptr || block->parent == nullptr) return;
+static void propagate(const index_t block_idx) {
+    // static_assert(sizeof(block_t) == 8, "block_t is not 8 bytes");
+    if (block_idx == 0) return;
+    block_t *block = get_block(block_idx);
+    if (block->parent == 0) return;
 
-    println("propagating 0x{}", F((u32) block, .base = 16));
+    // println("propagating {} 0x{} {}b", F(block_idx), F((u32) block, .base = 16), F(block->size));
 
-    block_t *parent = block->parent;
-    const enum block_status old_parent_status = parent->status;
-    block_t *other = parent->left == block ? parent->right : parent->left;
+    block_t *parent = get_block(block->parent);
+    const index_t other_idx = parent->left == block_idx ? parent->right : parent->left;
+
+    if (block->size == 0) {
+        if (other_idx == 0)
+            free_block(block->parent);
+        else
+            parent->status = PARTIAL;
+        if (parent->left == block_idx)
+            parent->left = 0;
+        else
+            parent->right = 0;
+        return propagate(block->parent);
+    }
 
     switch (block->status) {
-        case FREE:
-            if (other->status == FREE) {
-                parent->status = FREE;
-                parent->left = nullptr;
-                parent->right = nullptr;
-                block->size = 0;
-                other->size = 0;
-            } else
-                parent->status = PARTIAL;
-            break;
-        case PARTIAL:
+        case PARTIAL: {
             parent->status = PARTIAL;
             break;
+        }
         case FULL:
-            if (other->status == FULL)
+            if (get_block(other_idx)->status == FULL)
                 parent->status = FULL;
             else
                 parent->status = PARTIAL;
             break;
     }
-
-    if (old_parent_status != parent->status)
-        update_tree(parent);
+    propagate(block->parent);
 }
 
-static u16 compress(block_t *tree) {
-    block_t *reader = tree;
+[[maybe_unused]]
+static index_t compress(block_t *tree) {
+    const block_t *reader = tree;
     block_t *writer = tree;
     while (reader < tree + block_tree_size) {
         if (reader->size == 0) {
@@ -87,106 +126,184 @@ static u16 compress(block_t *tree) {
         writer++;
         reader++;
     }
+    block_tree_size = writer - tree;
     return reader - writer;
 }
 
-static block_t *allocate_block(block_t *block, size_t size) {
-    if (block->status || size > block->size) return nullptr;
+static void *allocate_block(const index_t block_idx, const size_t size, void *ptr) {
+    mlog("attempting to allocate {}b block at idx {}", F(size), F(block_idx));
+
+    block_t *block = get_block(block_idx);
+
+    if (block->status || size > block->size)
+        // can't allocate a block that is already allocated or too small
+        return nullptr;
+
     if (block->size == size) {
+        // block is the perfect size
         block->status = FULL;
-        return block;
+        propagate(block_idx);
+        return ptr;
     }
 
-    if (block_tree_size + 2 >= MAX_BLOCKS) {
-        if (compress(block_tree) < 2) {
-            block_tree = allocate_page();
-            if (block_tree == nullptr) {
-                print("kmalloc: block page\n");
-                return nullptr;
-            }
-            memclr(block_tree, PAGE_SIZE);
-            block_tree_size = 0;
-        }
-    }
-
+    // split the block
+    mlog("splitting block {} into {} and {}", F(block_idx), F(size), F(block->size - size));
     block->status = PARTIAL;
+    const index_t idx = create_block();
+    block_t *new_block = get_block(idx);
+    *new_block = (block_t){
+        .left = 0,
+        .parent = block_idx,
+        .right = 0,
+        .size = size,
+        .status = FULL,
+    };
 
-    block->left = block_tree + block_tree_size;
-    block->left->ptr = block->ptr;
-    block->left->left = nullptr;
-    block->left->right = nullptr;
-    block->left->parent = block;
-
-    block->right = block_tree + block_tree_size + 1;
-    block->right->left = nullptr;
-    block->right->right = nullptr;
-    block->right->parent = block;
-
-    block_tree_size += 2;
-    update_tree(block);
-
-    if (block->size - size > size) {
-        block->left->size = size;
-        block->left->status = FULL;
-        block->right->ptr = block->ptr + size;
-        block->right->size = block->size - size;
-        block->right->status = FREE;
-
-        return block->left;
+    if (block->size - size > size) block->left = idx;
+    else {
+        block->right = idx;
+        ptr += block->size - size;
     }
 
-    block->left->size = block->size - size;
-    block->left->status = FREE;
-    block->right->ptr = block->ptr + block->size - size;
-    block->right->size = size;
-    block->right->status = FULL;
-
-    return block->right;
+    propagate(idx);
+    mlog("allocated block @ 0x{}", F((u32) ptr, .base = 16));
+    return ptr;
 }
 
-// static block_t *next_leaf(block_t *block) {
-//     if (block == nullptr) return nullptr;
-//     if (block->left == nullptr && block->right == nullptr) {
-//         // we are a leaf, find the next leaf
-//         +if(block->parent == nullptr) return nullptr;
-//         while (!is_left(block))
-//             block = block->parent;
-//
-//     }
-//
-// }
+static free_block_t next_free_block(const size_t size, const index_t block_idx, void *loc) {
+    mlog("searching for block of size {} at idx {} from 0x{}", F(size, .base = 10), F(block_idx),
+         F((u32) loc, .base = 16));
 
+    if (block_idx == 0)
+        // no block found
+        return (free_block_t){0};
 
-static block_t *next_free_block(block_t *block, size_t size) {
-    if (block == nullptr || block->status == FULL || block->size < size) return nullptr;
-    if (block->status == FREE && block->size >= size) return block;
+    block_t *block = get_block(block_idx);
+    mlog("\tblock @ 0x{}: {}b {}", F((u32) block, .base = 16), F(block->size), F((u8) block->status));
 
-    block_t *left = next_free_block(block->left, size);
-    if (left != nullptr) return left;
-    return next_free_block(block->right, size);
+    if (block->status == FULL || block->size < size)
+        // not enough space in this block
+        return (free_block_t){0};
+
+    if (block->left) {
+        // search the left branch
+        free_block_t free = next_free_block(size, block->left, loc);
+        if (free.idx) return free;
+
+        if (block->right) {
+            // search the right branch
+            free = next_free_block(size, block->right, loc + get_block(block->left)->size);
+            if (free.idx) return free;
+            // no free block found
+            return (free_block_t){0};
+        }
+        // no right branch, allocate a new block
+        const index_t idx = create_block();
+        block_t *new_block = get_block(idx);
+        *new_block = (block_t){
+            .left = 0,
+            .parent = block_idx,
+            .right = 0,
+            .size = block->size - get_block(block->left)->size,
+            .status = PARTIAL,
+        };
+        block->right = idx;
+        return (free_block_t){idx, loc + get_block(block->left)->size};
+    }
+    // no left branch, allocate a new block
+    const index_t idx = create_block();
+    block_t *new_block = get_block(idx);
+    *new_block = (block_t){
+        .left = 0,
+        .parent = block_idx,
+        .right = 0,
+        .size = block->right ? block->size - get_block(block->right)->size : size,
+        .status = PARTIAL,
+    };
+    block->left = idx;
+    return (free_block_t){idx, loc};
 }
 
-void print_blocks(block_t *block, u16 level) {
-    if (block == nullptr) return;
-    string_t str = {.start = &"EPF"[block->status], .length = 1};
-    println("{}{} | {}b @ {}",
-            F(indent(level)), F(str), F(block->size), F((u32) block->ptr, .base = 16));
-    print_blocks(block->left, level + 1);
-    print_blocks(block->right, level + 1);
+static free_block_t find_free_block(meta_t *meta, const size_t size) {
+    if (meta->blocks == 0) {
+        // create a new block
+        const index_t idx = create_block();
+        block_t *new_block = get_block(idx);
+        *new_block = (block_t){
+            .left = 0,
+            .parent = 0,
+            .right = 0,
+            .size = PAGE_SIZE,
+            .status = PARTIAL,
+        };
+        meta->blocks = idx;
+
+        return (free_block_t){idx, meta->page};
+    }
+    return next_free_block(size, meta->blocks, meta->page);
 }
 
-void print_meta(meta_t *meta) {
-    print(
-        "\nmalloc meta\n===========\navailable: {}\n\nblocks\n------\n",
-        F(meta->max_allocable)
-    );
-    print_blocks(meta->blocks, 1);
+[[gnu::noinline]]
+static index_t find_block(const void *ptr, const index_t block_idx, const void *loc) {
+    mlog("searching for block @ 0x{} from idx {} at 0x{}", F((u32) ptr, .base = 16), F(block_idx),
+         F((u32) loc, .base = 16));
+    if (block_idx == 0) return 0;
+    if (loc > ptr)
+        // we've gone too far
+        return 0;
+
+    const block_t *block = get_block(block_idx);
+
+    if (!block->left && !block->right) {
+        // we've reached a leaf
+        if (loc == ptr)
+            // found the block
+            return block_idx;
+        return 0;
+    }
+
+
+    // try the left branch
+    index_t left = find_block(ptr, block->left, loc);
+    if (left) return left;
+    // try the right branch
+    return find_block(ptr, block->right, loc + get_block(block->left)->size);
+    // dont need to check if right is 0 because we know it's not a leaf
+}
+
+static void print_blocks(const index_t block_idx, u32 loc, const u16 level) {
+    if (block_idx == 0) return;
+
+    const block_t *block = get_block(block_idx);
+
+    string_t str = {.start = &"PF"[block->status], .length = 1};
+    println("{}{} | {}b @ 0x{} [{}]",
+            F(indent(level)), F(str), F(block->size), F(loc, .base = 16), F(block_idx));
+
+    if (!block->left && block->status == PARTIAL)
+        println("{}E", F(indent(level + 1)));
+    else
+        print_blocks(block->left, loc, level + 1);
+
+    if (!block->right && block->status == PARTIAL)
+        println("{}E", F(indent(level + 1)));
+    else
+        print_blocks(block->right,
+                     // loc + get_block(block->left)->size,
+                     loc + block->size - (block->right ? get_block(block->right)->size : 0),
+                     level + 1);
+}
+
+void print_meta(const meta_t *meta) {
+    print("\nmalloc meta\n===========\nblocks\n------\n");
+    print_blocks(meta->blocks, (u32) meta->page, 1);
 }
 
 bool kmalloc_init() {
+    mlog("initializing kmalloc\nmax blocks: {}", F(MAX_BLOCKS));
     block_tree = allocate_page();
     if (block_tree == nullptr) {
-        print("kmalloc: block page\n");
+        mlog("block page allocation failed\n");
         return false;
     }
     memclr(block_tree, PAGE_SIZE);
@@ -200,61 +317,66 @@ void *kmalloc(size_t size) {
         // we can't allocate 0 bytes or more than a page (for now)
         return nullptr;
 
-    meta_t meta;
+    mlog("allocating {} bytes", F(size));
+
+    meta_t *meta = nullptr;
     // search for a page that can fit the requested size
     for (u32 i = 0; i < metadata_size; i++) {
-        if (metadata[i].max_allocable >= size) {
-            meta = metadata[i];
+        if (metadata[i].blocks == 0) {
+            mlog("found empty page");
+            meta = metadata + i;
+            break;
+        }
+        const block_t *root = get_block(metadata[i].blocks);
+        if (root->status != FULL && root->size >= size) {
+            meta = metadata + i;
             break;
         }
         // if we reach the end of the metadata, we need to allocate a new page
         if (i == metadata_size - 1) {
-            meta = *new_page();
+            meta = new_page();
             break;
         }
     }
 
-    // println("searching for block from 0x{}", F((u32) meta.blocks, .base = 16));
+    if (meta == nullptr) {
+        mlog("failed to find page\n");
+        return nullptr;
+    }
 
-    // ReSharper disable once CppObjectMemberMightNotBeInitialized
-    // find the next free block that can fit the requested size
-    block_t *block = next_free_block(meta.blocks, size);
-    if (block == nullptr)
+    const free_block_t fb = find_free_block(meta, size);
+
+    if (!fb.idx)
         // no block was found
         return nullptr;
 
-    // println("found block @ 0x{}", F((u32) block, .base = 16));
+    mlog("found block @ 0x{}", F((u32) fb.ptr, .base = 16));
 
     // allocate the block
-    const block_t *allocated = allocate_block(block, size);
+    void *allocated = allocate_block(fb.idx, size, fb.ptr);
     if (allocated == nullptr)
         // allocation failed(?!)
         return nullptr;
-    print_meta(&meta);
-    return allocated->ptr;
+
+    print_meta(meta);
+    return allocated;
 }
 
 void kfree(void *ptr) {
-    println("freeing 0x{}", F((u32) ptr, .base = 16));
+    mlog("freeing 0x{}", F((u32) ptr, .base = 16));
     // find the block that contains the pointer
     for (u32 i = 0; i < metadata_size; ++i) {
-        if (metadata[i].page > ptr || metadata[i].page + PAGE_SIZE < ptr) continue;
-        block_t *block = metadata[i].blocks;
-        while (block->ptr != ptr) {
-            if (block->right != nullptr && block->right->ptr > ptr) block = block->left;
-            else block = block->right;
-            if (block == nullptr) goto failed;
-        }
-        while (block->left != nullptr || block->right != nullptr) {
-            if (block->left != nullptr) block = block->left;
-            else block = block->right;
-        }
-        println("found block @ 0x{}", F((u32) block, .base = 16));
-        block->status = FREE;
-        update_tree(block);
+        if (metadata[i].page > ptr || metadata[i].page + PAGE_SIZE <= ptr)
+            continue;
+        const index_t block_idx = find_block(ptr, metadata[i].blocks, metadata[i].page);
+        if (!block_idx) break;
+        index_t size = get_block(block_idx)->size;
+        mlog("found block {} of size {}", F(block_idx), F(size));
+        free_block(block_idx);
+        memclr(ptr, size);
+        propagate(block_idx);
         print_meta(metadata + i);
         return;
     }
-failed:
-    println("failed to free 0x{}", F((u32) ptr, .base = 16));
+    mlog("failed to free 0x{}", F((u32) ptr, .base = 16));
 }

@@ -4,28 +4,25 @@
 #include <stdlib/types.h>
 
 enum block_status {
-    FREE,
     PARTIAL,
     FULL
 };
 
+typedef u16 index_t;
+
 typedef struct block_struct {
-    u16 size: 14;
-    enum block_status status: 2;
-    void *ptr;
-    struct block_struct *parent;
-    struct block_struct *left;
-    struct block_struct *right;
+    u16 size: 13;
+    enum block_status status: 1;
+    index_t parent: 9;
+    index_t left: 9;
+    index_t right: 9;
 } block_t;
+
 
 typedef struct {
     void *page;
-    block_t *blocks;
-    u32 max_allocable;
+    index_t blocks: 9;
 } meta_t;
-
-#define MAX_BLOCKS (PAGE_SIZE / sizeof(block_t))
-#define MAX_PAGES 512
 
 
 bool kmalloc_init();
@@ -34,6 +31,6 @@ void *kmalloc(size_t size);
 
 void kfree(void *ptr);
 
-void print_meta(meta_t *meta);
+void print_meta(const meta_t *meta);
 
 #endif //KMALLOC_H

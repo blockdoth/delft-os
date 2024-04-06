@@ -13,6 +13,16 @@ void *memcpy(void *dst, const void *src, size_t len) {
 [[gnu::used, clang::no_builtin]]
 void *memset(void *dst, int c, size_t len) {
     uint8_t *dp = dst;
+    while ((u32) dp % 4 && len--) *dp++ = c;
+    u64 l = c;
+    l |= l << 8;
+    l |= l << 16;
+    l |= l << 32;
+    while (len >= 8) {
+        *(u64 *) dp = l;
+        dp += 8;
+        len -= 8;
+    }
     while (len--) *dp++ = c;
     return dst;
 }

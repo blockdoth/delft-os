@@ -10,6 +10,21 @@
 #include "hardware/uart.h"
 #include "stdlib/format.h"
 
+static void *alloc_and_fill(size_t size) {
+    void *ptr = kmalloc(size);
+    if (ptr == nullptr) {
+        println("kmalloc failed");
+        return NULL;
+    }
+    static char str[] = "theendisnever";
+    u8 k = 0;
+    for (size_t i = 0; i < size; i++) {
+        if (k == 13) k = 0;
+        ((char *) ptr)[i] = str[k++];
+    }
+    return ptr;
+}
+
 /**
  * \brief kernel entry point (after boot)
  * \param dtb address of the device tree blob (passed in r0)
@@ -50,18 +65,21 @@ void kmain(void *dtb) {
     if (!kmalloc_init())
         println("kmalloc init failed");
     else {
-        println("kmalloc initialized");
-        void *ptr = kmalloc(2049);
-        void *ptr2 = kmalloc(1000);
-        void *ptr3 = kmalloc(1000);
-        if (!ptr || !ptr2 || !ptr3) {
+        void *ptr = alloc_and_fill(2049);
+        void *ptr2 = alloc_and_fill(1000);
+        void *ptr3 = alloc_and_fill(1047);
+        void *ptr4 = alloc_and_fill(100);
+        if (!ptr || !ptr2 || !ptr3 || !ptr4) {
             println("kmalloc failed");
         } else {
             println("kmalloc succeeded");
+            println("ptr: {}\nptr2: {}\nptr3: {}\nptr4: {}", F((u32)ptr, .base = 16), F((u32)ptr2, .base = 16),
+                    F((u32)ptr3, .base = 16), F((u32)ptr4, .base = 16));
             kfree(ptr);
             kfree(ptr2);
-            void* ptr4 = kmalloc(100);
+            ptr = alloc_and_fill(100);
             kfree(ptr3);
+            kfree(ptr);
             kfree(ptr4);
         }
     }
