@@ -240,16 +240,16 @@ static void print_blocks(const index_t block_idx, u32 loc, const u16 level) {
     const block_t *block = get_block(block_idx);
 
     string_t str = {.start = &"PF"[block->status], .length = 1};
-    println("{}{} | {}b @ 0x{} [{}]",
-            F(indent(level)), F(str), F(block->size), F(loc, .base = 16), F(block_idx));
+    mlog("{}{} | {}b @ 0x{} [{}]",
+         F(indent(level)), F(str), F(block->size), F(loc, .base = 16), F(block_idx));
 
     if (!block->left && block->status == NOT_FULL)
-        println("{}E", F(indent(level + 1)));
+        mlog("{}E", F(indent(level + 1)));
     else
         print_blocks(block->left, loc, level + 1);
 
     if (!block->right && block->status == NOT_FULL)
-        println("{}E", F(indent(level + 1)));
+        mlog("{}E", F(indent(level + 1)));
     else
         print_blocks(block->right,
                      // loc + get_block(block->left)->size,
@@ -258,7 +258,6 @@ static void print_blocks(const index_t block_idx, u32 loc, const u16 level) {
 }
 
 void print_meta(const meta_t *meta) {
-    print("\nmalloc meta\n===========\nblocks\n------\n");
     print_blocks(meta->blocks, (u32) meta->page, 1);
 }
 
