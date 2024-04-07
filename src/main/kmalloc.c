@@ -43,7 +43,7 @@ static index_t create_block(const size_t size) {
         .parent = 0,
         .right = 0,
         .size = size,
-        .status = PARTIAL,
+        .status = NOT_FULL,
     };
     return idx;
 }
@@ -76,6 +76,7 @@ static meta_t *new_page() {
 }
 
 static void propagate(const index_t block_idx) {
+    mlog("propagating {}", F(block_idx));
     if (block_idx == 0) return;
     const block_t *block = get_block(block_idx);
 
@@ -86,7 +87,7 @@ static void propagate(const index_t block_idx) {
         if (other_idx == 0)
             free_block(block->parent);
         else
-            parent->status = PARTIAL;
+            parent->status = NOT_FULL;
         if (parent->left == block_idx)
             parent->left = 0;
         else
@@ -103,22 +104,22 @@ static void propagate(const index_t block_idx) {
     }
 
     switch (block->status) {
-        case PARTIAL: {
-            parent->status = PARTIAL;
+        case NOT_FULL: {
+            parent->status = NOT_FULL;
             break;
         }
         case FULL:
-            if (get_block(other_idx)->status == FULL)
+            if (other_idx && get_block(other_idx)->status == FULL)
                 parent->status = FULL;
             else
-                parent->status = PARTIAL;
+                parent->status = NOT_FULL;
             break;
     }
     propagate(block->parent);
 }
 
 static void *allocate_block(const index_t block_idx, const size_t size, void *ptr) {
-    mlog("attempting to allocate {}b block at idx {}", F(size), F(block_idx));
+    mlog("attempting to allocate {}b block at [{}]", F(size), F(block_idx));
 
     block_t *block = get_block(block_idx);
 
@@ -136,7 +137,7 @@ static void *allocate_block(const index_t block_idx, const size_t size, void *pt
     }
 
     // split the block
-    block->status = PARTIAL;
+    block->status = NOT_FULL;
     const index_t idx = create_block(size);
     block_t *new_block = get_block(idx);
     new_block->status = FULL;
@@ -148,8 +149,8 @@ static void *allocate_block(const index_t block_idx, const size_t size, void *pt
         ptr += block->size - size;
     }
 
+    mlog("allocated block @ 0x{} [{}]", F((u32) ptr, .base = 16), F(idx));
     propagate(idx);
-    mlog("allocated block @ 0x{}", F((u32) ptr, .base = 16));
     return ptr;
 }
 
@@ -183,18 +184,24 @@ static free_block_t next_free_block(const size_t size, const index_t block_idx, 
         // no right branch, allocate a new block
         const index_t idx = create_block(block->size - get_block(block->left)->size);
         block->right = idx;
+        block_t *new_block = get_block(idx);
+        new_block->status = NOT_FULL;
+        new_block->parent = block_idx;
         return (free_block_t){idx, loc + get_block(block->left)->size};
     }
     // no left branch, allocate a new block
     const index_t idx = create_block(block->right ? block->size - get_block(block->right)->size : size);
     block->left = idx;
+    block_t *new_block = get_block(idx);
+    new_block->status = NOT_FULL;
+    new_block->parent = block_idx;
     return (free_block_t){idx, loc};
 }
 
 
 static free_block_t find_free_block(meta_t *meta, const size_t size) {
     if (meta->blocks == 0) {
-        meta->blocks = create_block(size);
+        meta->blocks = create_block(PAGE_SIZE);
         return (free_block_t){meta->blocks, meta->page};
     }
     return next_free_block(size, meta->blocks, meta->page);
@@ -236,12 +243,12 @@ static void print_blocks(const index_t block_idx, u32 loc, const u16 level) {
     println("{}{} | {}b @ 0x{} [{}]",
             F(indent(level)), F(str), F(block->size), F(loc, .base = 16), F(block_idx));
 
-    if (!block->left && block->status == PARTIAL)
+    if (!block->left && block->status == NOT_FULL)
         println("{}E", F(indent(level + 1)));
     else
         print_blocks(block->left, loc, level + 1);
 
-    if (!block->right && block->status == PARTIAL)
+    if (!block->right && block->status == NOT_FULL)
         println("{}E", F(indent(level + 1)));
     else
         print_blocks(block->right,
@@ -303,11 +310,11 @@ void *kmalloc(size_t size) {
 
     const free_block_t fb = find_free_block(meta, size);
 
-    if (!fb.idx)
+    if (fb.idx == 0)
         // no block was found
         return nullptr;
 
-    mlog("found block @ 0x{}", F((u32) fb.ptr, .base = 16));
+    mlog("found block @ 0x{} [{}]", F((u32) fb.ptr, .base = 16), F(fb.idx));
 
     // allocate the block
     void *allocated = allocate_block(fb.idx, size, fb.ptr);

@@ -4,7 +4,7 @@
 #include <stdlib/types.h>
 
 enum block_status {
-    PARTIAL,
+    NOT_FULL,
     FULL
 };
 
