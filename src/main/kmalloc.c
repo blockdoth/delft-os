@@ -1,21 +1,16 @@
 // ReSharper disable CppObjectMemberMightNotBeInitialized
 #include "kmalloc.h"
 
+#include "log.h"
 #include "physical_allocator.h"
 #include "stdlib/builtins.h"
-#include "stdlib/format.h"
 
 #define MAX_BLOCKS (PAGE_SIZE / sizeof(block_t))
 #define MAX_PAGES 512
 
+#define mlog(fmt, ...) dlog("[kmalloc] " fmt, ##__VA_ARGS__)
 #define get_block(idx) (block_tree - 1 + (idx))
 
-// make this 0 to disable logging
-#if 1
-#define mlog(fmt, ...) println("[kmalloc] " fmt, ##__VA_ARGS__)
-#else
-#define mlog(fmt, ...)
-#endif
 
 typedef struct {
     index_t idx: 9;
@@ -59,7 +54,7 @@ static void free_block(const index_t block_idx) {
 
 
 static meta_t *new_page() {
-    mlog("allocating new page");
+    dlog("[kmalloc] " "allocating new page");
     // allocatable memory
     void *page = allocate_page();
     if (page == nullptr) {
@@ -239,9 +234,9 @@ static void print_blocks(const index_t block_idx, u32 loc, const u16 level) {
 
     const block_t *block = get_block(block_idx);
 
-    string_t str = {.start = &"PF"[block->status], .length = 1};
     mlog("{}{} | {}b @ 0x{} [{}]",
-         F(indent(level)), F(str), F(block->size), F(loc, .base = 16), F(block_idx));
+         F(indent(level)), F(((string_t){.start = &"PF"[block->status], .length = 1})), F(block->size),
+         F(loc, .base = 16), F(block_idx));
 
     if (!block->left && block->status == NOT_FULL)
         mlog("{}E", F(indent(level + 1)));
