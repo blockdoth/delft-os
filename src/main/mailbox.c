@@ -55,7 +55,7 @@ uint32_t *mailbox_property_message(volatile uint32_t *buffer) {
  */
 uint8_t get_memory_segments(memory_segment_t *result) {
     /* [size] [request code] [memory tag] [request length] [request code] [padding for response.addr] [padding response.size] [end tag]*/
-    [[gnu::aligned]]
+    [[gnu::aligned(16)]]
             volatile uint32_t request[9] = {
                 9 * 4, 0, MAILBOX_TAG_ARM_MEMORY, 0, 0, 0, 0, 0, 0
             };
@@ -73,7 +73,7 @@ uint8_t get_memory_segments(memory_segment_t *result) {
 
 uint32_t get_board_revision() {
     /* [size] [request code] [board revision tag] [request length] [request code] [padding for revision] [end tag]*/
-    [[gnu::aligned]]
+    [[gnu::aligned(16)]]
             volatile uint32_t request[8] = {
         7 * 4, 0, MAILBOX_TAG_BOARD_REVISION, 0, 0, 0, 0
             };
